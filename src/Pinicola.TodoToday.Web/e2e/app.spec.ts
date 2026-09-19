@@ -379,4 +379,62 @@ test.describe('Todo Today Web Application E2E', () => {
     await expect(input3).toBeVisible();
     await expect(input3).toBeFocused();
   });
+
+  test('should enable scrollbar in quadrant when populated with many items', async ({ page }) => {
+    const manyItems = Array.from({ length: 15 }, (_, i) => ({
+      id: `item-${i + 1}`,
+      title: `Task #${i + 1} - A long descriptive title to fill quadrant height`,
+      description: '',
+      status: 'Active',
+      sortOrder: i,
+      createdAt: '2026-01-01T00:00:00Z',
+      updatedAt: '2026-01-01T00:00:00Z',
+    }));
+
+    await page.route(/\/api\/charts$/, async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        headers: { 'access-control-allow-origin': '*' },
+        body: JSON.stringify([
+          {
+            id: 'chart-1',
+            name: 'Full Board',
+            createdAt: '2026-01-01T00:00:00Z',
+            updatedAt: '2026-01-01T00:00:00Z',
+            itemCount: 15,
+          },
+        ]),
+      });
+    });
+
+    await page.route(/\/api\/charts\/chart-1$/, async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        headers: { 'access-control-allow-origin': '*' },
+        body: JSON.stringify({
+          id: 'chart-1',
+          name: 'Full Board',
+          createdAt: '2026-01-01T00:00:00Z',
+          updatedAt: '2026-01-01T00:00:00Z',
+          quadrants: {
+            urgentImportant: manyItems,
+            importantNotUrgent: [],
+            urgentNotImportant: [],
+            notUrgentNotImportant: [],
+          },
+        }),
+      });
+    });
+
+    await page.goto('/');
+
+    const quadrantBody = page.locator('.quadrant-body').first();
+    await expect(quadrantBody).toBeVisible();
+
+    // Verify scrollHeight > clientHeight indicating content scrollability
+    const isScrollable = await quadrantBody.evaluate((el) => el.scrollHeight > el.clientHeight);
+    expect(isScrollable).toBe(true);
+  });
 });
