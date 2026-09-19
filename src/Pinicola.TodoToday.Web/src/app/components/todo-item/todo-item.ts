@@ -10,6 +10,8 @@ import { TodoItem, TodoItemStatus } from '../../models/chart.model';
   styleUrl: './todo-item.scss',
 })
 export class TodoItemComponent {
+  readonly TodoItemStatus = TodoItemStatus;
+
   @Input({ required: true }) item!: TodoItem;
   @Input() accentColor = '#a78bfa';
   @Output() updateStatus = new EventEmitter<TodoItemStatus>();
@@ -23,9 +25,9 @@ export class TodoItemComponent {
 
   get statusIcon(): string {
     switch (this.item.status) {
-      case 'Done': return '✓';
-      case 'Cancelled': return '✕';
-      case 'Postponed': return '⏸';
+      case TodoItemStatus.Done: return '✓';
+      case TodoItemStatus.Cancelled: return '✕';
+      case TodoItemStatus.Postponed: return '⏭';
       default: return '';
     }
   }
@@ -72,7 +74,7 @@ export class TodoItemComponent {
   toggleStatus(status: TodoItemStatus): void {
     // If already that status, revert to Active
     if (this.item.status === status) {
-      this.updateStatus.emit('Active');
+      this.updateStatus.emit(TodoItemStatus.Active);
     } else {
       this.updateStatus.emit(status);
     }

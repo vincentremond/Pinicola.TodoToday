@@ -8,7 +8,7 @@ public interface IReorderTodoItemsUseCase
 {
     Task<ReorderTodoItemsResult> ExecuteAsync(
         Guid chartId,
-        ReorderRequest request,
+        ReorderTodoItemsRequest request,
         CancellationToken ct);
 }
 
@@ -16,7 +16,7 @@ public class ReorderTodoItemsUseCase(IChartStorageService storage) : IReorderTod
 {
     public async Task<ReorderTodoItemsResult> ExecuteAsync(
         Guid chartId,
-        ReorderRequest request,
+        ReorderTodoItemsRequest request,
         CancellationToken ct)
     {
         var chart = await storage.GetChartAsync(chartId, ct);

@@ -1,18 +1,20 @@
-using System.Collections.Immutable;
-using Pinicola.TodoToday.Api.Models;
+using Pinicola.TodoToday.Api.Extensions;
 using Pinicola.TodoToday.Api.Services;
 
 namespace Pinicola.TodoToday.Api.UseCases.Charts;
 
 public interface IListChartsUseCase
 {
-    Task<ImmutableList<ChartSummary>> ExecuteAsync(CancellationToken ct);
+    Task<ListChartsResult> ExecuteAsync(CancellationToken ct);
 }
 
 public class ListChartsUseCase(IChartStorageService storage) : IListChartsUseCase
 {
-    public Task<ImmutableList<ChartSummary>> ExecuteAsync(CancellationToken ct)
+    public Task<ListChartsResult> ExecuteAsync(CancellationToken ct)
     {
-        return storage.ListChartsAsync(ct);
+        return storage.ListChartsAsync(ct).MapAsync(
+            ListChartsResult.ChartSummary.FromChart,
+            ListChartsResult.FromChartSummaries
+        );
     }
 }

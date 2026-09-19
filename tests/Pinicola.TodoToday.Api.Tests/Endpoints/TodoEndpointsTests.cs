@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Pinicola.TodoToday.Api.Models;
 using Pinicola.TodoToday.Api.Services;
+using Pinicola.TodoToday.Api.UseCases.Todos;
 
 namespace Pinicola.TodoToday.Api.Tests.Endpoints;
 

@@ -1,4 +1,6 @@
-﻿namespace Pinicola.TodoToday.Api.Extensions;
+﻿using System.Collections.Immutable;
+
+namespace Pinicola.TodoToday.Api.Extensions;
 
 public static class AsyncExtensions
 {
@@ -9,5 +11,16 @@ public static class AsyncExtensions
             null => onNull(),
             var result => map(result),
         };
+    }
+
+    public static async Task<TResult> MapAsync<T, TItemResult, TResult>(
+        this Task<ImmutableList<T>> immutableListTask,
+        Func<T, TItemResult> mapItem,
+        Func<ImmutableList<TItemResult>, TResult> mapResult
+    ) where T : class
+    {
+        var immutableList = await immutableListTask;
+        var mappedList = immutableList.ConvertAll(mapItem);
+        return mapResult(mappedList);
     }
 }

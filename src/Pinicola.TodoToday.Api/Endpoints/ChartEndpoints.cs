@@ -9,17 +9,29 @@ public static class ChartEndpoints
     {
         var group = app.MapGroup("/api/charts");
 
-        group.MapGet("/", ListCharts);
-        group.MapGet("/{id:guid}", GetChart);
-        group.MapPost("/", CreateChart);
-        group.MapPut("/{id:guid}", UpdateChart);
-        group.MapDelete("/{id:guid}", DeleteChart);
+        group.MapGet("/", ListCharts)
+            .Produces<ListChartsResult>(StatusCodes.Status200OK);
+
+        group.MapGet("/{id:guid}", GetChart)
+            .Produces<Chart>(StatusCodes.Status200OK)
+            .Produces(StatusCodes.Status404NotFound);
+
+        group.MapPost("/", CreateChart)
+            .Produces<Chart>(StatusCodes.Status201Created);
+
+        group.MapPut("/{id:guid}", UpdateChart)
+            .Produces<Chart>(StatusCodes.Status200OK)
+            .Produces(StatusCodes.Status404NotFound);
+
+        group.MapDelete("/{id:guid}", DeleteChart)
+            .Produces(StatusCodes.Status204NoContent)
+            .Produces(StatusCodes.Status404NotFound);
     }
 
     private static async Task<IResult> ListCharts(IListChartsUseCase useCase, CancellationToken ct)
     {
-        var charts = await useCase.ExecuteAsync(ct);
-        return Results.Ok(charts);
+        var result = await useCase.ExecuteAsync(ct);
+        return Results.Ok(result);
     }
 
     private static async Task<IResult> GetChart(Guid id, IGetChartUseCase useCase, CancellationToken ct)

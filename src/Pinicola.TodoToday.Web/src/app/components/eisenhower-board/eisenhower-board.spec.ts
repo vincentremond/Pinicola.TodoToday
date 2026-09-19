@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { EisenhowerBoard } from './eisenhower-board';
-import { Chart, TodoItem } from '../../models/chart.model';
+import { Chart, QuadrantType, TodoItem, TodoItemStatus } from '../../models/chart.model';
 import { CdkDragDrop } from '@angular/cdk/drag-drop';
 import { vi, describe, beforeEach, it, expect } from 'vitest';
 
@@ -12,7 +12,7 @@ describe('EisenhowerBoard', () => {
     id: 'item-1',
     title: 'Urgent Task',
     description: '',
-    status: 'Active',
+    status: TodoItemStatus.Active,
     sortOrder: 0,
     createdAt: '2026-01-01T00:00:00Z',
     updatedAt: '2026-01-01T00:00:00Z',
@@ -22,7 +22,7 @@ describe('EisenhowerBoard', () => {
     id: 'item-2',
     title: 'Schedule Task',
     description: '',
-    status: 'Active',
+    status: TodoItemStatus.Active,
     sortOrder: 0,
     createdAt: '2026-01-01T00:00:00Z',
     updatedAt: '2026-01-01T00:00:00Z',
@@ -57,12 +57,12 @@ describe('EisenhowerBoard', () => {
   });
 
   it('should retrieve items for a quadrant', () => {
-    expect(component.getItems('urgentImportant')).toEqual([mockItem1]);
-    expect(component.getItems('urgentNotImportant')).toEqual([]);
+    expect(component.getItems(QuadrantType.UrgentImportant)).toEqual([mockItem1]);
+    expect(component.getItems(QuadrantType.UrgentNotImportant)).toEqual([]);
   });
 
   it('should generate connected lists excluding current quadrant', () => {
-    const connected = component.getConnectedLists('urgentImportant');
+    const connected = component.getConnectedLists(QuadrantType.UrgentImportant);
     expect(connected).not.toContain('quadrant-urgentImportant');
     expect(connected).toContain('quadrant-importantNotUrgent');
     expect(connected).toContain('quadrant-urgentNotImportant');
@@ -71,19 +71,19 @@ describe('EisenhowerBoard', () => {
 
   it('should emit addItem event', () => {
     const addSpy = vi.spyOn(component.addItem, 'emit');
-    component.onAddItem('urgentImportant', 'New Urgent Task');
+    component.onAddItem(QuadrantType.UrgentImportant, 'New Urgent Task');
     expect(addSpy).toHaveBeenCalledWith({
-      quadrant: 'urgentImportant',
+      quadrant: QuadrantType.UrgentImportant,
       title: 'New Urgent Task',
     });
   });
 
   it('should emit updateItemStatus event', () => {
     const statusSpy = vi.spyOn(component.updateItemStatus, 'emit');
-    component.onUpdateItemStatus('item-1', 'Done');
+    component.onUpdateItemStatus('item-1', TodoItemStatus.Done);
     expect(statusSpy).toHaveBeenCalledWith({
       itemId: 'item-1',
-      status: 'Done',
+      status: TodoItemStatus.Done,
     });
   });
 
@@ -124,13 +124,13 @@ describe('EisenhowerBoard', () => {
   });
 
   it('should navigate forward and backward between quadrants on tab navigation', () => {
-    component.onNavigateTab('urgentImportant', { forward: true });
-    expect(component.activeAddingQuadrant).toBe('importantNotUrgent');
+    component.onNavigateTab(QuadrantType.UrgentImportant, { forward: true });
+    expect(component.activeAddingQuadrant).toBe(QuadrantType.ImportantNotUrgent);
 
-    component.onNavigateTab('importantNotUrgent', { forward: true });
-    expect(component.activeAddingQuadrant).toBe('urgentNotImportant');
+    component.onNavigateTab(QuadrantType.ImportantNotUrgent, { forward: true });
+    expect(component.activeAddingQuadrant).toBe(QuadrantType.UrgentNotImportant);
 
-    component.onNavigateTab('urgentNotImportant', { forward: false });
-    expect(component.activeAddingQuadrant).toBe('importantNotUrgent');
+    component.onNavigateTab(QuadrantType.UrgentNotImportant, { forward: false });
+    expect(component.activeAddingQuadrant).toBe(QuadrantType.ImportantNotUrgent);
   });
 });

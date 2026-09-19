@@ -5,7 +5,7 @@ import {
   HttpTestingController,
 } from '@angular/common/http/testing';
 import { ApiService } from './api.service';
-import { Chart, ChartSummary, TodoItem, ReorderRequest } from '../models/chart.model';
+import { Chart, ChartSummary, TodoItem, ReorderRequest, TodoItemStatus, QuadrantType } from '../models/chart.model';
 import { vi, describe, beforeEach, afterEach, it, expect } from 'vitest';
 
 describe('ApiService', () => {
@@ -46,7 +46,7 @@ describe('ApiService', () => {
 
     const req = httpMock.expectOne(`${baseUrl}/charts`);
     expect(req.request.method).toBe('GET');
-    req.flush(mockCharts);
+    req.flush({ charts: mockCharts });
   });
 
   it('should get a single chart by id', () => {
@@ -135,14 +135,14 @@ describe('ApiService', () => {
       id: 'item-1',
       title: 'New Task',
       description: '',
-      status: 'Active',
+      status: TodoItemStatus.Active,
       sortOrder: 0,
       createdAt: '2026-01-01T00:00:00Z',
       updatedAt: '2026-01-01T00:00:00Z',
     };
 
     service
-      .createTodoItem('chart-1', { title: 'New Task', quadrant: 'urgentImportant' })
+      .createTodoItem('chart-1', { title: 'New Task', quadrant: QuadrantType.UrgentImportant })
       .subscribe((item) => {
         expect(item).toEqual(mockItem);
       });
@@ -151,7 +151,7 @@ describe('ApiService', () => {
     expect(req.request.method).toBe('POST');
     expect(req.request.body).toEqual({
       title: 'New Task',
-      quadrant: 'urgentImportant',
+      quadrant: QuadrantType.UrgentImportant,
     });
     req.flush(mockItem);
   });
@@ -161,7 +161,7 @@ describe('ApiService', () => {
       id: 'item-1',
       title: 'Updated Task',
       description: '',
-      status: 'Done',
+      status: TodoItemStatus.Done,
       sortOrder: 0,
       createdAt: '2026-01-01T00:00:00Z',
       updatedAt: '2026-01-01T00:00:00Z',
@@ -170,7 +170,7 @@ describe('ApiService', () => {
     service
       .updateTodoItem('chart-1', 'item-1', {
         title: 'Updated Task',
-        status: 'Done',
+        status: TodoItemStatus.Done,
       })
       .subscribe((item) => {
         expect(item).toEqual(mockItem);

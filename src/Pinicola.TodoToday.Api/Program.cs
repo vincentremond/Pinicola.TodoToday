@@ -1,15 +1,16 @@
-using Serilog;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Pinicola.TodoToday.Api.Endpoints;
 using Pinicola.TodoToday.Api.Services;
 using Pinicola.TodoToday.Api.UseCases;
+using Serilog;
 
 Log.Logger = new LoggerConfiguration()
     .WriteTo.Console()
     .CreateLogger();
 
-var builder = WebApplication.CreateBuilder(args);
+var filteredArgs = args.Where(a => a != "--generate-openapi").ToArray();
+var builder = WebApplication.CreateBuilder(filteredArgs);
 
 builder.Host.UseSerilog();
 
@@ -17,7 +18,7 @@ builder.Host.UseSerilog();
 builder.Services.ConfigureHttpJsonOptions(options =>
 {
     options.SerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
-    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter());
+    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.CamelCase));
 });
 
 // Register services & use cases
@@ -49,11 +50,33 @@ app.UseCors();
 app.UseSwagger();
 app.UseSwaggerUI();
 
+// Redirect root to Swagger UI
+app.MapGet("/", () => Results.Redirect("/swagger"));
+
 // Map API endpoints
 app.MapChartEndpoints();
 app.MapTodoEndpoints();
 
+if (args.Contains("--generate-openapi"))
+{
+    await app.StartAsync();
+    var swaggerProvider = app.Services.GetRequiredService<Swashbuckle.AspNetCore.Swagger.ISwaggerProvider>();
+    var swaggerDoc = swaggerProvider.GetSwagger("v1", null, null);
+    using var writer = new StringWriter();
+    var jsonWriter = new Microsoft.OpenApi.OpenApiJsonWriter(writer);
+    swaggerDoc.SerializeAsV3(jsonWriter);
+    var json = writer.ToString();
+    var outputPath = Path.GetFullPath(Path.Combine(builder.Environment.ContentRootPath, "..", "openapi.json"));
+    File.WriteAllText(outputPath, json);
+    Console.WriteLine($"[OpenAPI] Published openapi definition to {outputPath}");
+    await app.StopAsync();
+    return;
+}
+
 app.Run();
 
 // Make Program accessible for integration tests
-public partial class Program;
+namespace Pinicola.TodoToday.Api
+{
+    public partial class Program;
+}

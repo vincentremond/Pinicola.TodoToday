@@ -3,7 +3,7 @@ import { App } from './app';
 import { ApiService } from './services/api.service';
 import { Location } from '@angular/common';
 import { of, throwError } from 'rxjs';
-import { Chart, ChartSummary, TodoItem } from './models/chart.model';
+import { Chart, ChartSummary, TodoItem, TodoItemStatus, QuadrantType } from './models/chart.model';
 import { vi, describe, beforeEach, it, expect } from 'vitest';
 
 describe('App Component', () => {
@@ -141,7 +141,7 @@ describe('App Component', () => {
       id: 'i1',
       title: 'Item 1',
       description: '',
-      status: 'Active',
+      status: TodoItemStatus.Active,
       sortOrder: 0,
       createdAt: '2026-01-01T00:00:00Z',
       updatedAt: '2026-01-01T00:00:00Z',
@@ -149,11 +149,11 @@ describe('App Component', () => {
     apiServiceMock.createTodoItem?.mockReturnValue(of(mockItem));
     fixture.detectChanges();
 
-    component.addItem({ quadrant: 'urgentImportant', title: 'Item 1' });
+    component.addItem({ quadrant: QuadrantType.UrgentImportant, title: 'Item 1' });
 
     expect(apiServiceMock.createTodoItem).toHaveBeenCalledWith('1', {
       title: 'Item 1',
-      quadrant: 'urgentImportant',
+      quadrant: QuadrantType.UrgentImportant,
     });
   });
 
@@ -162,7 +162,7 @@ describe('App Component', () => {
       id: 'i1',
       title: 'Item 1',
       description: '',
-      status: 'Done',
+      status: TodoItemStatus.Done,
       sortOrder: 0,
       createdAt: '2026-01-01T00:00:00Z',
       updatedAt: '2026-01-01T00:00:00Z',
@@ -170,9 +170,9 @@ describe('App Component', () => {
     apiServiceMock.updateTodoItem?.mockReturnValue(of(mockItem));
     fixture.detectChanges();
 
-    component.updateItemStatus({ itemId: 'i1', status: 'Done' });
+    component.updateItemStatus({ itemId: 'i1', status: TodoItemStatus.Done });
     expect(apiServiceMock.updateTodoItem).toHaveBeenCalledWith('1', 'i1', {
-      status: 'Done',
+      status: TodoItemStatus.Done,
     });
 
     component.updateItemTitle({ itemId: 'i1', title: 'Updated' });

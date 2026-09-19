@@ -3,9 +3,13 @@
   "version": "0.0.0",
   "scripts": {
     "ng": "ng",
+    "prestart": "npm run generate:api",
     "start": "ng serve",
+    "prebuild": "npm run generate:api",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
+    "generate:api": "openapi-typescript ../openapi.json -o src/app/models/api-schema.ts",
+    "pretest": "npm run generate:api",
     "test": "ng test --watch=false",
     "test:watch": "ng test",
     "test:coverage": "ng test --coverage --watch=false",
@@ -33,6 +37,7 @@
     "@playwright/test": "^1.63.0",
     "@vitest/coverage-v8": "^5.0.1",
     "jsdom": "^30.1.0",
+    "openapi-typescript": "^7.13.0",
     "prettier": "^3.8.1",
     "typescript": "~6.0.2",
     "vitest": "^5.0.1"

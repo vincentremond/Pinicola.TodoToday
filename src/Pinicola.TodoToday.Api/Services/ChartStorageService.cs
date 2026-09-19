@@ -7,9 +7,12 @@ namespace Pinicola.TodoToday.Api.Services;
 
 public interface IChartStorageService
 {
-    Task<ImmutableList<ChartSummary>> ListChartsAsync(CancellationToken ct);
+    Task<ImmutableList<Chart>> ListChartsAsync(CancellationToken ct);
+
     Task<Chart?> GetChartAsync(Guid id, CancellationToken ct);
+
     Task<Chart> SaveChartAsync(Chart chart, CancellationToken ct);
+
     Task<bool> DeleteChartAsync(Guid id, CancellationToken ct);
 }
 
@@ -58,7 +61,7 @@ public class ChartStorageService : IChartStorageService
     public ChartStorageService(IConfiguration configuration)
     {
         _storagePath = configuration.GetValue<string>("Storage:Path")
-            ?? throw new InvalidOperationException("Storage:Path not configured");
+                       ?? throw new InvalidOperationException("Storage:Path not configured");
 
         if (!Directory.Exists(_storagePath))
         {
@@ -77,38 +80,28 @@ public class ChartStorageService : IChartStorageService
         }
     }
 
-    public async Task<ImmutableList<ChartSummary>> ListChartsAsync(CancellationToken ct)
+    public async Task<ImmutableList<Chart>> ListChartsAsync(CancellationToken ct)
     {
         await _lock.WaitAsync(ct);
         try
         {
-            var summaries = new List<ChartSummary>();
+            var charts = new List<Chart>();
             var files = Directory.GetFiles(_storagePath, "*.json");
 
             foreach (var file in files)
             {
                 var json = await File.ReadAllTextAsync(file, ct);
                 var chart = JsonSerializer.Deserialize<Chart>(json, _jsonOptions);
-                if (chart is not null)
-                {
-                    var q = chart.Quadrants;
-                    var itemCount = (q?.UrgentImportant?.Count ?? 0)
-                                  + (q?.ImportantNotUrgent?.Count ?? 0)
-                                  + (q?.UrgentNotImportant?.Count ?? 0)
-                                  + (q?.NotUrgentNotImportant?.Count ?? 0);
 
-                    summaries.Add(new ChartSummary
-                    {
-                        Id = chart.Id,
-                        Name = chart.Name,
-                        CreatedAt = chart.CreatedAt,
-                        UpdatedAt = chart.UpdatedAt,
-                        ItemCount = itemCount,
-                    });
+                if (chart is null)
+                {
+                    throw new InvalidOperationException($"Failed to deserialize chart from file: {file}");
                 }
+
+                charts.Add(chart);
             }
 
-            return summaries.OrderByDescending(c => c.CreatedAt).ToImmutableList();
+            return charts.OrderByDescending(c => c.CreatedAt).ToImmutableList();
         }
         finally
         {

@@ -1,10 +1,18 @@
-export type TodoItemStatus = 'Active' | 'Done' | 'Cancelled' | 'Postponed';
+export enum TodoItemStatus {
+  Active = 'Active',
+  Done = 'Done',
+  Cancelled = 'Cancelled',
+  Postponed = 'Postponed',
+}
 
-export type QuadrantKey =
-  | 'urgentImportant'
-  | 'importantNotUrgent'
-  | 'urgentNotImportant'
-  | 'notUrgentNotImportant';
+export enum QuadrantType {
+  UrgentImportant = 'urgentImportant',
+  ImportantNotUrgent = 'importantNotUrgent',
+  UrgentNotImportant = 'urgentNotImportant',
+  NotUrgentNotImportant = 'notUrgentNotImportant',
+}
+
+export type QuadrantKey = QuadrantType;
 
 export interface TodoItem {
   id: string;
@@ -78,7 +86,7 @@ export interface QuadrantConfig {
 
 export const QUADRANT_CONFIGS: QuadrantConfig[] = [
   {
-    key: 'urgentImportant',
+    key: QuadrantType.UrgentImportant,
     label: 'Do',
     subtitle: 'Urgent & Important',
     icon: '🔥',
@@ -86,7 +94,7 @@ export const QUADRANT_CONFIGS: QuadrantConfig[] = [
     accentColorRgb: '239, 68, 68',
   },
   {
-    key: 'importantNotUrgent',
+    key: QuadrantType.ImportantNotUrgent,
     label: 'Schedule',
     subtitle: 'Important, Not Urgent',
     icon: '📅',
@@ -94,7 +102,7 @@ export const QUADRANT_CONFIGS: QuadrantConfig[] = [
     accentColorRgb: '59, 130, 246',
   },
   {
-    key: 'urgentNotImportant',
+    key: QuadrantType.UrgentNotImportant,
     label: 'Delegate',
     subtitle: 'Urgent, Not Important',
     icon: '📤',
@@ -102,7 +110,7 @@ export const QUADRANT_CONFIGS: QuadrantConfig[] = [
     accentColorRgb: '245, 158, 11',
   },
   {
-    key: 'notUrgentNotImportant',
+    key: QuadrantType.NotUrgentNotImportant,
     label: 'Eliminate',
     subtitle: 'Not Urgent, Not Important',
     icon: '🗑️',

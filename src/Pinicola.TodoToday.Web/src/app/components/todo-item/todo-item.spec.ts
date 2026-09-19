@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TodoItemComponent } from './todo-item';
-import { TodoItem } from '../../models/chart.model';
+import { TodoItem, TodoItemStatus } from '../../models/chart.model';
 import { vi, describe, beforeEach, it, expect } from 'vitest';
 
 describe('TodoItemComponent', () => {
@@ -11,7 +11,7 @@ describe('TodoItemComponent', () => {
     id: 'item-1',
     title: 'Test Task',
     description: '',
-    status: 'Active',
+    status: TodoItemStatus.Active,
     sortOrder: 0,
     createdAt: '2026-01-01T00:00:00Z',
     updatedAt: '2026-01-01T00:00:00Z',
@@ -36,7 +36,7 @@ describe('TodoItemComponent', () => {
     expect(component.statusClass).toBe('status-active');
     expect(component.statusIcon).toBe('');
 
-    component.item.status = 'Done';
+    component.item.status = TodoItemStatus.Done;
     expect(component.statusClass).toBe('status-done');
     expect(component.statusIcon).toBe('✓');
   });
@@ -80,13 +80,13 @@ describe('TodoItemComponent', () => {
   it('should toggle status on click', () => {
     const emitSpy = vi.spyOn(component.updateStatus, 'emit');
 
-    component.toggleStatus('Done');
-    expect(emitSpy).toHaveBeenCalledWith('Done');
+    component.toggleStatus(TodoItemStatus.Done);
+    expect(emitSpy).toHaveBeenCalledWith(TodoItemStatus.Done);
 
     // Toggling same status resets to Active
-    component.item.status = 'Done';
-    component.toggleStatus('Done');
-    expect(emitSpy).toHaveBeenCalledWith('Active');
+    component.item.status = TodoItemStatus.Done;
+    component.toggleStatus(TodoItemStatus.Done);
+    expect(emitSpy).toHaveBeenCalledWith(TodoItemStatus.Active);
   });
 
   it('should handle inline delete confirmation workflow', () => {

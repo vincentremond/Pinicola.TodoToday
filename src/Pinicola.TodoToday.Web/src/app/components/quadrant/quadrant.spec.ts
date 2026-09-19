@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Quadrant } from './quadrant';
-import { QuadrantConfig, TodoItem } from '../../models/chart.model';
+import { QuadrantConfig, QuadrantType, TodoItem, TodoItemStatus } from '../../models/chart.model';
 import { CdkDragDrop } from '@angular/cdk/drag-drop';
 import { vi, describe, beforeEach, it, expect } from 'vitest';
 
@@ -9,7 +9,7 @@ describe('QuadrantComponent', () => {
   let fixture: ComponentFixture<Quadrant>;
 
   const mockConfig: QuadrantConfig = {
-    key: 'urgentImportant',
+    key: QuadrantType.UrgentImportant,
     label: 'Do',
     subtitle: 'Urgent & Important',
     icon: '🔥',
@@ -22,7 +22,7 @@ describe('QuadrantComponent', () => {
       id: 'item-1',
       title: 'Task 1',
       description: '',
-      status: 'Active',
+      status: TodoItemStatus.Active,
       sortOrder: 0,
       createdAt: '2026-01-01T00:00:00Z',
       updatedAt: '2026-01-01T00:00:00Z',
@@ -111,10 +111,10 @@ describe('QuadrantComponent', () => {
     component.onDrop(fakeDrop);
     expect(dropSpy).toHaveBeenCalledWith(fakeDrop);
 
-    component.onUpdateStatus('item-1', 'Done');
+    component.onUpdateStatus('item-1', TodoItemStatus.Done);
     expect(statusSpy).toHaveBeenCalledWith({
       itemId: 'item-1',
-      status: 'Done',
+      status: TodoItemStatus.Done,
     });
 
     component.onUpdateTitle('item-1', 'Renamed Task');

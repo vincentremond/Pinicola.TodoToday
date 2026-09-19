@@ -1,9 +1,9 @@
 using System.Net;
 using Microsoft.AspNetCore.Mvc.Testing;
-
 using Microsoft.Extensions.DependencyInjection;
 using Pinicola.TodoToday.Api.Models;
 using Pinicola.TodoToday.Api.Services;
+using Pinicola.TodoToday.Api.UseCases.Charts;
 
 namespace Pinicola.TodoToday.Api.Tests.Endpoints;
 
@@ -22,21 +22,25 @@ public class ChartEndpointsTests
 
         _factory = new WebApplicationFactory<Program>()
             .WithWebHostBuilder(builder =>
-            {
-                builder.ConfigureServices(services =>
                 {
-                    // Replace the storage service with one using a temp directory
-                    var descriptor = services.SingleOrDefault(d =>
-                        d.ServiceType == typeof(IChartStorageService));
-                    if (descriptor != null)
-                    {
-                        services.Remove(descriptor);
-                    }
+                    builder.ConfigureServices(services =>
+                        {
+                            // Replace the storage service with one using a temp directory
+                            var descriptor = services.SingleOrDefault(d =>
+                                d.ServiceType == typeof(IChartStorageService)
+                            );
+                            if (descriptor != null)
+                            {
+                                services.Remove(descriptor);
+                            }
 
-                    services.AddSingleton<IChartStorageService>(
-                        new ChartStorageService(_testDir));
-                });
-            });
+                            services.AddSingleton<IChartStorageService>(
+                                new ChartStorageService(_testDir)
+                            );
+                        }
+                    );
+                }
+            );
 
         _client = _factory.CreateClient();
     }
@@ -58,11 +62,11 @@ public class ChartEndpointsTests
         // Arrange & Act
         var response = await _client.GetAsync("/api/charts");
         response.EnsureSuccessStatusCode();
-        var charts = await response.Content.ReadFromJsonAsync<List<ChartSummary>>();
+        var result = await response.Content.ReadFromJsonAsync<ListChartsResult>();
 
         // Assert
-        charts.Should().NotBeNull();
-        charts.Should().BeEmpty();
+        result.Should().NotBeNull();
+        result.Charts.Should().BeEmpty();
     }
 
     [Test]
@@ -118,7 +122,9 @@ public class ChartEndpointsTests
 
         // Act
         var updateResponse = await _client.PutAsJsonAsync(
-            $"/api/charts/{created!.Id}", new { Name = "Updated" });
+            $"/api/charts/{created!.Id}",
+            new { Name = "Updated" }
+        );
         updateResponse.EnsureSuccessStatusCode();
         var updated = await updateResponse.Content.ReadFromJsonAsync<Chart>();
 
@@ -162,11 +168,24 @@ public class ChartEndpointsTests
 
         // Act
         var response = await _client.GetAsync("/api/charts");
-        var charts = await response.Content.ReadFromJsonAsync<List<ChartSummary>>();
+        var result = await response.Content.ReadFromJsonAsync<ListChartsResult>();
 
         // Assert
-        charts.Should().NotBeNull();
-        charts.Should().HaveCount(2);
+        result.Should().NotBeNull();
+        result.Charts.Should().HaveCount(2);
+    }
+
+    [Test]
+    public async Task Root_RedirectsToSwagger()
+    {
+        // Arrange
+        using var client = _factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+
+        // Act
+        var response = await client.GetAsync("/");
+
+        // Assert
+        response.StatusCode.Should().Be(HttpStatusCode.Redirect);
+        response.Headers.Location.Should().Be(new Uri("/swagger", UriKind.Relative));
     }
 }
-

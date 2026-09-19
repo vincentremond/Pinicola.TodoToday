@@ -1,4 +1,3 @@
-using Pinicola.TodoToday.Api.Models;
 using Pinicola.TodoToday.Api.Services;
 
 namespace Pinicola.TodoToday.Api.UseCases.Charts;

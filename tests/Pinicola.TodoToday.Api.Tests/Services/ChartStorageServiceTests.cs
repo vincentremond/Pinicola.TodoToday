@@ -148,8 +148,10 @@ public class ChartStorageServiceTests
         var result = await _service.ListChartsAsync(_ct);
 
         // Assert
-        result.Should().ContainSingle();
-        result[0].ItemCount.Should().Be(3);
+        var loadedChart = result.Should().ContainSingle().Subject;
+        var q = loadedChart.Quadrants;
+        var itemCount = q.UrgentImportant.Count + q.ImportantNotUrgent.Count + q.UrgentNotImportant.Count + q.NotUrgentNotImportant.Count;
+        itemCount.Should().Be(3);
     }
 
     [Test]

@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
+import { paths, components } from '../models/api-schema';
 import {
   Chart,
   ChartSummary,
@@ -11,6 +12,15 @@ import {
   TodoItem,
 } from '../models/chart.model';
 
+type ListChartsResponse = paths['/api/charts']['get']['responses'][200]['content']['application/json'];
+type GetChartResponse = paths['/api/charts/{id}']['get']['responses'][200]['content']['application/json'];
+type CreateChartApiResponse = paths['/api/charts']['post']['responses'][201]['content']['application/json'];
+type UpdateChartApiResponse = paths['/api/charts/{id}']['put']['responses'][200]['content']['application/json'];
+type CreateTodoItemApiResponse = paths['/api/charts/{chartId}/items']['post']['responses'][201]['content']['application/json'];
+type UpdateTodoItemApiResponse = paths['/api/charts/{chartId}/items/{itemId}']['put']['responses'][200]['content']['application/json'];
+type MoveTodoItemApiResponse = paths['/api/charts/{chartId}/items/{itemId}/move']['put']['responses'][200]['content']['application/json'];
+type ReorderApiResponse = paths['/api/charts/{chartId}/reorder']['put']['responses'][200]['content']['application/json'];
+
 @Injectable({ providedIn: 'root' })
 export class ApiService {
   private readonly baseUrl = 'http://localhost:5006/api';
@@ -20,29 +30,29 @@ export class ApiService {
   // --- Charts ---
 
   listCharts(): Observable<ChartSummary[]> {
-    return this.http.get<any[]>(`${this.baseUrl}/charts`).pipe(
-      map((charts) =>
-        (charts || []).map((c) => ({
-          id: c.id ?? c.Id ?? '',
-          name: c.name ?? c.Name ?? 'Untitled',
-          createdAt: c.createdAt ?? c.CreatedAt ?? '',
-          updatedAt: c.updatedAt ?? c.UpdatedAt ?? '',
-          itemCount: c.itemCount ?? c.ItemCount ?? c.totalItemCount ?? 0,
+    return this.http.get<ListChartsResponse>(`${this.baseUrl}/charts`).pipe(
+      map((res) =>
+        ((res && res.charts) || []).map((c) => ({
+          id: c.id ?? '',
+          name: c.name ?? 'Untitled',
+          createdAt: c.createdAt ?? '',
+          updatedAt: c.updatedAt ?? '',
+          itemCount: c.itemCount ?? 0,
         }))
       )
     );
   }
 
   getChart(id: string): Observable<Chart> {
-    return this.http.get<Chart>(`${this.baseUrl}/charts/${id}`);
+    return this.http.get<GetChartResponse>(`${this.baseUrl}/charts/${id}`) as Observable<Chart>;
   }
 
   createChart(request: CreateChartRequest): Observable<Chart> {
-    return this.http.post<Chart>(`${this.baseUrl}/charts`, request);
+    return this.http.post<CreateChartApiResponse>(`${this.baseUrl}/charts`, request) as Observable<Chart>;
   }
 
   updateChart(id: string, name: string): Observable<Chart> {
-    return this.http.put<Chart>(`${this.baseUrl}/charts/${id}`, { name });
+    return this.http.put<UpdateChartApiResponse>(`${this.baseUrl}/charts/${id}`, { name }) as Observable<Chart>;
   }
 
   deleteChart(id: string): Observable<void> {
@@ -52,10 +62,10 @@ export class ApiService {
   // --- Todo Items ---
 
   createTodoItem(chartId: string, request: CreateTodoItemRequest): Observable<TodoItem> {
-    return this.http.post<TodoItem>(
+    return this.http.post<CreateTodoItemApiResponse>(
       `${this.baseUrl}/charts/${chartId}/items`,
       request
-    );
+    ) as Observable<TodoItem>;
   }
 
   updateTodoItem(
@@ -63,10 +73,10 @@ export class ApiService {
     itemId: string,
     request: UpdateTodoItemRequest
   ): Observable<TodoItem> {
-    return this.http.put<TodoItem>(
+    return this.http.put<UpdateTodoItemApiResponse>(
       `${this.baseUrl}/charts/${chartId}/items/${itemId}`,
       request
-    );
+    ) as Observable<TodoItem>;
   }
 
   deleteTodoItem(chartId: string, itemId: string): Observable<void> {
@@ -76,9 +86,9 @@ export class ApiService {
   }
 
   reorderItems(chartId: string, request: ReorderRequest): Observable<Chart> {
-    return this.http.put<Chart>(
+    return this.http.put<ReorderApiResponse>(
       `${this.baseUrl}/charts/${chartId}/reorder`,
       request
-    );
+    ) as Observable<Chart>;
   }
 }

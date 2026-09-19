@@ -5,11 +5,17 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>15</LangVersion>
+    <OpenApiDocumentsDirectory>$(MSBuildThisFileDirectory)..\</OpenApiDocumentsDirectory>
+    <OpenApiGenerateDocuments>true</OpenApiGenerateDocuments>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="Serilog.AspNetCore" Version="10.0.0" />
     <PackageReference Include="Swashbuckle.AspNetCore" Version="10.2.3" />
   </ItemGroup>
+
+  <Target Name="PublishOpenApiOnBuild" AfterTargets="Build">
+    <Exec Command="dotnet &quot;$(TargetDir)$(TargetName).dll&quot; --generate-openapi" ConsoleToMSBuild="true" />
+  </Target>
 
 </Project>

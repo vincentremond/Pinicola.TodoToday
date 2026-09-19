@@ -9,13 +9,28 @@ public static class TodoEndpoints
     {
         var group = app.MapGroup("/api/charts/{chartId:guid}/items");
 
-        group.MapPost("/", CreateTodoItem);
-        group.MapPut("/{itemId:guid}", UpdateTodoItem);
-        group.MapDelete("/{itemId:guid}", DeleteTodoItem);
-        group.MapPut("/{itemId:guid}/move", MoveTodoItem);
+        group.MapPost("/", CreateTodoItem)
+            .Produces<TodoItem>(StatusCodes.Status201Created)
+            .Produces(StatusCodes.Status404NotFound)
+            .Produces(StatusCodes.Status400BadRequest);
+
+        group.MapPut("/{itemId:guid}", UpdateTodoItem)
+            .Produces<TodoItem>(StatusCodes.Status200OK)
+            .Produces(StatusCodes.Status404NotFound);
+
+        group.MapDelete("/{itemId:guid}", DeleteTodoItem)
+            .Produces(StatusCodes.Status204NoContent)
+            .Produces(StatusCodes.Status404NotFound);
+
+        group.MapPut("/{itemId:guid}/move", MoveTodoItem)
+            .Produces<Chart>(StatusCodes.Status200OK)
+            .Produces(StatusCodes.Status404NotFound)
+            .Produces(StatusCodes.Status400BadRequest);
 
         // Bulk reorder — separate route since it doesn't target a single item
-        app.MapPut("/api/charts/{chartId:guid}/reorder", ReorderItems);
+        app.MapPut("/api/charts/{chartId:guid}/reorder", ReorderItems)
+            .Produces<Chart>(StatusCodes.Status200OK)
+            .Produces(StatusCodes.Status404NotFound);
     }
 
     private static async Task<IResult> CreateTodoItem(
@@ -91,7 +106,7 @@ public static class TodoEndpoints
 
     private static async Task<IResult> ReorderItems(
         Guid chartId,
-        ReorderRequest request,
+        ReorderTodoItemsRequest request,
         IReorderTodoItemsUseCase useCase,
         CancellationToken ct
     )

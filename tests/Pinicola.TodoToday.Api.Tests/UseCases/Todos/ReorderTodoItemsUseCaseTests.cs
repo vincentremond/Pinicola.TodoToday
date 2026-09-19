@@ -16,7 +16,7 @@ public class ReorderTodoItemsUseCaseTests
         var sut = new ReorderTodoItemsUseCase(storageMock.Object);
         var chartId = Guid.NewGuid();
         storageMock.Setup(s => s.GetChartAsync(chartId, CancellationToken.None)).ReturnsAsync((Chart?)null);
-        var request = new ReorderRequest
+        var request = new ReorderTodoItemsRequest
         {
             UrgentImportant = ImmutableList<Guid>.Empty,
             ImportantNotUrgent = ImmutableList<Guid>.Empty,
@@ -76,7 +76,7 @@ public class ReorderTodoItemsUseCaseTests
         storageMock.Setup(s => s.GetChartAsync(chartId, CancellationToken.None)).ReturnsAsync(chart);
         storageMock.Setup(s => s.SaveChartAsync(It.IsAny<Chart>(), CancellationToken.None)).ReturnsAsync((Chart c, CancellationToken _) => c);
 
-        var request = new ReorderRequest
+        var request = new ReorderTodoItemsRequest
         {
             UrgentImportant = ImmutableList.Create(item2Id),
             ImportantNotUrgent = ImmutableList.Create(item1Id),
