@@ -89,12 +89,14 @@ export class TodoItemComponent {
     if (event.key === 'Escape') this.cancelEdit();
   }
 
-  toggleStatus(status: TodoItemStatus): void {
-    // If already that status, revert to Active
-    if (this.item.status === status) {
+  toggleStatus(targetStatus: TodoItemStatus): void {
+    const currentStatus = (this.item?.status || '').toString().toLowerCase();
+    const targetStatusLower = targetStatus.toLowerCase();
+
+    if (currentStatus === targetStatusLower) {
       this.updateStatus.emit(TodoItemStatus.Active);
     } else {
-      this.updateStatus.emit(status);
+      this.updateStatus.emit(targetStatus);
     }
   }
 }

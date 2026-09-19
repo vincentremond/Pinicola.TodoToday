@@ -87,6 +87,11 @@ describe('TodoItemComponent', () => {
     component.item.status = TodoItemStatus.Done;
     component.toggleStatus(TodoItemStatus.Done);
     expect(emitSpy).toHaveBeenCalledWith(TodoItemStatus.Active);
+
+    // Toggling postponed status on a postponed task resets to Active
+    component.item.status = TodoItemStatus.Postponed;
+    component.toggleStatus(TodoItemStatus.Postponed);
+    expect(emitSpy).toHaveBeenCalledWith(TodoItemStatus.Active);
   });
 
   it('should handle inline delete confirmation workflow', () => {

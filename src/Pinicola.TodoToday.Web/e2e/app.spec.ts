@@ -770,4 +770,91 @@ test.describe('Todo Today Web Application E2E', () => {
     await expect(titles.nth(1)).toHaveText('First Task');
     await expect(page.locator('.todo-card').nth(1)).toHaveClass(/status-postponed/);
   });
+
+  test('should un-postpone task back to active when clicking postpone on an already postponed task', async ({ page }) => {
+    let itemStatus = 'Postponed';
+
+    await page.route(/\/api\/charts$/, async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        headers: { 'access-control-allow-origin': '*' },
+        body: JSON.stringify([
+          {
+            id: 'chart-1',
+            name: 'Unpostpone Test Board',
+            createdAt: '2026-01-01T00:00:00Z',
+            updatedAt: '2026-01-01T00:00:00Z',
+            itemCount: 1,
+          },
+        ]),
+      });
+    });
+
+    await page.route(/\/api\/charts\/chart-1$/, async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        headers: { 'access-control-allow-origin': '*' },
+        body: JSON.stringify({
+          id: 'chart-1',
+          name: 'Unpostpone Test Board',
+          createdAt: '2026-01-01T00:00:00Z',
+          updatedAt: '2026-01-01T00:00:00Z',
+          quadrants: {
+            urgentImportant: [
+              {
+                id: 'item-1',
+                title: 'Postponed Task Item',
+                description: '',
+                status: itemStatus,
+                sortOrder: 0,
+                createdAt: '2026-01-01T00:00:00Z',
+                updatedAt: '2026-01-01T00:00:00Z',
+              },
+            ],
+            importantNotUrgent: [],
+            urgentNotImportant: [],
+            notUrgentNotImportant: [],
+          },
+        }),
+      });
+    });
+
+    await page.route(/\/api\/charts\/chart-1\/items\/item-1$/, async (route) => {
+      if (route.request().method() === 'PUT') {
+        const payload = route.request().postDataJSON();
+        expect(payload.status).toBe('Active'); // Crucial assertion: status must revert to Active!
+        itemStatus = 'Active';
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          headers: { 'access-control-allow-origin': '*' },
+          body: JSON.stringify({
+            id: 'item-1',
+            title: 'Postponed Task Item',
+            description: '',
+            status: 'Active',
+            sortOrder: 0,
+            createdAt: '2026-01-01T00:00:00Z',
+            updatedAt: '2026-01-01T00:00:00Z',
+          }),
+        });
+      } else {
+        await route.continue();
+      }
+    });
+
+    await page.goto('/');
+
+    const card = page.locator('.todo-card').nth(0);
+    await expect(card).toHaveClass(/status-postponed/);
+
+    // Hover over card and click postpone button (⏭)
+    await card.hover();
+    await card.locator('.action-btn.postponed').click();
+
+    // Verify task reverts to Active status
+    await expect(card).toHaveClass(/status-active/);
+  });
 });
