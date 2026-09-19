@@ -264,6 +264,40 @@ public class ChartStorageServiceTests
         loaded!.Quadrants.UrgentImportant[0].Status.Should().Be(TodoItemStatus.Done);
     }
 
+    [Test]
+    public async Task SaveChart_TodoItemsAreNotIndented()
+    {
+        // Arrange
+        var chart = CreateTestChart("Compact Items Chart");
+        var item1 = CreateTestItem("Task 1");
+        var item2 = CreateTestItem("Task 2");
+        chart = chart with
+        {
+            Quadrants = chart.Quadrants with
+            {
+                UrgentImportant = chart.Quadrants.UrgentImportant.Add(item1).Add(item2),
+            },
+        };
+
+        // Act
+        await _service.SaveChartAsync(chart, _ct);
+        var json = await File.ReadAllTextAsync(Path.Combine(_testDir, $"{chart.Id}.json"));
+
+        // Assert
+        var lines = json.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
+
+        var line1 = lines.Single(l => l.Contains("Task 1"));
+        var line2 = lines.Single(l => l.Contains("Task 2"));
+
+        line1.Should().Contain($"\"id\":\"{item1.Id}\"");
+        line1.Should().Contain("\"title\":\"Task 1\"");
+        line2.Should().Contain($"\"id\":\"{item2.Id}\"");
+        line2.Should().Contain("\"title\":\"Task 2\"");
+
+        // Ensure item1 line and item2 line are separate lines in the array
+        line1.Should().NotBe(line2);
+    }
+
     // --- Helpers ---
 
     private static Chart CreateTestChart(string name)

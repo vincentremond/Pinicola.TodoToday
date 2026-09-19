@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using Pinicola.TodoToday.Api.Models;
 
 namespace Pinicola.TodoToday.Api.Services;
@@ -12,6 +13,35 @@ public interface IChartStorageService
     Task<bool> DeleteChartAsync(Guid id, CancellationToken ct);
 }
 
+public class SingleLineTodoItemConverter : JsonConverter<TodoItem>
+{
+    private static readonly JsonSerializerOptions _compactOptions = new()
+    {
+        WriteIndented = false,
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        PropertyNameCaseInsensitive = true,
+    };
+
+    public override TodoItem? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+    {
+        return JsonSerializer.Deserialize<TodoItem>(ref reader, _compactOptions);
+    }
+
+    public override void Write(Utf8JsonWriter writer, TodoItem value, JsonSerializerOptions options)
+    {
+        var json = JsonSerializer.Serialize(value, _compactOptions);
+        if (options.WriteIndented)
+        {
+            var indent = new string(' ', writer.CurrentDepth * 2);
+            writer.WriteRawValue($"\n{indent}{json}", skipInputValidation: true);
+        }
+        else
+        {
+            writer.WriteRawValue(json, skipInputValidation: true);
+        }
+    }
+}
+
 public class ChartStorageService : IChartStorageService
 {
     private readonly string _storagePath;
@@ -22,6 +52,7 @@ public class ChartStorageService : IChartStorageService
         WriteIndented = true,
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
         PropertyNameCaseInsensitive = true,
+        Converters = { new SingleLineTodoItemConverter() },
     };
 
     public ChartStorageService(IConfiguration configuration)
