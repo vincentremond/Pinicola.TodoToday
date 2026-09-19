@@ -46,6 +46,22 @@ describe('QuadrantComponent', () => {
     expect(component.dropListId).toBe('quadrant-urgentImportant');
   });
 
+  it('should calculate activeCount, totalCount, and itemCountDisplay correctly', () => {
+    expect(component.activeCount).toBe(1);
+    expect(component.totalCount).toBe(1);
+    expect(component.itemCountDisplay).not.toBe('1/10');
+    expect(component.itemCountDisplay).toBe('1/1');
+
+    component.items = [
+      { id: '1', title: 'A', description: '', status: TodoItemStatus.Active, sortOrder: 0, createdAt: '', updatedAt: '' },
+      { id: '2', title: 'B', description: '', status: TodoItemStatus.Done, sortOrder: 1, createdAt: '', updatedAt: '' },
+      { id: '3', title: 'C', description: '', status: TodoItemStatus.Postponed, sortOrder: 2, createdAt: '', updatedAt: '' },
+    ];
+    expect(component.activeCount).toBe(1);
+    expect(component.totalCount).toBe(3);
+    expect(component.itemCountDisplay).toBe('1/3');
+  });
+
   it('should handle start, confirm, and cancel adding items', () => {
     const addSpy = vi.spyOn(component.addItem, 'emit');
 

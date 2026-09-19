@@ -7,7 +7,7 @@
         <h2 class="quadrant-label">{{ config.label }}</h2>
         <span class="quadrant-subtitle">{{ config.subtitle }}</span>
       </div>
-      <span class="item-count">{{ items.length }}</span>
+      <span class="item-count" [attr.aria-label]="activeCount + ' active out of ' + totalCount + ' total tasks'">{{ itemCountDisplay }}</span>
     </div>
   </div>
 

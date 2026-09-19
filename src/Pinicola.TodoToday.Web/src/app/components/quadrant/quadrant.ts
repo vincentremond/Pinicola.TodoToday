@@ -61,6 +61,20 @@ export class Quadrant implements OnChanges {
     return `quadrant-${this.config.key}`;
   }
 
+  get activeCount(): number {
+    return (this.items || []).filter(
+      (item) => (item.status || '').toString().toLowerCase() === 'active'
+    ).length;
+  }
+
+  get totalCount(): number {
+    return this.items?.length ?? 0;
+  }
+
+  get itemCountDisplay(): string {
+    return `${this.activeCount}/${this.totalCount}`;
+  }
+
   startAdd(): void {
     this.isAdding = true;
     this.isAddingChange.emit(true);
