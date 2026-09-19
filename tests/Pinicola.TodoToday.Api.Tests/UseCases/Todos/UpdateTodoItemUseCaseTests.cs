@@ -8,26 +8,17 @@ namespace Pinicola.TodoToday.Api.Tests.UseCases.Todos;
 [TestFixture]
 public class UpdateTodoItemUseCaseTests
 {
-    private Mock<IChartStorageService> _storageMock = null!;
-    private UpdateTodoItemUseCase _useCase = null!;
-    private static readonly CancellationToken Ct = CancellationToken.None;
-
-    [SetUp]
-    public void SetUp()
-    {
-        _storageMock = new Mock<IChartStorageService>();
-        _useCase = new UpdateTodoItemUseCase(_storageMock.Object);
-    }
-
     [Test]
     public async Task ExecuteAsync_WhenChartDoesNotExist_ReturnsNull()
     {
         // Arrange
+        var storageMock = StrictMock.For<IChartStorageService>();
+        var sut = new UpdateTodoItemUseCase(storageMock.Object);
         var chartId = Guid.NewGuid();
-        _storageMock.Setup(s => s.GetChartAsync(chartId, Ct)).ReturnsAsync((Chart?)null);
+        storageMock.Setup(s => s.GetChartAsync(chartId, CancellationToken.None)).ReturnsAsync((Chart?)null);
 
         // Act
-        var result = await _useCase.ExecuteAsync(chartId, Guid.NewGuid(), new UpdateTodoItemRequest(), Ct);
+        var result = await sut.ExecuteAsync(chartId, Guid.NewGuid(), new UpdateTodoItemRequest(), CancellationToken.None);
 
         // Assert
         result.Should().BeNull();
@@ -37,6 +28,8 @@ public class UpdateTodoItemUseCaseTests
     public async Task ExecuteAsync_WhenItemDoesNotExist_ReturnsNull()
     {
         // Arrange
+        var storageMock = StrictMock.For<IChartStorageService>();
+        var sut = new UpdateTodoItemUseCase(storageMock.Object);
         var chartId = Guid.NewGuid();
         var now = DateTimeOffset.UtcNow;
         var chart = new Chart
@@ -53,10 +46,10 @@ public class UpdateTodoItemUseCaseTests
                 NotUrgentNotImportant = ImmutableList<TodoItem>.Empty,
             },
         };
-        _storageMock.Setup(s => s.GetChartAsync(chartId, Ct)).ReturnsAsync(chart);
+        storageMock.Setup(s => s.GetChartAsync(chartId, CancellationToken.None)).ReturnsAsync(chart);
 
         // Act
-        var result = await _useCase.ExecuteAsync(chartId, Guid.NewGuid(), new UpdateTodoItemRequest(), Ct);
+        var result = await sut.ExecuteAsync(chartId, Guid.NewGuid(), new UpdateTodoItemRequest(), CancellationToken.None);
 
         // Assert
         result.Should().BeNull();
@@ -66,6 +59,8 @@ public class UpdateTodoItemUseCaseTests
     public async Task ExecuteAsync_WhenValid_UpdatesItemPropertiesAndSaves()
     {
         // Arrange
+        var storageMock = StrictMock.For<IChartStorageService>();
+        var sut = new UpdateTodoItemUseCase(storageMock.Object);
         var chartId = Guid.NewGuid();
         var itemId = Guid.NewGuid();
         var now = DateTimeOffset.UtcNow;
@@ -92,19 +87,20 @@ public class UpdateTodoItemUseCaseTests
                 NotUrgentNotImportant = ImmutableList<TodoItem>.Empty,
             },
         };
-        _storageMock.Setup(s => s.GetChartAsync(chartId, Ct)).ReturnsAsync(chart);
+        storageMock.Setup(s => s.GetChartAsync(chartId, CancellationToken.None)).ReturnsAsync(chart);
+        storageMock.Setup(s => s.SaveChartAsync(It.IsAny<Chart>(), CancellationToken.None)).ReturnsAsync((Chart c, CancellationToken _) => c);
         var request = new UpdateTodoItemRequest { Title = "New Title", Status = TodoItemStatus.Done };
 
         // Act
-        var result = await _useCase.ExecuteAsync(chartId, itemId, request, Ct);
+        var result = await sut.ExecuteAsync(chartId, itemId, request, CancellationToken.None);
 
         // Assert
         result.Should().NotBeNull();
         result!.Title.Should().Be("New Title");
         result.Status.Should().Be(TodoItemStatus.Done);
 
-        _storageMock.Verify(s => s.SaveChartAsync(
+        storageMock.Verify(s => s.SaveChartAsync(
             It.Is<Chart>(c => c.Quadrants.UrgentImportant[0].Title == "New Title" && c.Quadrants.UrgentImportant[0].Status == TodoItemStatus.Done),
-            Ct), Times.Once);
+            CancellationToken.None), Times.Once);
     }
 }

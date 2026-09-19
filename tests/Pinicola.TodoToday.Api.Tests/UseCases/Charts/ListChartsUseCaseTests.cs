@@ -7,21 +7,12 @@ namespace Pinicola.TodoToday.Api.Tests.UseCases.Charts;
 [TestFixture]
 public class ListChartsUseCaseTests
 {
-    private Mock<IChartStorageService> _storageMock = null!;
-    private ListChartsUseCase _useCase = null!;
-    private static readonly CancellationToken Ct = CancellationToken.None;
-
-    [SetUp]
-    public void SetUp()
-    {
-        _storageMock = new Mock<IChartStorageService>();
-        _useCase = new ListChartsUseCase(_storageMock.Object);
-    }
-
     [Test]
     public async Task ExecuteAsync_ReturnsSummariesFromStorage()
     {
         // Arrange
+        var storageMock = StrictMock.For<IChartStorageService>();
+        var sut = new ListChartsUseCase(storageMock.Object);
         var expectedSummaries = new List<ChartSummary>
         {
             new()
@@ -33,13 +24,13 @@ public class ListChartsUseCaseTests
                 ItemCount = 5,
             },
         };
-        _storageMock.Setup(s => s.ListChartsAsync(Ct)).ReturnsAsync(expectedSummaries);
+        storageMock.Setup(s => s.ListChartsAsync(CancellationToken.None)).ReturnsAsync(expectedSummaries);
 
         // Act
-        var result = await _useCase.ExecuteAsync(Ct);
+        var result = await sut.ExecuteAsync(CancellationToken.None);
 
         // Assert
         result.Should().BeEquivalentTo(expectedSummaries);
-        _storageMock.Verify(s => s.ListChartsAsync(Ct), Times.Once);
+        storageMock.Verify(s => s.ListChartsAsync(CancellationToken.None), Times.Once);
     }
 }

@@ -12,7 +12,6 @@
     <PackageReference Include="coverlet.collector" Version="6.0.4" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.12" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
-    <PackageReference Include="Moq" Version="4.20.72" />
     <PackageReference Include="NUnit" Version="4.3.2" />
     <PackageReference Include="NUnit.Analyzers" Version="4.6.0" />
     <PackageReference Include="NUnit3TestAdapter" Version="4.6.0" />
@@ -23,11 +22,13 @@
     <Using Include="NUnit.Framework" />
     <Using Include="FluentAssertions" />
     <Using Include="Moq" />
+    <Using Include="Pinicola.TodoToday.TestUtils" />
   </ItemGroup>
 
 
   <ItemGroup>
-    <ProjectReference Include="..\Pinicola.TodoToday.Api\Pinicola.TodoToday.Api.csproj" />
+    <ProjectReference Include="..\..\src\Pinicola.TodoToday.Api\Pinicola.TodoToday.Api.csproj" />
+    <ProjectReference Include="..\Pinicola.TodoToday.TestUtils\Pinicola.TodoToday.TestUtils.csproj" />
   </ItemGroup>
 
 </Project>

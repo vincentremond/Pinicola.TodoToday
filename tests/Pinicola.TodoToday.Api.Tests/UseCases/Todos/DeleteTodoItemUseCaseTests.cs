@@ -8,26 +8,17 @@ namespace Pinicola.TodoToday.Api.Tests.UseCases.Todos;
 [TestFixture]
 public class DeleteTodoItemUseCaseTests
 {
-    private Mock<IChartStorageService> _storageMock = null!;
-    private DeleteTodoItemUseCase _useCase = null!;
-    private static readonly CancellationToken Ct = CancellationToken.None;
-
-    [SetUp]
-    public void SetUp()
-    {
-        _storageMock = new Mock<IChartStorageService>();
-        _useCase = new DeleteTodoItemUseCase(_storageMock.Object);
-    }
-
     [Test]
     public async Task ExecuteAsync_WhenChartDoesNotExist_ReturnsFalse()
     {
         // Arrange
+        var storageMock = StrictMock.For<IChartStorageService>();
+        var sut = new DeleteTodoItemUseCase(storageMock.Object);
         var chartId = Guid.NewGuid();
-        _storageMock.Setup(s => s.GetChartAsync(chartId, Ct)).ReturnsAsync((Chart?)null);
+        storageMock.Setup(s => s.GetChartAsync(chartId, CancellationToken.None)).ReturnsAsync((Chart?)null);
 
         // Act
-        var result = await _useCase.ExecuteAsync(chartId, Guid.NewGuid(), Ct);
+        var result = await sut.ExecuteAsync(chartId, Guid.NewGuid(), CancellationToken.None);
 
         // Assert
         result.Should().BeFalse();
@@ -37,6 +28,8 @@ public class DeleteTodoItemUseCaseTests
     public async Task ExecuteAsync_WhenItemDoesNotExist_ReturnsFalse()
     {
         // Arrange
+        var storageMock = StrictMock.For<IChartStorageService>();
+        var sut = new DeleteTodoItemUseCase(storageMock.Object);
         var chartId = Guid.NewGuid();
         var now = DateTimeOffset.UtcNow;
         var chart = new Chart
@@ -53,10 +46,10 @@ public class DeleteTodoItemUseCaseTests
                 NotUrgentNotImportant = ImmutableList<TodoItem>.Empty,
             },
         };
-        _storageMock.Setup(s => s.GetChartAsync(chartId, Ct)).ReturnsAsync(chart);
+        storageMock.Setup(s => s.GetChartAsync(chartId, CancellationToken.None)).ReturnsAsync(chart);
 
         // Act
-        var result = await _useCase.ExecuteAsync(chartId, Guid.NewGuid(), Ct);
+        var result = await sut.ExecuteAsync(chartId, Guid.NewGuid(), CancellationToken.None);
 
         // Assert
         result.Should().BeFalse();
@@ -66,6 +59,8 @@ public class DeleteTodoItemUseCaseTests
     public async Task ExecuteAsync_WhenValid_RemovesItemAndSaves()
     {
         // Arrange
+        var storageMock = StrictMock.For<IChartStorageService>();
+        var sut = new DeleteTodoItemUseCase(storageMock.Object);
         var chartId = Guid.NewGuid();
         var itemId = Guid.NewGuid();
         var now = DateTimeOffset.UtcNow;
@@ -92,16 +87,17 @@ public class DeleteTodoItemUseCaseTests
                 NotUrgentNotImportant = ImmutableList<TodoItem>.Empty,
             },
         };
-        _storageMock.Setup(s => s.GetChartAsync(chartId, Ct)).ReturnsAsync(chart);
+        storageMock.Setup(s => s.GetChartAsync(chartId, CancellationToken.None)).ReturnsAsync(chart);
+        storageMock.Setup(s => s.SaveChartAsync(It.IsAny<Chart>(), CancellationToken.None)).ReturnsAsync((Chart c, CancellationToken _) => c);
 
         // Act
-        var result = await _useCase.ExecuteAsync(chartId, itemId, Ct);
+        var result = await sut.ExecuteAsync(chartId, itemId, CancellationToken.None);
 
         // Assert
         result.Should().BeTrue();
 
-        _storageMock.Verify(s => s.SaveChartAsync(
+        storageMock.Verify(s => s.SaveChartAsync(
             It.Is<Chart>(c => c.Quadrants.UrgentImportant.IsEmpty),
-            Ct), Times.Once);
+            CancellationToken.None), Times.Once);
     }
 }

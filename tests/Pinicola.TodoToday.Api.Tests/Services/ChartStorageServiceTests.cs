@@ -9,7 +9,7 @@ public class ChartStorageServiceTests
 {
     private string _testDir = null!;
     private ChartStorageService _service = null!;
-    private static readonly CancellationToken Ct = CancellationToken.None;
+    private static readonly CancellationToken _ct = CancellationToken.None;
 
     [SetUp]
     public void SetUp()
@@ -32,7 +32,7 @@ public class ChartStorageServiceTests
     public async Task ListCharts_EmptyDirectory_ReturnsEmptyList()
     {
         // Arrange & Act
-        var result = await _service.ListChartsAsync(Ct);
+        var result = await _service.ListChartsAsync(_ct);
 
         // Assert
         result.Should().BeEmpty();
@@ -45,8 +45,8 @@ public class ChartStorageServiceTests
         var chart = CreateTestChart("Test Chart");
 
         // Act
-        await _service.SaveChartAsync(chart, Ct);
-        var loaded = await _service.GetChartAsync(chart.Id, Ct);
+        await _service.SaveChartAsync(chart, _ct);
+        var loaded = await _service.GetChartAsync(chart.Id, _ct);
 
         // Assert
         loaded.Should().NotBeNull();
@@ -58,12 +58,12 @@ public class ChartStorageServiceTests
     public async Task ListCharts_ReturnsAllSavedCharts()
     {
         // Arrange
-        await _service.SaveChartAsync(CreateTestChart("Chart 1"), Ct);
-        await _service.SaveChartAsync(CreateTestChart("Chart 2"), Ct);
-        await _service.SaveChartAsync(CreateTestChart("Chart 3"), Ct);
+        await _service.SaveChartAsync(CreateTestChart("Chart 1"), _ct);
+        await _service.SaveChartAsync(CreateTestChart("Chart 2"), _ct);
+        await _service.SaveChartAsync(CreateTestChart("Chart 3"), _ct);
 
         // Act
-        var result = await _service.ListChartsAsync(Ct);
+        var result = await _service.ListChartsAsync(_ct);
 
         // Assert
         result.Should().HaveCount(3);
@@ -110,7 +110,7 @@ public class ChartStorageServiceTests
         await File.WriteAllTextAsync(Path.Combine(_testDir, $"{id2}.json"), json2);
 
         // Act
-        var result = await _service.ListChartsAsync(Ct);
+        var result = await _service.ListChartsAsync(_ct);
 
         // Assert
         result.Should().HaveCount(2);
@@ -120,13 +120,13 @@ public class ChartStorageServiceTests
     public async Task ListCharts_WithCorruptedJsonFile_MovesCorruptedFileAndReturnsValidCharts()
     {
         // Arrange - 2 valid charts and 1 corrupted JSON file
-        await _service.SaveChartAsync(CreateTestChart("Valid 1"), Ct);
-        await _service.SaveChartAsync(CreateTestChart("Valid 2"), Ct);
+        await _service.SaveChartAsync(CreateTestChart("Valid 1"), _ct);
+        await _service.SaveChartAsync(CreateTestChart("Valid 2"), _ct);
         var corruptedPath = Path.Combine(_testDir, "corrupted.json");
         await File.WriteAllTextAsync(corruptedPath, "{ invalid json syntax ");
 
         // Act
-        var result = await _service.ListChartsAsync(Ct);
+        var result = await _service.ListChartsAsync(_ct);
 
         // Assert
         result.Should().HaveCount(2);
@@ -147,10 +147,10 @@ public class ChartStorageServiceTests
                 ImportantNotUrgent = chart.Quadrants.ImportantNotUrgent.Add(CreateTestItem("Item 3")),
             },
         };
-        await _service.SaveChartAsync(chart, Ct);
+        await _service.SaveChartAsync(chart, _ct);
 
         // Act
-        var result = await _service.ListChartsAsync(Ct);
+        var result = await _service.ListChartsAsync(_ct);
 
         // Assert
         result.Should().ContainSingle();
@@ -161,7 +161,7 @@ public class ChartStorageServiceTests
     public async Task GetChart_NonExistent_ReturnsNull()
     {
         // Arrange & Act
-        var result = await _service.GetChartAsync(Guid.NewGuid(), Ct);
+        var result = await _service.GetChartAsync(Guid.NewGuid(), _ct);
 
         // Assert
         result.Should().BeNull();
@@ -172,12 +172,12 @@ public class ChartStorageServiceTests
     {
         // Arrange
         var chart = CreateTestChart("To Delete");
-        await _service.SaveChartAsync(chart, Ct);
+        await _service.SaveChartAsync(chart, _ct);
 
         // Act
-        var deleted = await _service.DeleteChartAsync(chart.Id, Ct);
-        var loaded = await _service.GetChartAsync(chart.Id, Ct);
-        var list = await _service.ListChartsAsync(Ct);
+        var deleted = await _service.DeleteChartAsync(chart.Id, _ct);
+        var loaded = await _service.GetChartAsync(chart.Id, _ct);
+        var list = await _service.ListChartsAsync(_ct);
 
         // Assert
         deleted.Should().BeTrue();
@@ -192,7 +192,7 @@ public class ChartStorageServiceTests
     public async Task DeleteChart_NonExistent_ReturnsFalse()
     {
         // Arrange & Act
-        var deleted = await _service.DeleteChartAsync(Guid.NewGuid(), Ct);
+        var deleted = await _service.DeleteChartAsync(Guid.NewGuid(), _ct);
 
         // Assert
         deleted.Should().BeFalse();
@@ -203,12 +203,12 @@ public class ChartStorageServiceTests
     {
         // Arrange
         var chart = CreateTestChart("Original");
-        await _service.SaveChartAsync(chart, Ct);
+        await _service.SaveChartAsync(chart, _ct);
         var updated = chart with { Name = "Updated" };
 
         // Act
-        await _service.SaveChartAsync(updated, Ct);
-        var loaded = await _service.GetChartAsync(chart.Id, Ct);
+        await _service.SaveChartAsync(updated, _ct);
+        var loaded = await _service.GetChartAsync(chart.Id, _ct);
 
         // Assert
         loaded.Should().NotBeNull();
@@ -230,8 +230,8 @@ public class ChartStorageServiceTests
         };
 
         // Act
-        await _service.SaveChartAsync(chart, Ct);
-        var loaded = await _service.GetChartAsync(chart.Id, Ct);
+        await _service.SaveChartAsync(chart, _ct);
+        var loaded = await _service.GetChartAsync(chart.Id, _ct);
 
         // Assert
         loaded.Should().NotBeNull();
@@ -256,8 +256,8 @@ public class ChartStorageServiceTests
         };
 
         // Act
-        await _service.SaveChartAsync(chart, Ct);
-        var loaded = await _service.GetChartAsync(chart.Id, Ct);
+        await _service.SaveChartAsync(chart, _ct);
+        var loaded = await _service.GetChartAsync(chart.Id, _ct);
 
         // Assert
         loaded.Should().NotBeNull();

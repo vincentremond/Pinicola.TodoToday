@@ -7,25 +7,17 @@ namespace Pinicola.TodoToday.Api.Tests.UseCases.Charts;
 [TestFixture]
 public class CreateChartUseCaseTests
 {
-    private Mock<IChartStorageService> _storageMock = null!;
-    private CreateChartUseCase _useCase = null!;
-    private static readonly CancellationToken Ct = CancellationToken.None;
-
-    [SetUp]
-    public void SetUp()
-    {
-        _storageMock = new Mock<IChartStorageService>();
-        _useCase = new CreateChartUseCase(_storageMock.Object);
-    }
-
     [Test]
     public async Task ExecuteAsync_CreatesAndSavesNewChart()
     {
         // Arrange
+        var storageMock = StrictMock.For<IChartStorageService>();
+        storageMock.Setup(s => s.SaveChartAsync(It.IsAny<Chart>(), CancellationToken.None)).ReturnsAsync((Chart c, CancellationToken _) => c);
+        var sut = new CreateChartUseCase(storageMock.Object);
         var request = new CreateChartRequest { Name = "New Eisenhower Chart" };
 
         // Act
-        var result = await _useCase.ExecuteAsync(request, Ct);
+        var result = await sut.ExecuteAsync(request, CancellationToken.None);
 
         // Assert
         result.Should().NotBeNull();
@@ -36,6 +28,6 @@ public class CreateChartUseCaseTests
         result.Quadrants.UrgentNotImportant.Should().BeEmpty();
         result.Quadrants.NotUrgentNotImportant.Should().BeEmpty();
 
-        _storageMock.Verify(s => s.SaveChartAsync(It.Is<Chart>(c => c.Name == "New Eisenhower Chart"), Ct), Times.Once);
+        storageMock.Verify(s => s.SaveChartAsync(It.Is<Chart>(c => c.Name == "New Eisenhower Chart"), CancellationToken.None), Times.Once);
     }
 }

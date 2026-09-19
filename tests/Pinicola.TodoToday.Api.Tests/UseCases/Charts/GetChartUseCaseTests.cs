@@ -8,21 +8,12 @@ namespace Pinicola.TodoToday.Api.Tests.UseCases.Charts;
 [TestFixture]
 public class GetChartUseCaseTests
 {
-    private Mock<IChartStorageService> _storageMock = null!;
-    private GetChartUseCase _useCase = null!;
-    private static readonly CancellationToken Ct = CancellationToken.None;
-
-    [SetUp]
-    public void SetUp()
-    {
-        _storageMock = new Mock<IChartStorageService>();
-        _useCase = new GetChartUseCase(_storageMock.Object);
-    }
-
     [Test]
     public async Task ExecuteAsync_WhenChartExists_ReturnsChart()
     {
         // Arrange
+        var storageMock = StrictMock.For<IChartStorageService>();
+        var sut = new GetChartUseCase(storageMock.Object);
         var id = Guid.NewGuid();
         var now = DateTimeOffset.UtcNow;
         var expectedChart = new Chart
@@ -39,28 +30,30 @@ public class GetChartUseCaseTests
                 NotUrgentNotImportant = ImmutableList<TodoItem>.Empty,
             },
         };
-        _storageMock.Setup(s => s.GetChartAsync(id, Ct)).ReturnsAsync(expectedChart);
+        storageMock.Setup(s => s.GetChartAsync(id, CancellationToken.None)).ReturnsAsync(expectedChart);
 
         // Act
-        var result = await _useCase.ExecuteAsync(id, Ct);
+        var result = await sut.ExecuteAsync(id, CancellationToken.None);
 
         // Assert
         result.Should().Be(expectedChart);
-        _storageMock.Verify(s => s.GetChartAsync(id, Ct), Times.Once);
+        storageMock.Verify(s => s.GetChartAsync(id, CancellationToken.None), Times.Once);
     }
 
     [Test]
     public async Task ExecuteAsync_WhenChartDoesNotExist_ReturnsNull()
     {
         // Arrange
+        var storageMock = StrictMock.For<IChartStorageService>();
+        var sut = new GetChartUseCase(storageMock.Object);
         var id = Guid.NewGuid();
-        _storageMock.Setup(s => s.GetChartAsync(id, Ct)).ReturnsAsync((Chart?)null);
+        storageMock.Setup(s => s.GetChartAsync(id, CancellationToken.None)).ReturnsAsync((Chart?)null);
 
         // Act
-        var result = await _useCase.ExecuteAsync(id, Ct);
+        var result = await sut.ExecuteAsync(id, CancellationToken.None);
 
         // Assert
         result.Should().BeNull();
-        _storageMock.Verify(s => s.GetChartAsync(id, Ct), Times.Once);
+        storageMock.Verify(s => s.GetChartAsync(id, CancellationToken.None), Times.Once);
     }
 }

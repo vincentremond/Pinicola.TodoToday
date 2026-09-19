@@ -8,27 +8,18 @@ namespace Pinicola.TodoToday.Api.Tests.UseCases.Todos;
 [TestFixture]
 public class MoveTodoItemUseCaseTests
 {
-    private Mock<IChartStorageService> _storageMock = null!;
-    private MoveTodoItemUseCase _useCase = null!;
-    private static readonly CancellationToken Ct = CancellationToken.None;
-
-    [SetUp]
-    public void SetUp()
-    {
-        _storageMock = new Mock<IChartStorageService>();
-        _useCase = new MoveTodoItemUseCase(_storageMock.Object);
-    }
-
     [Test]
     public async Task ExecuteAsync_WhenChartDoesNotExist_ReturnsChartNotFound()
     {
         // Arrange
+        var storageMock = StrictMock.For<IChartStorageService>();
+        var sut = new MoveTodoItemUseCase(storageMock.Object);
         var chartId = Guid.NewGuid();
-        _storageMock.Setup(s => s.GetChartAsync(chartId, Ct)).ReturnsAsync((Chart?)null);
+        storageMock.Setup(s => s.GetChartAsync(chartId, CancellationToken.None)).ReturnsAsync((Chart?)null);
         var request = new MoveTodoItemRequest { TargetQuadrant = QuadrantType.ImportantNotUrgent, TargetIndex = 0 };
 
         // Act
-        var result = await _useCase.ExecuteAsync(chartId, Guid.NewGuid(), request, Ct);
+        var result = await sut.ExecuteAsync(chartId, Guid.NewGuid(), request, CancellationToken.None);
 
         // Assert
         (result is MoveTodoItemUseCase.Result.ChartNotFound).Should().BeTrue();
@@ -38,6 +29,8 @@ public class MoveTodoItemUseCaseTests
     public async Task ExecuteAsync_WhenTargetQuadrantIsInvalid_ReturnsInvalidQuadrant()
     {
         // Arrange
+        var storageMock = StrictMock.For<IChartStorageService>();
+        var sut = new MoveTodoItemUseCase(storageMock.Object);
         var chartId = Guid.NewGuid();
         var now = DateTimeOffset.UtcNow;
         var chart = new Chart
@@ -54,11 +47,11 @@ public class MoveTodoItemUseCaseTests
                 NotUrgentNotImportant = ImmutableList<TodoItem>.Empty,
             },
         };
-        _storageMock.Setup(s => s.GetChartAsync(chartId, Ct)).ReturnsAsync(chart);
+        storageMock.Setup(s => s.GetChartAsync(chartId, CancellationToken.None)).ReturnsAsync(chart);
         var request = new MoveTodoItemRequest { TargetQuadrant = (QuadrantType)999, TargetIndex = 0 };
 
         // Act
-        var result = await _useCase.ExecuteAsync(chartId, Guid.NewGuid(), request, Ct);
+        var result = await sut.ExecuteAsync(chartId, Guid.NewGuid(), request, CancellationToken.None);
 
         // Assert
         (result is MoveTodoItemUseCase.Result.InvalidQuadrant).Should().BeTrue();
@@ -68,6 +61,8 @@ public class MoveTodoItemUseCaseTests
     public async Task ExecuteAsync_WhenItemDoesNotExist_ReturnsItemNotFound()
     {
         // Arrange
+        var storageMock = StrictMock.For<IChartStorageService>();
+        var sut = new MoveTodoItemUseCase(storageMock.Object);
         var chartId = Guid.NewGuid();
         var now = DateTimeOffset.UtcNow;
         var chart = new Chart
@@ -84,11 +79,11 @@ public class MoveTodoItemUseCaseTests
                 NotUrgentNotImportant = ImmutableList<TodoItem>.Empty,
             },
         };
-        _storageMock.Setup(s => s.GetChartAsync(chartId, Ct)).ReturnsAsync(chart);
+        storageMock.Setup(s => s.GetChartAsync(chartId, CancellationToken.None)).ReturnsAsync(chart);
         var request = new MoveTodoItemRequest { TargetQuadrant = QuadrantType.ImportantNotUrgent, TargetIndex = 0 };
 
         // Act
-        var result = await _useCase.ExecuteAsync(chartId, Guid.NewGuid(), request, Ct);
+        var result = await sut.ExecuteAsync(chartId, Guid.NewGuid(), request, CancellationToken.None);
 
         // Assert
         (result is MoveTodoItemUseCase.Result.ItemNotFound).Should().BeTrue();
@@ -98,6 +93,8 @@ public class MoveTodoItemUseCaseTests
     public async Task ExecuteAsync_WhenValid_MovesItemToTargetQuadrantAndSaves()
     {
         // Arrange
+        var storageMock = StrictMock.For<IChartStorageService>();
+        var sut = new MoveTodoItemUseCase(storageMock.Object);
         var chartId = Guid.NewGuid();
         var itemId = Guid.NewGuid();
         var now = DateTimeOffset.UtcNow;
@@ -124,11 +121,12 @@ public class MoveTodoItemUseCaseTests
                 NotUrgentNotImportant = ImmutableList<TodoItem>.Empty,
             },
         };
-        _storageMock.Setup(s => s.GetChartAsync(chartId, Ct)).ReturnsAsync(chart);
+        storageMock.Setup(s => s.GetChartAsync(chartId, CancellationToken.None)).ReturnsAsync(chart);
+        storageMock.Setup(s => s.SaveChartAsync(It.IsAny<Chart>(), CancellationToken.None)).ReturnsAsync((Chart c, CancellationToken _) => c);
         var request = new MoveTodoItemRequest { TargetQuadrant = QuadrantType.ImportantNotUrgent, TargetIndex = 0 };
 
         // Act
-        var result = await _useCase.ExecuteAsync(chartId, itemId, request, Ct);
+        var result = await sut.ExecuteAsync(chartId, itemId, request, CancellationToken.None);
 
         // Assert
         (result is MoveTodoItemUseCase.Result.Success).Should().BeTrue();
@@ -139,8 +137,8 @@ public class MoveTodoItemUseCaseTests
             updatedChart.Quadrants.ImportantNotUrgent[0].Title.Should().Be("Task to move");
         }
 
-        _storageMock.Verify(s => s.SaveChartAsync(
+        storageMock.Verify(s => s.SaveChartAsync(
             It.Is<Chart>(c => c.Quadrants.UrgentImportant.IsEmpty && c.Quadrants.ImportantNotUrgent.Count == 1),
-            Ct), Times.Once);
+            CancellationToken.None), Times.Once);
     }
 }

@@ -8,27 +8,18 @@ namespace Pinicola.TodoToday.Api.Tests.UseCases.Todos;
 [TestFixture]
 public class CreateTodoItemUseCaseTests
 {
-    private Mock<IChartStorageService> _storageMock = null!;
-    private CreateTodoItemUseCase _useCase = null!;
-    private static readonly CancellationToken Ct = CancellationToken.None;
-
-    [SetUp]
-    public void SetUp()
-    {
-        _storageMock = new Mock<IChartStorageService>();
-        _useCase = new CreateTodoItemUseCase(_storageMock.Object);
-    }
-
     [Test]
     public async Task ExecuteAsync_WhenChartDoesNotExist_ReturnsChartNotFound()
     {
         // Arrange
+        var storageMock = StrictMock.For<IChartStorageService>();
+        var sut = new CreateTodoItemUseCase(storageMock.Object);
         var chartId = Guid.NewGuid();
-        _storageMock.Setup(s => s.GetChartAsync(chartId, Ct)).ReturnsAsync((Chart?)null);
+        storageMock.Setup(s => s.GetChartAsync(chartId, CancellationToken.None)).ReturnsAsync((Chart?)null);
         var request = new CreateTodoItemRequest { Title = "Task", Quadrant = QuadrantType.UrgentImportant };
 
         // Act
-        var result = await _useCase.ExecuteAsync(chartId, request, Ct);
+        var result = await sut.ExecuteAsync(chartId, request, CancellationToken.None);
 
         // Assert
         (result is CreateTodoItemUseCase.Result.ChartNotFound).Should().BeTrue();
@@ -38,6 +29,8 @@ public class CreateTodoItemUseCaseTests
     public async Task ExecuteAsync_WhenQuadrantIsInvalid_ReturnsInvalidQuadrant()
     {
         // Arrange
+        var storageMock = StrictMock.For<IChartStorageService>();
+        var sut = new CreateTodoItemUseCase(storageMock.Object);
         var chartId = Guid.NewGuid();
         var now = DateTimeOffset.UtcNow;
         var chart = new Chart
@@ -54,11 +47,11 @@ public class CreateTodoItemUseCaseTests
                 NotUrgentNotImportant = ImmutableList<TodoItem>.Empty,
             },
         };
-        _storageMock.Setup(s => s.GetChartAsync(chartId, Ct)).ReturnsAsync(chart);
+        storageMock.Setup(s => s.GetChartAsync(chartId, CancellationToken.None)).ReturnsAsync(chart);
         var request = new CreateTodoItemRequest { Title = "Task", Quadrant = (QuadrantType)999 };
 
         // Act
-        var result = await _useCase.ExecuteAsync(chartId, request, Ct);
+        var result = await sut.ExecuteAsync(chartId, request, CancellationToken.None);
 
         // Assert
         (result is CreateTodoItemUseCase.Result.InvalidQuadrant).Should().BeTrue();
@@ -68,6 +61,8 @@ public class CreateTodoItemUseCaseTests
     public async Task ExecuteAsync_WhenValid_AddsItemAndSavesChart()
     {
         // Arrange
+        var storageMock = StrictMock.For<IChartStorageService>();
+        var sut = new CreateTodoItemUseCase(storageMock.Object);
         var chartId = Guid.NewGuid();
         var now = DateTimeOffset.UtcNow;
         var chart = new Chart
@@ -84,11 +79,12 @@ public class CreateTodoItemUseCaseTests
                 NotUrgentNotImportant = ImmutableList<TodoItem>.Empty,
             },
         };
-        _storageMock.Setup(s => s.GetChartAsync(chartId, Ct)).ReturnsAsync(chart);
+        storageMock.Setup(s => s.GetChartAsync(chartId, CancellationToken.None)).ReturnsAsync(chart);
+        storageMock.Setup(s => s.SaveChartAsync(It.IsAny<Chart>(), CancellationToken.None)).ReturnsAsync((Chart c, CancellationToken _) => c);
         var request = new CreateTodoItemRequest { Title = "Buy Milk", Quadrant = QuadrantType.UrgentImportant };
 
         // Act
-        var result = await _useCase.ExecuteAsync(chartId, request, Ct);
+        var result = await sut.ExecuteAsync(chartId, request, CancellationToken.None);
 
         // Assert
         (result is CreateTodoItemUseCase.Result.Success).Should().BeTrue();
@@ -98,8 +94,8 @@ public class CreateTodoItemUseCaseTests
             item.Status.Should().Be(TodoItemStatus.Active);
         }
 
-        _storageMock.Verify(s => s.SaveChartAsync(
+        storageMock.Verify(s => s.SaveChartAsync(
             It.Is<Chart>(c => c.Quadrants.UrgentImportant.Count == 1 && c.Quadrants.UrgentImportant[0].Title == "Buy Milk"),
-            Ct), Times.Once);
+            CancellationToken.None), Times.Once);
     }
 }

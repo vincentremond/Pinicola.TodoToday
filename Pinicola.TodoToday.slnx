@@ -3,7 +3,10 @@
     <File Path="README.md" />
   </Folder>
   <Folder Name="/src/">
-    <Project Path="src/Pinicola.TodoToday.Api.Tests/Pinicola.TodoToday.Api.Tests.csproj" />
     <Project Path="src/Pinicola.TodoToday.Api/Pinicola.TodoToday.Api.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Pinicola.TodoToday.Api.Tests/Pinicola.TodoToday.Api.Tests.csproj" />
+    <Project Path="tests/Pinicola.TodoToday.TestUtils/Pinicola.TodoToday.TestUtils.csproj" />
   </Folder>
 </Solution>
