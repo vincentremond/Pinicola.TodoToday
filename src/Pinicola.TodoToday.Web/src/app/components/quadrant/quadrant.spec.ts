@@ -1,0 +1,129 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Quadrant } from './quadrant';
+import { QuadrantConfig, TodoItem } from '../../models/chart.model';
+import { CdkDragDrop } from '@angular/cdk/drag-drop';
+import { vi, describe, beforeEach, it, expect } from 'vitest';
+
+describe('QuadrantComponent', () => {
+  let component: Quadrant;
+  let fixture: ComponentFixture<Quadrant>;
+
+  const mockConfig: QuadrantConfig = {
+    key: 'urgentImportant',
+    label: 'Do',
+    subtitle: 'Urgent & Important',
+    icon: '🔥',
+    accentColor: '#ef4444',
+    accentColorRgb: '239, 68, 68',
+  };
+
+  const mockItems: TodoItem[] = [
+    {
+      id: 'item-1',
+      title: 'Task 1',
+      description: '',
+      status: 'Active',
+      sortOrder: 0,
+      createdAt: '2026-01-01T00:00:00Z',
+      updatedAt: '2026-01-01T00:00:00Z',
+    },
+  ];
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [Quadrant],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(Quadrant);
+    component = fixture.componentInstance;
+    component.config = mockConfig;
+    component.items = [...mockItems];
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+    expect(component.dropListId).toBe('quadrant-urgentImportant');
+  });
+
+  it('should handle start, confirm, and cancel adding items', () => {
+    const addSpy = vi.spyOn(component.addItem, 'emit');
+
+    component.startAdd();
+    expect(component.isAdding).toBe(true);
+    expect(component.newItemTitle).toBe('');
+
+    component.newItemTitle = '  New Quadrant Item  ';
+    component.confirmAdd();
+
+    expect(addSpy).toHaveBeenCalledWith('New Quadrant Item');
+    expect(component.isAdding).toBe(false);
+  });
+
+  it('should keep adding mode open on Enter keydown with non-empty title', () => {
+    const addSpy = vi.spyOn(component.addItem, 'emit');
+
+    component.startAdd();
+    component.newItemTitle = 'Rapid Task';
+    const event = new KeyboardEvent('keydown', { key: 'Enter' });
+    const preventDefaultSpy = vi.spyOn(event, 'preventDefault');
+
+    component.onKeydown(event);
+
+    expect(preventDefaultSpy).toHaveBeenCalled();
+    expect(addSpy).toHaveBeenCalledWith('Rapid Task');
+    expect(component.newItemTitle).toBe('');
+    expect(component.isAdding).toBe(true);
+  });
+
+  it('should cancel adding mode on Escape keydown', () => {
+    component.startAdd();
+    component.newItemTitle = 'Draft';
+
+    const event = new KeyboardEvent('keydown', { key: 'Escape' });
+    component.onKeydown(event);
+
+    expect(component.isAdding).toBe(false);
+    expect(component.newItemTitle).toBe('');
+  });
+
+  it('should emit navigateTab event on Tab keydown', () => {
+    const navSpy = vi.spyOn(component.navigateTab, 'emit');
+
+    component.startAdd();
+    const event = new KeyboardEvent('keydown', { key: 'Tab', shiftKey: false });
+    const preventDefaultSpy = vi.spyOn(event, 'preventDefault');
+
+    component.onKeydown(event);
+
+    expect(preventDefaultSpy).toHaveBeenCalled();
+    expect(navSpy).toHaveBeenCalledWith({ forward: true });
+    expect(component.isAdding).toBe(false);
+  });
+
+  it('should pass forward drop, status, title, and delete events', () => {
+    const dropSpy = vi.spyOn(component.dropped, 'emit');
+    const statusSpy = vi.spyOn(component.updateItemStatus, 'emit');
+    const titleSpy = vi.spyOn(component.updateItemTitle, 'emit');
+    const deleteSpy = vi.spyOn(component.deleteItem, 'emit');
+
+    const fakeDrop = {} as CdkDragDrop<TodoItem[]>;
+    component.onDrop(fakeDrop);
+    expect(dropSpy).toHaveBeenCalledWith(fakeDrop);
+
+    component.onUpdateStatus('item-1', 'Done');
+    expect(statusSpy).toHaveBeenCalledWith({
+      itemId: 'item-1',
+      status: 'Done',
+    });
+
+    component.onUpdateTitle('item-1', 'Renamed Task');
+    expect(titleSpy).toHaveBeenCalledWith({
+      itemId: 'item-1',
+      title: 'Renamed Task',
+    });
+
+    component.onDeleteItem('item-1');
+    expect(deleteSpy).toHaveBeenCalledWith('item-1');
+  });
+});

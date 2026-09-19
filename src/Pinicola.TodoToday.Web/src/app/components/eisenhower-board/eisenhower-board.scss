@@ -1,0 +1,31 @@
+:host {
+  display: block;
+  height: 100%;
+}
+
+.board-container {
+  position: relative;
+  height: 100%;
+  padding: 16px;
+}
+
+.board-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 12px;
+  height: 100%;
+}
+
+// === Responsive ===
+
+@media (max-width: 768px) {
+  .board-grid {
+    grid-template-columns: 1fr;
+    grid-template-rows: repeat(4, 1fr);
+  }
+
+  .board-container {
+    padding: 16px;
+  }
+}

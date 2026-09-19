@@ -1,0 +1,112 @@
+export type TodoItemStatus = 'Active' | 'Done' | 'Cancelled' | 'Postponed';
+
+export type QuadrantKey =
+  | 'urgentImportant'
+  | 'importantNotUrgent'
+  | 'urgentNotImportant'
+  | 'notUrgentNotImportant';
+
+export interface TodoItem {
+  id: string;
+  title: string;
+  description: string;
+  status: TodoItemStatus;
+  sortOrder: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface Quadrants {
+  urgentImportant: TodoItem[];
+  importantNotUrgent: TodoItem[];
+  urgentNotImportant: TodoItem[];
+  notUrgentNotImportant: TodoItem[];
+}
+
+export interface Chart {
+  id: string;
+  name: string;
+  createdAt: string;
+  updatedAt: string;
+  quadrants: Quadrants;
+}
+
+export interface ChartSummary {
+  id: string;
+  name: string;
+  createdAt: string;
+  updatedAt: string;
+  itemCount: number;
+}
+
+export interface CreateChartRequest {
+  name: string;
+}
+
+export interface CreateTodoItemRequest {
+  title: string;
+  description?: string;
+  quadrant: QuadrantKey;
+}
+
+export interface UpdateTodoItemRequest {
+  title?: string;
+  description?: string;
+  status?: TodoItemStatus;
+}
+
+export interface MoveTodoItemRequest {
+  targetQuadrant: QuadrantKey;
+  targetIndex: number;
+}
+
+export interface ReorderRequest {
+  urgentImportant: string[];
+  importantNotUrgent: string[];
+  urgentNotImportant: string[];
+  notUrgentNotImportant: string[];
+}
+
+export interface QuadrantConfig {
+  key: QuadrantKey;
+  label: string;
+  subtitle: string;
+  icon: string;
+  accentColor: string;
+  accentColorRgb: string;
+}
+
+export const QUADRANT_CONFIGS: QuadrantConfig[] = [
+  {
+    key: 'urgentImportant',
+    label: 'Do',
+    subtitle: 'Urgent & Important',
+    icon: '🔥',
+    accentColor: '#ef4444',
+    accentColorRgb: '239, 68, 68',
+  },
+  {
+    key: 'importantNotUrgent',
+    label: 'Schedule',
+    subtitle: 'Important, Not Urgent',
+    icon: '📅',
+    accentColor: '#3b82f6',
+    accentColorRgb: '59, 130, 246',
+  },
+  {
+    key: 'urgentNotImportant',
+    label: 'Delegate',
+    subtitle: 'Urgent, Not Important',
+    icon: '📤',
+    accentColor: '#f59e0b',
+    accentColorRgb: '245, 158, 11',
+  },
+  {
+    key: 'notUrgentNotImportant',
+    label: 'Eliminate',
+    subtitle: 'Not Urgent, Not Important',
+    icon: '🗑️',
+    accentColor: '#6b7280',
+    accentColorRgb: '107, 114, 128',
+  },
+];

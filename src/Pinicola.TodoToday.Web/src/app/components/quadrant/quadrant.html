@@ -1,0 +1,63 @@
+<div class="quadrant" [style.--accent]="config.accentColor" [style.--accent-rgb]="config.accentColorRgb">
+  <!-- Header -->
+  <div class="quadrant-header">
+    <div class="quadrant-title-row">
+      <span class="quadrant-icon">{{ config.icon }}</span>
+      <div class="quadrant-titles">
+        <h2 class="quadrant-label">{{ config.label }}</h2>
+        <span class="quadrant-subtitle">{{ config.subtitle }}</span>
+      </div>
+      <span class="item-count">{{ items.length }}</span>
+    </div>
+  </div>
+
+  <!-- Drop zone -->
+  <div
+    class="quadrant-body"
+    cdkDropList
+    [id]="dropListId"
+    [cdkDropListData]="items"
+    [cdkDropListConnectedTo]="connectedDropLists"
+    (cdkDropListDropped)="onDrop($event)">
+
+    @for (item of items; track item.id) {
+      <app-todo-item
+        cdkDrag
+        [cdkDragData]="item"
+        [item]="item"
+        [accentColor]="config.accentColor"
+        (updateStatus)="onUpdateStatus(item.id, $event)"
+        (updateTitle)="onUpdateTitle(item.id, $event)"
+        (deleteItem)="onDeleteItem(item.id)" />
+    }
+
+    @if (items.length === 0 && !isAdding) {
+      <div class="empty-zone">
+        <span>Drop items here</span>
+      </div>
+    }
+  </div>
+
+  <!-- Add item -->
+  <div class="quadrant-footer">
+    @if (isAdding) {
+      <input
+        #addInput
+        type="text"
+        class="add-input"
+        [id]="'input-add-item-' + config.key"
+        [(ngModel)]="newItemTitle"
+        (keydown)="onKeydown($event)"
+        (blur)="confirmAdd()"
+        placeholder="What needs to be done?"
+        [attr.aria-label]="'New item title for ' + config.label" />
+    } @else {
+      <button
+        class="btn-add-item"
+        [id]="'btn-add-item-' + config.key"
+        (click)="startAdd()">
+        <span class="plus">+</span> Add item
+      </button>
+    }
+  </div>
+</div>

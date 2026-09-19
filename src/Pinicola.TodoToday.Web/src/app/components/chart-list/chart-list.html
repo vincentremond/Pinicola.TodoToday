@@ -1,0 +1,116 @@
+<aside class="sidebar" id="chart-sidebar">
+  <div class="sidebar-header">
+    <h1 class="app-title">
+      <span class="app-icon">📋</span>
+      Todo Today
+    </h1>
+  </div>
+
+  <div class="chart-list-section">
+    <div class="section-header">
+      <h2 class="section-title">Charts</h2>
+      <button
+        class="btn-icon btn-add"
+        id="btn-new-chart"
+        (click)="startCreate()"
+        title="New chart"
+        [disabled]="isCreating">
+        <span>+</span>
+      </button>
+    </div>
+
+    @if (isCreating) {
+      <div class="new-chart-input">
+        <input
+          type="text"
+          [(ngModel)]="newChartName"
+          (keydown)="onKeydownCreate($event)"
+          placeholder="Chart name..."
+          aria-label="New chart name"
+          autofocus
+          id="input-new-chart" />
+        <button
+          class="btn-icon btn-sm"
+          (click)="confirmCreate()"
+          id="btn-confirm-create"
+          title="Create">
+          ✓
+        </button>
+        <button
+          class="btn-icon btn-sm btn-danger"
+          (click)="cancelCreate()"
+          id="btn-cancel-create"
+          title="Cancel">
+          ✕
+        </button>
+      </div>
+    }
+
+    <nav class="chart-nav">
+      @for (chart of charts; track chart.id) {
+        <div
+          class="chart-item"
+          [class.active]="chart.id === activeChartId"
+          (click)="selectChart.emit(chart.id)"
+          id="chart-item-{{ chart.id }}">
+
+          @if (deletingChartIdProgress === chart.id) {
+            <span class="chart-name deleting-indicator" [id]="'deleting-indicator-' + chart.id">Deleting...</span>
+            <span class="deleting-spinner">⏳</span>
+          } @else if (editingChartId === chart.id) {
+            <input
+              type="text"
+              class="rename-input"
+              [(ngModel)]="editingName"
+              (keydown)="onKeydownRename($event)"
+              (blur)="confirmRename()"
+              aria-label="Rename chart"
+              autofocus />
+          } @else if (deletingChartId === chart.id) {
+            <span class="chart-name delete-confirm-text">Delete?</span>
+            <div class="chart-actions visible">
+              <button
+                class="btn-icon btn-sm"
+                (click)="confirmDelete(chart.id, $event)"
+                id="btn-confirm-delete-{{ chart.id }}"
+                title="Confirm delete">
+                ✓
+              </button>
+              <button
+                class="btn-icon btn-sm btn-danger"
+                (click)="cancelDelete($event)"
+                id="btn-cancel-delete-{{ chart.id }}"
+                title="Cancel">
+                ✕
+              </button>
+            </div>
+          } @else {
+            <span class="chart-name">{{ chart.name }}</span>
+            <span class="chart-count">{{ chart.itemCount }}</span>
+            <div class="chart-actions">
+              <button
+                class="btn-icon btn-sm"
+                (click)="startRename(chart, $event)"
+                title="Rename">
+                ✏️
+              </button>
+              <button
+                class="btn-icon btn-sm btn-danger"
+                (click)="startDelete(chart, $event)"
+                title="Delete">
+                🗑️
+              </button>
+            </div>
+          }
+        </div>
+      }
+
+      @if (charts.length === 0 && !isCreating) {
+        <div class="empty-state">
+          <p>No charts yet</p>
+          <p class="hint">Click + to create one</p>
+        </div>
+      }
+    </nav>
+  </div>
+</aside>

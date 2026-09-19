@@ -1,0 +1,81 @@
+using System.Collections.Immutable;
+using Pinicola.TodoToday.Api.Models;
+using Pinicola.TodoToday.Api.Services;
+
+namespace Pinicola.TodoToday.Api.UseCases.Todos;
+
+public class DeleteTodoItemUseCase(IChartStorageService storage)
+{
+    public async Task<bool> ExecuteAsync(
+        Guid chartId,
+        Guid itemId,
+        CancellationToken ct)
+    {
+        var chart = await storage.GetChartAsync(chartId, ct);
+        if (chart is null)
+        {
+            return false;
+        }
+
+        var (item, quadrantKey) = FindItem(chart.Quadrants, itemId);
+        if (item is null || quadrantKey is null)
+        {
+            return false;
+        }
+
+        var quadrantList = GetQuadrantList(chart.Quadrants, quadrantKey.Value);
+        var newList = ReindexSortOrders(quadrantList.Where(i => i.Id != itemId));
+        var updatedChart = chart with
+        {
+            Quadrants = SetQuadrant(chart.Quadrants, quadrantKey.Value, newList),
+            UpdatedAt = DateTimeOffset.UtcNow,
+        };
+
+        await storage.SaveChartAsync(updatedChart, ct);
+        return true;
+    }
+
+    private static ImmutableList<TodoItem> GetQuadrantList(Quadrants quadrants, QuadrantType quadrant) =>
+        quadrant switch
+        {
+            QuadrantType.UrgentImportant => quadrants.UrgentImportant,
+            QuadrantType.ImportantNotUrgent => quadrants.ImportantNotUrgent,
+            QuadrantType.UrgentNotImportant => quadrants.UrgentNotImportant,
+            QuadrantType.NotUrgentNotImportant => quadrants.NotUrgentNotImportant,
+            _ => throw new ArgumentOutOfRangeException(nameof(quadrant), quadrant, null),
+        };
+
+    private static Quadrants SetQuadrant(Quadrants quadrants, QuadrantType quadrant, IEnumerable<TodoItem> items) =>
+        quadrant switch
+        {
+            QuadrantType.UrgentImportant => quadrants with { UrgentImportant = items.ToImmutableList() },
+            QuadrantType.ImportantNotUrgent => quadrants with { ImportantNotUrgent = items.ToImmutableList() },
+            QuadrantType.UrgentNotImportant => quadrants with { UrgentNotImportant = items.ToImmutableList() },
+            QuadrantType.NotUrgentNotImportant => quadrants with { NotUrgentNotImportant = items.ToImmutableList() },
+            _ => quadrants,
+        };
+
+    private static (TodoItem? item, QuadrantType? quadrantKey) FindItem(Quadrants quadrants, Guid itemId)
+    {
+        var quadrantKeys = new[]
+        {
+            (QuadrantType.UrgentImportant, quadrants.UrgentImportant),
+            (QuadrantType.ImportantNotUrgent, quadrants.ImportantNotUrgent),
+            (QuadrantType.UrgentNotImportant, quadrants.UrgentNotImportant),
+            (QuadrantType.NotUrgentNotImportant, quadrants.NotUrgentNotImportant),
+        };
+
+        foreach (var (key, list) in quadrantKeys)
+        {
+            var item = list.FirstOrDefault(i => i.Id == itemId);
+            if (item is not null)
+            {
+                return (item, key);
+            }
+        }
+        return (null, null);
+    }
+
+    private static ImmutableList<TodoItem> ReindexSortOrders(IEnumerable<TodoItem> items) =>
+        items.Select((item, i) => item with { SortOrder = i }).ToImmutableList();
+}

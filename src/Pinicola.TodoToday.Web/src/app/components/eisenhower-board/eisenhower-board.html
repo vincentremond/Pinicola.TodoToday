@@ -1,0 +1,19 @@
+<div class="board-container" cdkDropListGroup>
+  <!-- 2x2 Grid -->
+  <div class="board-grid">
+    @for (config of quadrantConfigs; track config.key) {
+      <app-quadrant
+        [config]="config"
+        [items]="getItems(config.key)"
+        [connectedDropLists]="getConnectedLists(config.key)"
+        [isAdding]="activeAddingQuadrant === config.key"
+        (isAddingChange)="onIsAddingChange(config.key, $event)"
+        (navigateTab)="onNavigateTab(config.key, $event)"
+        (dropped)="onDrop($event)"
+        (addItem)="onAddItem(config.key, $event)"
+        (updateItemStatus)="onUpdateItemStatus($event.itemId, $event.status)"
+        (updateItemTitle)="onUpdateItemTitle($event.itemId, $event.title)"
+        (deleteItem)="onDeleteItem($event)" />
+    }
+  </div>
+</div>

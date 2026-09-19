@@ -1,0 +1,205 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { App } from './app';
+import { ApiService } from './services/api.service';
+import { Location } from '@angular/common';
+import { of, throwError } from 'rxjs';
+import { Chart, ChartSummary, TodoItem } from './models/chart.model';
+import { vi, describe, beforeEach, it, expect } from 'vitest';
+
+describe('App Component', () => {
+  let component: App;
+  let fixture: ComponentFixture<App>;
+  let apiServiceMock: Partial<Record<keyof ApiService, ReturnType<typeof vi.fn>>>;
+  let locationMock: Partial<Record<keyof Location, ReturnType<typeof vi.fn>>>;
+
+  const mockSummaries: ChartSummary[] = [
+    {
+      id: '1',
+      name: 'Work',
+      createdAt: '2026-01-01T00:00:00Z',
+      updatedAt: '2026-01-01T00:00:00Z',
+      itemCount: 2,
+    },
+  ];
+
+  const mockChart: Chart = {
+    id: '1',
+    name: 'Work',
+    createdAt: '2026-01-01T00:00:00Z',
+    updatedAt: '2026-01-01T00:00:00Z',
+    quadrants: {
+      urgentImportant: [],
+      importantNotUrgent: [],
+      urgentNotImportant: [],
+      notUrgentNotImportant: [],
+    },
+  };
+
+  beforeEach(async () => {
+    apiServiceMock = {
+      listCharts: vi.fn().mockReturnValue(of(mockSummaries)),
+      getChart: vi.fn().mockReturnValue(of(mockChart)),
+      createChart: vi.fn(),
+      updateChart: vi.fn(),
+      deleteChart: vi.fn(),
+      createTodoItem: vi.fn(),
+      updateTodoItem: vi.fn(),
+      deleteTodoItem: vi.fn(),
+      reorderItems: vi.fn(),
+    };
+
+    locationMock = {
+      path: vi.fn().mockReturnValue(''),
+      go: vi.fn(),
+      subscribe: vi.fn(),
+    };
+
+    await TestBed.configureTestingModule({
+      imports: [App],
+      providers: [
+        { provide: ApiService, useValue: apiServiceMock },
+        { provide: Location, useValue: locationMock },
+      ],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(App);
+    component = fixture.componentInstance;
+  });
+
+  it('should create the app', () => {
+    expect(component).toBeTruthy();
+  });
+
+  it('should load charts on init and select first chart if no URL id', () => {
+    fixture.detectChanges(); // triggers ngOnInit
+
+    expect(apiServiceMock.listCharts).toHaveBeenCalled();
+    expect(apiServiceMock.getChart).toHaveBeenCalledWith('1');
+    expect(component.charts).toEqual(mockSummaries);
+    expect(component.activeChart).toEqual(mockChart);
+  });
+
+  it('should fallback to selecting first chart if URL contains invalid or non-existent chart ID', () => {
+    locationMock.path?.mockReturnValue('/chart/stale-deleted-id');
+    fixture.detectChanges(); // triggers ngOnInit
+
+    expect(apiServiceMock.listCharts).toHaveBeenCalled();
+    expect(apiServiceMock.getChart).toHaveBeenCalledWith('1');
+    expect(component.charts).toEqual(mockSummaries);
+    expect(component.activeChart).toEqual(mockChart);
+  });
+
+  it('should handle error when loading charts fails', () => {
+    apiServiceMock.listCharts?.mockReturnValue(
+      throwError(() => new Error('API down'))
+    );
+    fixture.detectChanges();
+
+    expect(component.error).toBe('Failed to load charts. Is the API running?');
+  });
+
+  it('should create a new chart and select it', () => {
+    const newChart: Chart = { ...mockChart, id: '2', name: 'New Board' };
+    apiServiceMock.createChart?.mockReturnValue(of(newChart));
+    apiServiceMock.getChart?.mockReturnValue(of(newChart));
+
+    fixture.detectChanges();
+    component.createChart('New Board');
+
+    expect(apiServiceMock.createChart).toHaveBeenCalledWith({ name: 'New Board' });
+    expect(component.activeChart?.id).toBe('2');
+  });
+
+  it('should rename active chart', () => {
+    apiServiceMock.updateChart?.mockReturnValue(
+      of({ ...mockChart, name: 'Renamed' })
+    );
+    fixture.detectChanges();
+
+    component.renameChart({ id: '1', name: 'Renamed' });
+
+    expect(apiServiceMock.updateChart).toHaveBeenCalledWith('1', 'Renamed');
+    expect(component.activeChart?.name).toBe('Renamed');
+  });
+
+  it('should delete active chart and navigate', () => {
+    fixture.detectChanges(); // loads initial chart ('1')
+    expect(component.activeChart?.id).toBe('1');
+
+    apiServiceMock.deleteChart?.mockReturnValue(of(undefined));
+    apiServiceMock.listCharts?.mockReturnValue(of([]));
+
+    component.deleteChart('1');
+
+    expect(apiServiceMock.deleteChart).toHaveBeenCalledWith('1');
+    expect(locationMock.go).toHaveBeenCalledWith('/');
+    expect(component.activeChart).toBeNull();
+  });
+
+  it('should add item and refresh active chart', () => {
+    const mockItem: TodoItem = {
+      id: 'i1',
+      title: 'Item 1',
+      description: '',
+      status: 'Active',
+      sortOrder: 0,
+      createdAt: '2026-01-01T00:00:00Z',
+      updatedAt: '2026-01-01T00:00:00Z',
+    };
+    apiServiceMock.createTodoItem?.mockReturnValue(of(mockItem));
+    fixture.detectChanges();
+
+    component.addItem({ quadrant: 'urgentImportant', title: 'Item 1' });
+
+    expect(apiServiceMock.createTodoItem).toHaveBeenCalledWith('1', {
+      title: 'Item 1',
+      quadrant: 'urgentImportant',
+    });
+  });
+
+  it('should update item status and title', () => {
+    const mockItem: TodoItem = {
+      id: 'i1',
+      title: 'Item 1',
+      description: '',
+      status: 'Done',
+      sortOrder: 0,
+      createdAt: '2026-01-01T00:00:00Z',
+      updatedAt: '2026-01-01T00:00:00Z',
+    };
+    apiServiceMock.updateTodoItem?.mockReturnValue(of(mockItem));
+    fixture.detectChanges();
+
+    component.updateItemStatus({ itemId: 'i1', status: 'Done' });
+    expect(apiServiceMock.updateTodoItem).toHaveBeenCalledWith('1', 'i1', {
+      status: 'Done',
+    });
+
+    component.updateItemTitle({ itemId: 'i1', title: 'Updated' });
+    expect(apiServiceMock.updateTodoItem).toHaveBeenCalledWith('1', 'i1', {
+      title: 'Updated',
+    });
+  });
+
+  it('should delete item', () => {
+    apiServiceMock.deleteTodoItem?.mockReturnValue(of(undefined));
+    fixture.detectChanges();
+
+    component.deleteItem('i1');
+    expect(apiServiceMock.deleteTodoItem).toHaveBeenCalledWith('1', 'i1');
+  });
+
+  it('should reorder items', () => {
+    const reorderReq = {
+      urgentImportant: ['i1'],
+      importantNotUrgent: [],
+      urgentNotImportant: [],
+      notUrgentNotImportant: [],
+    };
+    apiServiceMock.reorderItems?.mockReturnValue(of(mockChart));
+    fixture.detectChanges();
+
+    component.reorderItems(reorderReq);
+    expect(apiServiceMock.reorderItems).toHaveBeenCalledWith('1', reorderReq);
+  });
+});

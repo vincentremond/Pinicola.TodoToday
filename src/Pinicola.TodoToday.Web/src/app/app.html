@@ -1,0 +1,44 @@
+<div class="app-layout">
+  <!-- Sidebar -->
+  <app-chart-list
+    [charts]="charts"
+    [activeChartId]="activeChart?.id ?? null"
+    [deletingChartIdProgress]="deletingChartIdProgress"
+    (selectChart)="selectChart($event)"
+    (createChart)="createChart($event)"
+    (renameChart)="renameChart($event)"
+    (deleteChart)="deleteChart($event)" />
+
+  <!-- Main content -->
+  <main class="main-content">
+    @if (error) {
+      <div class="error-banner">
+        <span class="error-icon">⚠️</span>
+        <span>{{ error }}</span>
+      </div>
+    }
+
+    @if (loading) {
+      <div class="loading-state">
+        <div class="spinner"></div>
+        <span>Loading...</span>
+      </div>
+    } @else if (activeChart) {
+      <app-eisenhower-board
+        [chart]="activeChart"
+        (addItem)="addItem($event)"
+        (updateItemStatus)="updateItemStatus($event)"
+        (updateItemTitle)="updateItemTitle($event)"
+        (deleteItem)="deleteItem($event)"
+        (reorder)="reorderItems($event)" />
+    } @else {
+      <div class="welcome-state">
+        <div class="welcome-content">
+          <span class="welcome-icon">📋</span>
+          <h2>Welcome to Todo Today</h2>
+          <p>Create a chart to get started with the Eisenhower Matrix</p>
+        </div>
+      </div>
+    }
+  </main>
+</div>

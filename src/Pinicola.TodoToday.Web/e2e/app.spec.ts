@@ -1,0 +1,382 @@
+import { test, expect } from '@playwright/test';
+
+test.describe('Todo Today Web Application E2E', () => {
+  test('should render sidebar and load charts on open', async ({ page }) => {
+    // Mock API listCharts endpoint specifically for /api/charts
+    await page.route(/\/api\/charts$/, async (route) => {
+      if (route.request().method() === 'GET') {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          headers: { 'access-control-allow-origin': '*' },
+          body: JSON.stringify([
+            {
+              id: 'chart-1',
+              name: 'Work Board',
+              createdAt: '2026-01-01T00:00:00Z',
+              updatedAt: '2026-01-01T00:00:00Z',
+              itemCount: 3,
+            },
+            {
+              id: 'chart-2',
+              name: 'Personal Board',
+              createdAt: '2026-01-01T00:00:00Z',
+              updatedAt: '2026-01-01T00:00:00Z',
+              itemCount: 1,
+            },
+          ]),
+        });
+      } else {
+        await route.continue();
+      }
+    });
+
+    // Mock API getChart endpoint specifically for /api/charts/chart-1
+    await page.route(/\/api\/charts\/chart-1$/, async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        headers: { 'access-control-allow-origin': '*' },
+        body: JSON.stringify({
+          id: 'chart-1',
+          name: 'Work Board',
+          createdAt: '2026-01-01T00:00:00Z',
+          updatedAt: '2026-01-01T00:00:00Z',
+          quadrants: {
+            urgentImportant: [
+              {
+                id: 'item-1',
+                title: 'Urgent Work Task',
+                description: '',
+                status: 'Active',
+                sortOrder: 0,
+                createdAt: '2026-01-01T00:00:00Z',
+                updatedAt: '2026-01-01T00:00:00Z',
+              },
+            ],
+            importantNotUrgent: [],
+            urgentNotImportant: [],
+            notUrgentNotImportant: [],
+          },
+        }),
+      });
+    });
+
+    await page.goto('/');
+
+    // Verify sidebar renders both charts
+    await expect(page.locator('.chart-name')).toHaveCount(2);
+    await expect(page.locator('.chart-name').nth(0)).toHaveText('Work Board');
+    await expect(page.locator('.chart-name').nth(1)).toHaveText('Personal Board');
+
+    // Verify active board renders items
+    await expect(page.locator('.todo-title')).toHaveText('Urgent Work Task');
+  });
+
+  test('should require explicit confirmation when creating a chart', async ({ page }) => {
+    await page.route(/\/api\/charts$/, async (route) => {
+      if (route.request().method() === 'GET') {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          headers: { 'access-control-allow-origin': '*' },
+          body: JSON.stringify([]),
+        });
+      } else if (route.request().method() === 'POST') {
+        const payload = route.request().postDataJSON();
+        await route.fulfill({
+          status: 201,
+          contentType: 'application/json',
+          headers: { 'access-control-allow-origin': '*' },
+          body: JSON.stringify({
+            id: 'chart-created',
+            name: payload.name,
+            createdAt: '2026-01-01T00:00:00Z',
+            updatedAt: '2026-01-01T00:00:00Z',
+            quadrants: {
+              urgentImportant: [],
+              importantNotUrgent: [],
+              urgentNotImportant: [],
+              notUrgentNotImportant: [],
+            },
+          }),
+        });
+      } else {
+        await route.continue();
+      }
+    });
+
+    await page.goto('/');
+
+    // Click + button
+    await page.click('#btn-new-chart');
+
+    // Input box should appear
+    const input = page.locator('#input-new-chart');
+    await expect(input).toBeVisible();
+
+    // Type custom name
+    await input.fill('E2E Test Chart');
+
+    // Click confirm ✓ button
+    await page.click('#btn-confirm-create');
+
+    // Input box should be hidden
+    await expect(input).not.toBeVisible();
+  });
+
+  test('should show deletion in progress indicator and remove chart when deleted', async ({ page }) => {
+    let deleted = false;
+
+    await page.route(/\/api\/charts$/, async (route) => {
+      if (route.request().method() === 'GET') {
+        const charts = deleted
+          ? [
+              {
+                id: 'chart-2',
+                name: 'Personal Board',
+                createdAt: '2026-01-01T00:00:00Z',
+                updatedAt: '2026-01-01T00:00:00Z',
+                itemCount: 1,
+              },
+            ]
+          : [
+              {
+                id: 'chart-1',
+                name: 'Work Board',
+                createdAt: '2026-01-01T00:00:00Z',
+                updatedAt: '2026-01-01T00:00:00Z',
+                itemCount: 3,
+              },
+              {
+                id: 'chart-2',
+                name: 'Personal Board',
+                createdAt: '2026-01-01T00:00:00Z',
+                updatedAt: '2026-01-01T00:00:00Z',
+                itemCount: 1,
+              },
+            ];
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          headers: { 'access-control-allow-origin': '*' },
+          body: JSON.stringify(charts),
+        });
+      } else {
+        await route.continue();
+      }
+    });
+
+    await page.route(/\/api\/charts\/chart-1$/, async (route) => {
+      if (route.request().method() === 'GET') {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          headers: { 'access-control-allow-origin': '*' },
+          body: JSON.stringify({
+            id: 'chart-1',
+            name: 'Work Board',
+            createdAt: '2026-01-01T00:00:00Z',
+            updatedAt: '2026-01-01T00:00:00Z',
+            quadrants: {
+              urgentImportant: [],
+              importantNotUrgent: [],
+              urgentNotImportant: [],
+              notUrgentNotImportant: [],
+            },
+          }),
+        });
+      } else if (route.request().method() === 'DELETE') {
+        deleted = true;
+        await new Promise((resolve) => setTimeout(resolve, 300));
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          headers: { 'access-control-allow-origin': '*' },
+          body: JSON.stringify({ message: 'Deleted' }),
+        });
+      } else {
+        await route.continue();
+      }
+    });
+
+    await page.goto('/');
+
+    // Verify initial count
+    await expect(page.locator('.chart-name')).toHaveCount(2);
+
+    // Hover over chart-1 and click delete button
+    await page.locator('#chart-item-chart-1').hover();
+    await page.locator('#chart-item-chart-1 button[title="Delete"]').click();
+
+    // Confirm button ✓ should appear
+    const confirmBtn = page.locator('#btn-confirm-delete-chart-1');
+    await expect(confirmBtn).toBeVisible();
+
+    // Click confirm deletion button
+    await confirmBtn.click();
+
+    // In-progress indicator should appear while DELETE API call is pending
+    const deletingIndicator = page.locator('#deleting-indicator-chart-1');
+    await expect(deletingIndicator).toBeVisible();
+    await expect(deletingIndicator).toHaveText('Deleting...');
+
+    // Once deletion API completes, chart-1 disappears and remaining chart is Personal Board
+    await expect(page.locator('.chart-name')).toHaveCount(1);
+    await expect(page.locator('.chart-name').nth(0)).toHaveText('Personal Board');
+  });
+
+  test('should auto-focus input when clicking Add item in a quadrant and create item on Enter', async ({ page }) => {
+    let itemAdded = false;
+
+    await page.route(/\/api\/charts$/, async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        headers: { 'access-control-allow-origin': '*' },
+        body: JSON.stringify([
+          {
+            id: 'chart-1',
+            name: 'Work Board',
+            createdAt: '2026-01-01T00:00:00Z',
+            updatedAt: '2026-01-01T00:00:00Z',
+            itemCount: itemAdded ? 1 : 0,
+          },
+        ]),
+      });
+    });
+
+    await page.route(/\/api\/charts\/chart-1$/, async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        headers: { 'access-control-allow-origin': '*' },
+        body: JSON.stringify({
+          id: 'chart-1',
+          name: 'Work Board',
+          createdAt: '2026-01-01T00:00:00Z',
+          updatedAt: '2026-01-01T00:00:00Z',
+          quadrants: {
+            urgentImportant: itemAdded
+              ? [
+                  {
+                    id: 'item-new',
+                    title: 'New Quadrant Task',
+                    description: '',
+                    status: 'Active',
+                    sortOrder: 0,
+                    createdAt: '2026-01-01T00:00:00Z',
+                    updatedAt: '2026-01-01T00:00:00Z',
+                  },
+                ]
+              : [],
+            importantNotUrgent: [],
+            urgentNotImportant: [],
+            notUrgentNotImportant: [],
+          },
+        }),
+      });
+    });
+
+    await page.route(/\/api\/charts\/chart-1\/items$/, async (route) => {
+      if (route.request().method() === 'POST') {
+        itemAdded = true;
+        const payload = route.request().postDataJSON();
+        expect(payload.title).toBe('New Quadrant Task');
+        expect(payload.quadrant).toBe('urgentImportant');
+        await route.fulfill({
+          status: 201,
+          contentType: 'application/json',
+          headers: { 'access-control-allow-origin': '*' },
+          body: JSON.stringify({
+            id: 'item-new',
+            title: payload.title,
+            status: 'Active',
+            sortOrder: 0,
+            createdAt: '2026-01-01T00:00:00Z',
+            updatedAt: '2026-01-01T00:00:00Z',
+          }),
+        });
+      } else {
+        await route.continue();
+      }
+    });
+
+    await page.goto('/');
+
+    // Click Add item button in urgentImportant quadrant
+    await page.click('#btn-add-item-urgentImportant');
+
+    // Input should be visible AND focused automatically
+    const input = page.locator('#input-add-item-urgentImportant');
+    await expect(input).toBeVisible();
+    await expect(input).toBeFocused();
+
+    // Type text and press Enter key to submit
+    await page.keyboard.type('New Quadrant Task');
+    await page.keyboard.press('Enter');
+
+    // Verify item renders on the board
+    await expect(page.locator('.todo-title')).toHaveText('New Quadrant Task');
+  });
+
+  test('should focus the next quadrant add item textbox when pressing Tab', async ({ page }) => {
+    await page.route(/\/api\/charts$/, async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        headers: { 'access-control-allow-origin': '*' },
+        body: JSON.stringify([
+          {
+            id: 'chart-1',
+            name: 'Work Board',
+            createdAt: '2026-01-01T00:00:00Z',
+            updatedAt: '2026-01-01T00:00:00Z',
+            itemCount: 0,
+          },
+        ]),
+      });
+    });
+
+    await page.route(/\/api\/charts\/chart-1$/, async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        headers: { 'access-control-allow-origin': '*' },
+        body: JSON.stringify({
+          id: 'chart-1',
+          name: 'Work Board',
+          createdAt: '2026-01-01T00:00:00Z',
+          updatedAt: '2026-01-01T00:00:00Z',
+          quadrants: {
+            urgentImportant: [],
+            importantNotUrgent: [],
+            urgentNotImportant: [],
+            notUrgentNotImportant: [],
+          },
+        }),
+      });
+    });
+
+    await page.goto('/');
+
+    // Given I have focus on the text box to add an item in urgentImportant quadrant
+    await page.click('#btn-add-item-urgentImportant');
+    const input1 = page.locator('#input-add-item-urgentImportant');
+    await expect(input1).toBeFocused();
+
+    // When I press Tab on my keyboard
+    await page.keyboard.press('Tab');
+
+    // Then I should have focus on the textbox to add an item in the next quadrant (importantNotUrgent)
+    const input2 = page.locator('#input-add-item-importantNotUrgent');
+    await expect(input2).toBeVisible();
+    await expect(input2).toBeFocused();
+
+    // Tab again to next quadrant (urgentNotImportant)
+    await page.keyboard.press('Tab');
+    const input3 = page.locator('#input-add-item-urgentNotImportant');
+    await expect(input3).toBeVisible();
+    await expect(input3).toBeFocused();
+  });
+});

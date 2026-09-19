@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/root/">
+    <File Path="README.md" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/Pinicola.TodoToday.Api.Tests/Pinicola.TodoToday.Api.Tests.csproj" />
+    <Project Path="src/Pinicola.TodoToday.Api/Pinicola.TodoToday.Api.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,155 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ChartList } from './chart-list';
+import { ChartSummary } from '../../models/chart.model';
+import { vi, describe, beforeEach, it, expect } from 'vitest';
+
+describe('ChartList', () => {
+  let component: ChartList;
+  let fixture: ComponentFixture<ChartList>;
+
+  const mockCharts: ChartSummary[] = [
+    {
+      id: '1',
+      name: 'Work Board',
+      createdAt: '2026-01-01T00:00:00Z',
+      updatedAt: '2026-01-01T00:00:00Z',
+      itemCount: 10,
+    },
+    {
+      id: '2',
+      name: 'Personal Board',
+      createdAt: '2026-01-01T00:00:00Z',
+      updatedAt: '2026-01-01T00:00:00Z',
+      itemCount: 2,
+    },
+  ];
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [ChartList],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(ChartList);
+    component = fixture.componentInstance;
+    component.charts = [...mockCharts];
+    component.activeChartId = '1';
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+  it('should handle creation workflow', () => {
+    const createSpy = vi.spyOn(component.createChart, 'emit');
+
+    component.startCreate();
+    expect(component.isCreating).toBe(true);
+
+    component.newChartName = 'Custom Name';
+    component.confirmCreate();
+
+    expect(createSpy).toHaveBeenCalledWith('Custom Name');
+    expect(component.isCreating).toBe(false);
+    expect(component.newChartName).toBe('');
+  });
+
+  it('should cancel creation mode', () => {
+    component.startCreate();
+    component.cancelCreate();
+    expect(component.isCreating).toBe(false);
+  });
+
+  it('should handle rename workflow', () => {
+    const renameSpy = vi.spyOn(component.renameChart, 'emit');
+
+    const fakeEvent = new Event('click');
+    const stopSpy = vi.spyOn(fakeEvent, 'stopPropagation');
+
+    component.startRename(mockCharts[0], fakeEvent);
+    expect(stopSpy).toHaveBeenCalled();
+    expect(component.editingChartId).toBe('1');
+    expect(component.editingName).toBe('Work Board');
+
+    component.editingName = 'Renamed Work Board';
+    component.confirmRename();
+
+    expect(renameSpy).toHaveBeenCalledWith({
+      id: '1',
+      name: 'Renamed Work Board',
+    });
+    expect(component.editingChartId).toBeNull();
+  });
+
+  it('should handle delete trigger and inline confirmation', () => {
+    const deleteSpy = vi.spyOn(component.deleteChart, 'emit');
+
+    const fakeEvent = new Event('click');
+    const stopSpy = vi.spyOn(fakeEvent, 'stopPropagation');
+
+    // Start delete mode
+    component.startDelete(mockCharts[0], fakeEvent);
+    expect(stopSpy).toHaveBeenCalled();
+    expect(component.deletingChartId).toBe('1');
+    expect(deleteSpy).not.toHaveBeenCalled();
+
+    // Cancel delete
+    component.cancelDelete(fakeEvent);
+    expect(component.deletingChartId).toBeNull();
+
+    // Start delete mode again and confirm
+    component.startDelete(mockCharts[0], fakeEvent);
+    component.confirmDelete('1', fakeEvent);
+
+    expect(deleteSpy).toHaveBeenCalledWith('1');
+    expect(component.deletingChartId).toBeNull();
+  });
+
+  it('should handle keyboard events for creation and renaming', () => {
+    const confirmCreateSpy = vi.spyOn(component, 'confirmCreate');
+    const cancelCreateSpy = vi.spyOn(component, 'cancelCreate');
+    const confirmRenameSpy = vi.spyOn(component, 'confirmRename');
+    const cancelRenameSpy = vi.spyOn(component, 'cancelRename');
+
+    component.onKeydownCreate(new KeyboardEvent('keydown', { key: 'Enter' }));
+    expect(confirmCreateSpy).toHaveBeenCalled();
+
+    component.onKeydownCreate(new KeyboardEvent('keydown', { key: 'Escape' }));
+    expect(cancelCreateSpy).toHaveBeenCalled();
+
+    component.onKeydownRename(new KeyboardEvent('keydown', { key: 'Enter' }));
+    expect(confirmRenameSpy).toHaveBeenCalled();
+
+    component.onKeydownRename(new KeyboardEvent('keydown', { key: 'Escape' }));
+    expect(cancelRenameSpy).toHaveBeenCalled();
+  });
+
+  it('should not create a chart instantly when + button is clicked or input is blurred', () => {
+    const createSpy = vi.spyOn(component.createChart, 'emit');
+
+    const addButton: HTMLButtonElement = fixture.nativeElement.querySelector('#btn-new-chart');
+    addButton.click();
+    fixture.detectChanges();
+
+    expect(component.isCreating).toBe(true);
+
+    const input: HTMLInputElement | null = fixture.nativeElement.querySelector('#input-new-chart');
+    expect(input).not.toBeNull();
+
+    if (input) {
+      input.dispatchEvent(new Event('blur'));
+      fixture.detectChanges();
+    }
+
+    expect(createSpy).not.toHaveBeenCalled();
+  });
+
+  it('should render deletion indicator when deletingChartIdProgress matches chart ID', () => {
+    fixture.componentRef.setInput('deletingChartIdProgress', '1');
+    fixture.detectChanges();
+
+    const indicator = fixture.nativeElement.querySelector('#deleting-indicator-1');
+    expect(indicator).not.toBeNull();
+    expect(indicator.textContent).toContain('Deleting...');
+  });
+});

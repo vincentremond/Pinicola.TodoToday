@@ -1,0 +1,103 @@
+import { Component, Input, Output, EventEmitter, computed, signal } from '@angular/core';
+import {
+  CdkDragDrop,
+  DragDropModule,
+  moveItemInArray,
+  transferArrayItem,
+} from '@angular/cdk/drag-drop';
+import {
+  Chart,
+  TodoItem,
+  TodoItemStatus,
+  QuadrantKey,
+  QuadrantConfig,
+  QUADRANT_CONFIGS,
+  ReorderRequest,
+} from '../../models/chart.model';
+import { Quadrant } from '../quadrant/quadrant';
+
+@Component({
+  selector: 'app-eisenhower-board',
+  standalone: true,
+  imports: [DragDropModule, Quadrant],
+  templateUrl: './eisenhower-board.html',
+  styleUrl: './eisenhower-board.scss',
+})
+export class EisenhowerBoard {
+  @Input({ required: true }) chart!: Chart;
+  @Output() addItem = new EventEmitter<{ quadrant: QuadrantKey; title: string }>();
+  @Output() updateItemStatus = new EventEmitter<{ itemId: string; status: TodoItemStatus }>();
+  @Output() updateItemTitle = new EventEmitter<{ itemId: string; title: string }>();
+  @Output() deleteItem = new EventEmitter<string>();
+  @Output() reorder = new EventEmitter<ReorderRequest>();
+
+  readonly quadrantConfigs = QUADRANT_CONFIGS;
+  activeAddingQuadrant: QuadrantKey | null = null;
+
+  getItems(key: QuadrantKey): TodoItem[] {
+    return this.chart?.quadrants?.[key] ?? [];
+  }
+
+  getConnectedLists(key: QuadrantKey): string[] {
+    return this.quadrantConfigs
+      .filter((c) => c.key !== key)
+      .map((c) => `quadrant-${c.key}`);
+  }
+
+  onIsAddingChange(key: QuadrantKey, isAdding: boolean): void {
+    if (isAdding) {
+      this.activeAddingQuadrant = key;
+    } else if (this.activeAddingQuadrant === key) {
+      this.activeAddingQuadrant = null;
+    }
+  }
+
+  onNavigateTab(currentKey: QuadrantKey, event: { forward: boolean }): void {
+    const currentIndex = this.quadrantConfigs.findIndex((c) => c.key === currentKey);
+    if (currentIndex === -1) return;
+
+    const delta = event.forward ? 1 : -1;
+    const nextIndex =
+      (currentIndex + delta + this.quadrantConfigs.length) %
+      this.quadrantConfigs.length;
+    this.activeAddingQuadrant = this.quadrantConfigs[nextIndex].key;
+  }
+
+  onDrop(event: CdkDragDrop<TodoItem[]>): void {
+    if (event.previousContainer === event.container) {
+      moveItemInArray(event.container.data, event.previousIndex, event.currentIndex);
+    } else {
+      transferArrayItem(
+        event.previousContainer.data,
+        event.container.data,
+        event.previousIndex,
+        event.currentIndex
+      );
+    }
+
+    // Emit the full reorder state to persist
+    if (!this.chart?.quadrants) return;
+    this.reorder.emit({
+      urgentImportant: (this.chart.quadrants.urgentImportant ?? []).map((i) => i.id),
+      importantNotUrgent: (this.chart.quadrants.importantNotUrgent ?? []).map((i) => i.id),
+      urgentNotImportant: (this.chart.quadrants.urgentNotImportant ?? []).map((i) => i.id),
+      notUrgentNotImportant: (this.chart.quadrants.notUrgentNotImportant ?? []).map((i) => i.id),
+    });
+  }
+
+  onAddItem(quadrant: QuadrantKey, title: string): void {
+    this.addItem.emit({ quadrant, title });
+  }
+
+  onUpdateItemStatus(itemId: string, status: TodoItemStatus): void {
+    this.updateItemStatus.emit({ itemId, status });
+  }
+
+  onUpdateItemTitle(itemId: string, title: string): void {
+    this.updateItemTitle.emit({ itemId, title });
+  }
+
+  onDeleteItem(itemId: string): void {
+    this.deleteItem.emit(itemId);
+  }
+}

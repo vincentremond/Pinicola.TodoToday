@@ -1,0 +1,136 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { EisenhowerBoard } from './eisenhower-board';
+import { Chart, TodoItem } from '../../models/chart.model';
+import { CdkDragDrop } from '@angular/cdk/drag-drop';
+import { vi, describe, beforeEach, it, expect } from 'vitest';
+
+describe('EisenhowerBoard', () => {
+  let component: EisenhowerBoard;
+  let fixture: ComponentFixture<EisenhowerBoard>;
+
+  const mockItem1: TodoItem = {
+    id: 'item-1',
+    title: 'Urgent Task',
+    description: '',
+    status: 'Active',
+    sortOrder: 0,
+    createdAt: '2026-01-01T00:00:00Z',
+    updatedAt: '2026-01-01T00:00:00Z',
+  };
+
+  const mockItem2: TodoItem = {
+    id: 'item-2',
+    title: 'Schedule Task',
+    description: '',
+    status: 'Active',
+    sortOrder: 0,
+    createdAt: '2026-01-01T00:00:00Z',
+    updatedAt: '2026-01-01T00:00:00Z',
+  };
+
+  const mockChart: Chart = {
+    id: 'chart-1',
+    name: 'My Board',
+    createdAt: '2026-01-01T00:00:00Z',
+    updatedAt: '2026-01-01T00:00:00Z',
+    quadrants: {
+      urgentImportant: [mockItem1],
+      importantNotUrgent: [mockItem2],
+      urgentNotImportant: [],
+      notUrgentNotImportant: [],
+    },
+  };
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [EisenhowerBoard],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(EisenhowerBoard);
+    component = fixture.componentInstance;
+    component.chart = mockChart;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+  it('should retrieve items for a quadrant', () => {
+    expect(component.getItems('urgentImportant')).toEqual([mockItem1]);
+    expect(component.getItems('urgentNotImportant')).toEqual([]);
+  });
+
+  it('should generate connected lists excluding current quadrant', () => {
+    const connected = component.getConnectedLists('urgentImportant');
+    expect(connected).not.toContain('quadrant-urgentImportant');
+    expect(connected).toContain('quadrant-importantNotUrgent');
+    expect(connected).toContain('quadrant-urgentNotImportant');
+    expect(connected).toContain('quadrant-notUrgentNotImportant');
+  });
+
+  it('should emit addItem event', () => {
+    const addSpy = vi.spyOn(component.addItem, 'emit');
+    component.onAddItem('urgentImportant', 'New Urgent Task');
+    expect(addSpy).toHaveBeenCalledWith({
+      quadrant: 'urgentImportant',
+      title: 'New Urgent Task',
+    });
+  });
+
+  it('should emit updateItemStatus event', () => {
+    const statusSpy = vi.spyOn(component.updateItemStatus, 'emit');
+    component.onUpdateItemStatus('item-1', 'Done');
+    expect(statusSpy).toHaveBeenCalledWith({
+      itemId: 'item-1',
+      status: 'Done',
+    });
+  });
+
+  it('should emit updateItemTitle event', () => {
+    const titleSpy = vi.spyOn(component.updateItemTitle, 'emit');
+    component.onUpdateItemTitle('item-1', 'New Title');
+    expect(titleSpy).toHaveBeenCalledWith({
+      itemId: 'item-1',
+      title: 'New Title',
+    });
+  });
+
+  it('should emit deleteItem event', () => {
+    const deleteSpy = vi.spyOn(component.deleteItem, 'emit');
+    component.onDeleteItem('item-1');
+    expect(deleteSpy).toHaveBeenCalledWith('item-1');
+  });
+
+  it('should emit reorder event on drop within same list', () => {
+    const reorderSpy = vi.spyOn(component.reorder, 'emit');
+
+    const containerData = [...component.chart.quadrants.urgentImportant];
+    const event = {
+      previousContainer: { data: containerData },
+      container: { data: containerData },
+      previousIndex: 0,
+      currentIndex: 0,
+    } as unknown as CdkDragDrop<TodoItem[]>;
+
+    component.onDrop(event);
+
+    expect(reorderSpy).toHaveBeenCalledWith({
+      urgentImportant: ['item-1'],
+      importantNotUrgent: ['item-2'],
+      urgentNotImportant: [],
+      notUrgentNotImportant: [],
+    });
+  });
+
+  it('should navigate forward and backward between quadrants on tab navigation', () => {
+    component.onNavigateTab('urgentImportant', { forward: true });
+    expect(component.activeAddingQuadrant).toBe('importantNotUrgent');
+
+    component.onNavigateTab('importantNotUrgent', { forward: true });
+    expect(component.activeAddingQuadrant).toBe('urgentNotImportant');
+
+    component.onNavigateTab('urgentNotImportant', { forward: false });
+    expect(component.activeAddingQuadrant).toBe('importantNotUrgent');
+  });
+});

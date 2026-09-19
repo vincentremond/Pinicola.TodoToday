@@ -1,0 +1,107 @@
+using System.Collections.Immutable;
+using Pinicola.TodoToday.Api.Models;
+using Pinicola.TodoToday.Api.Services;
+using Pinicola.TodoToday.Api.UseCases.Todos;
+
+namespace Pinicola.TodoToday.Api.Tests.UseCases.Todos;
+
+[TestFixture]
+public class ReorderTodoItemsUseCaseTests
+{
+    private Mock<IChartStorageService> _storageMock = null!;
+    private ReorderTodoItemsUseCase _useCase = null!;
+    private static readonly CancellationToken Ct = CancellationToken.None;
+
+    [SetUp]
+    public void SetUp()
+    {
+        _storageMock = new Mock<IChartStorageService>();
+        _useCase = new ReorderTodoItemsUseCase(_storageMock.Object);
+    }
+
+    [Test]
+    public async Task ExecuteAsync_WhenChartDoesNotExist_ReturnsNull()
+    {
+        // Arrange
+        var chartId = Guid.NewGuid();
+        _storageMock.Setup(s => s.GetChartAsync(chartId, Ct)).ReturnsAsync((Chart?)null);
+        var request = new ReorderRequest
+        {
+            UrgentImportant = ImmutableList<Guid>.Empty,
+            ImportantNotUrgent = ImmutableList<Guid>.Empty,
+            UrgentNotImportant = ImmutableList<Guid>.Empty,
+            NotUrgentNotImportant = ImmutableList<Guid>.Empty,
+        };
+
+        // Act
+        var result = await _useCase.ExecuteAsync(chartId, request, Ct);
+
+        // Assert
+        result.Should().BeNull();
+    }
+
+    [Test]
+    public async Task ExecuteAsync_WhenValid_ReordersItemsAcrossQuadrantsAndSaves()
+    {
+        // Arrange
+        var chartId = Guid.NewGuid();
+        var item1Id = Guid.NewGuid();
+        var item2Id = Guid.NewGuid();
+        var now = DateTimeOffset.UtcNow;
+        var item1 = new TodoItem
+        {
+            Id = item1Id,
+            Title = "Item 1",
+            Status = TodoItemStatus.Active,
+            SortOrder = 0,
+            CreatedAt = now,
+            UpdatedAt = now,
+        };
+        var item2 = new TodoItem
+        {
+            Id = item2Id,
+            Title = "Item 2",
+            Status = TodoItemStatus.Active,
+            SortOrder = 1,
+            CreatedAt = now,
+            UpdatedAt = now,
+        };
+        var chart = new Chart
+        {
+            Id = chartId,
+            Name = "Test",
+            CreatedAt = now,
+            UpdatedAt = now,
+            Quadrants = new Quadrants
+            {
+                UrgentImportant = ImmutableList.Create(item1, item2),
+                ImportantNotUrgent = ImmutableList<TodoItem>.Empty,
+                UrgentNotImportant = ImmutableList<TodoItem>.Empty,
+                NotUrgentNotImportant = ImmutableList<TodoItem>.Empty,
+            },
+        };
+        _storageMock.Setup(s => s.GetChartAsync(chartId, Ct)).ReturnsAsync(chart);
+
+        var request = new ReorderRequest
+        {
+            UrgentImportant = ImmutableList.Create(item2Id),
+            ImportantNotUrgent = ImmutableList.Create(item1Id),
+            UrgentNotImportant = ImmutableList<Guid>.Empty,
+            NotUrgentNotImportant = ImmutableList<Guid>.Empty,
+        };
+
+        // Act
+        var result = await _useCase.ExecuteAsync(chartId, request, Ct);
+
+        // Assert
+        result.Should().NotBeNull();
+        result!.Quadrants.UrgentImportant.Should().ContainSingle();
+        result.Quadrants.UrgentImportant[0].Title.Should().Be("Item 2");
+        result.Quadrants.ImportantNotUrgent.Should().ContainSingle();
+        result.Quadrants.ImportantNotUrgent[0].Title.Should().Be("Item 1");
+
+        _storageMock.Verify(s => s.SaveChartAsync(
+            It.Is<Chart>(c => c.Quadrants.UrgentImportant.Count == 1 && c.Quadrants.ImportantNotUrgent.Count == 1),
+            Ct), Times.Once);
+    }
+}
