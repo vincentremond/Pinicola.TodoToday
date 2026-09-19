@@ -87,44 +87,24 @@ public class ChartStorageService : IChartStorageService
 
             foreach (var file in files)
             {
-                try
+                var json = await File.ReadAllTextAsync(file, ct);
+                var chart = JsonSerializer.Deserialize<Chart>(json, _jsonOptions);
+                if (chart is not null)
                 {
-                    var json = await File.ReadAllTextAsync(file, ct);
-                    var chart = JsonSerializer.Deserialize<Chart>(json, _jsonOptions);
-                    if (chart is not null)
-                    {
-                        var q = chart.Quadrants;
-                        var itemCount = (q?.UrgentImportant?.Count ?? 0)
-                                      + (q?.ImportantNotUrgent?.Count ?? 0)
-                                      + (q?.UrgentNotImportant?.Count ?? 0)
-                                      + (q?.NotUrgentNotImportant?.Count ?? 0);
+                    var q = chart.Quadrants;
+                    var itemCount = (q?.UrgentImportant?.Count ?? 0)
+                                  + (q?.ImportantNotUrgent?.Count ?? 0)
+                                  + (q?.UrgentNotImportant?.Count ?? 0)
+                                  + (q?.NotUrgentNotImportant?.Count ?? 0);
 
-                        summaries.Add(new ChartSummary
-                        {
-                            Id = chart.Id,
-                            Name = chart.Name,
-                            CreatedAt = chart.CreatedAt,
-                            UpdatedAt = chart.UpdatedAt,
-                            ItemCount = itemCount,
-                        });
-                    }
-                }
-                catch (Exception)
-                {
-                    try
+                    summaries.Add(new ChartSummary
                     {
-                        var corruptedDir = Path.Combine(_storagePath, "_corrupted");
-                        if (!Directory.Exists(corruptedDir))
-                        {
-                            Directory.CreateDirectory(corruptedDir);
-                        }
-                        var filename = Path.GetFileName(file);
-                        File.Move(file, Path.Combine(corruptedDir, filename), overwrite: true);
-                    }
-                    catch
-                    {
-                        // Ignore move errors if file is locked
-                    }
+                        Id = chart.Id,
+                        Name = chart.Name,
+                        CreatedAt = chart.CreatedAt,
+                        UpdatedAt = chart.UpdatedAt,
+                        ItemCount = itemCount,
+                    });
                 }
             }
 

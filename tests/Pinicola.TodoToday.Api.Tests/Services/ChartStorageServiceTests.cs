@@ -117,21 +117,16 @@ public class ChartStorageServiceTests
     }
 
     [Test]
-    public async Task ListCharts_WithCorruptedJsonFile_MovesCorruptedFileAndReturnsValidCharts()
+    public async Task ListCharts_WithCorruptedJsonFile_ThrowsJsonException()
     {
-        // Arrange - 2 valid charts and 1 corrupted JSON file
+        // Arrange - 1 valid chart and 1 corrupted JSON file
         await _service.SaveChartAsync(CreateTestChart("Valid 1"), _ct);
-        await _service.SaveChartAsync(CreateTestChart("Valid 2"), _ct);
         var corruptedPath = Path.Combine(_testDir, "corrupted.json");
         await File.WriteAllTextAsync(corruptedPath, "{ invalid json syntax ");
 
-        // Act
-        var result = await _service.ListChartsAsync(_ct);
-
-        // Assert
-        result.Should().HaveCount(2);
-        File.Exists(corruptedPath).Should().BeFalse();
-        File.Exists(Path.Combine(_testDir, "_corrupted", "corrupted.json")).Should().BeTrue();
+        // Act & Assert
+        var act = async () => await _service.ListChartsAsync(_ct);
+        await act.Should().ThrowAsync<System.Text.Json.JsonException>();
     }
 
     [Test]
