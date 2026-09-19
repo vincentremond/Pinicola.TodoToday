@@ -44,7 +44,12 @@ public class CreateTodoItemUseCase(IChartStorageService storage) : ICreateTodoIt
             UpdatedAt = now,
         };
 
-        var updatedQuadrants = SetQuadrant(chart.Quadrants, request.Quadrant, quadrantList.Add(item));
+        int firstNonActiveIndex = quadrantList.FindIndex(i => i.Status != TodoItemStatus.Active);
+        var updatedList = firstNonActiveIndex < 0
+            ? quadrantList.Add(item)
+            : quadrantList.Insert(firstNonActiveIndex, item);
+
+        var updatedQuadrants = SetQuadrant(chart.Quadrants, request.Quadrant, updatedList);
         var updatedChart = chart with
         {
             Quadrants = updatedQuadrants,

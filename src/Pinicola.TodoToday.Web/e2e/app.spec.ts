@@ -857,4 +857,103 @@ test.describe('Todo Today Web Application E2E', () => {
     // Verify task reverts to Active status
     await expect(card).toHaveClass(/status-active/);
   });
+
+  test('should insert new item below last active item and above postponed ones', async ({ page }) => {
+    let itemsInQuadrant = [
+      {
+        id: 'active-1',
+        title: 'Active Task 1',
+        description: '',
+        status: 'Active',
+        sortOrder: 0,
+        createdAt: '2026-01-01T00:00:00Z',
+        updatedAt: '2026-01-01T00:00:00Z',
+      },
+      {
+        id: 'postponed-1',
+        title: 'Postponed Task 1',
+        description: '',
+        status: 'Postponed',
+        sortOrder: 1,
+        createdAt: '2026-01-01T00:00:00Z',
+        updatedAt: '2026-01-01T00:00:00Z',
+      },
+    ];
+
+    await page.route(/\/api\/charts$/, async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        headers: { 'access-control-allow-origin': '*' },
+        body: JSON.stringify([
+          {
+            id: 'chart-1',
+            name: 'Insertion Order Board',
+            createdAt: '2026-01-01T00:00:00Z',
+            updatedAt: '2026-01-01T00:00:00Z',
+            itemCount: itemsInQuadrant.length,
+          },
+        ]),
+      });
+    });
+
+    await page.route(/\/api\/charts\/chart-1$/, async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        headers: { 'access-control-allow-origin': '*' },
+        body: JSON.stringify({
+          id: 'chart-1',
+          name: 'Insertion Order Board',
+          createdAt: '2026-01-01T00:00:00Z',
+          updatedAt: '2026-01-01T00:00:00Z',
+          quadrants: {
+            urgentImportant: itemsInQuadrant,
+            importantNotUrgent: [],
+            urgentNotImportant: [],
+            notUrgentNotImportant: [],
+          },
+        }),
+      });
+    });
+
+    await page.route(/\/api\/charts\/chart-1\/items$/, async (route) => {
+      if (route.request().method() === 'POST') {
+        const payload = route.request().postDataJSON();
+        const newItem = {
+          id: 'new-active-2',
+          title: payload.title,
+          description: '',
+          status: 'Active',
+          sortOrder: 1,
+          createdAt: '2026-01-01T00:00:00Z',
+          updatedAt: '2026-01-01T00:00:00Z',
+        };
+        // Backend API inserts new active item before postponed items
+        itemsInQuadrant = [itemsInQuadrant[0], newItem, itemsInQuadrant[1]];
+        await route.fulfill({
+          status: 201,
+          contentType: 'application/json',
+          headers: { 'access-control-allow-origin': '*' },
+          body: JSON.stringify(newItem),
+        });
+      } else {
+        await route.continue();
+      }
+    });
+
+    await page.goto('/');
+
+    // Open add item input in urgentImportant quadrant
+    await page.click('#btn-add-item-urgentImportant');
+    await page.fill('#input-add-item-urgentImportant', 'New Active Task 2');
+    await page.keyboard.press('Enter');
+
+    // Verify ordering: Active Task 1 (index 0), New Active Task 2 (index 1), Postponed Task 1 (index 2)
+    const titles = page.locator('.todo-title');
+    await expect(titles).toHaveCount(3);
+    await expect(titles.nth(0)).toHaveText('Active Task 1');
+    await expect(titles.nth(1)).toHaveText('New Active Task 2');
+    await expect(titles.nth(2)).toHaveText('Postponed Task 1');
+  });
 });
