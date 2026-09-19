@@ -1,7 +1,7 @@
 <div class="todo-card" [class]="statusClass" (mouseenter)="showActions = true" (mouseleave)="showActions = false">
 
   <!-- Status badge -->
-  @if (item.status !== TodoItemStatus.Active) {
+  @if (!isActive) {
   <div class="status-badge" [class]="statusClass" role="status" [attr.aria-label]="'Status: ' + item.status">
     {{ statusIcon }}
   </div>
@@ -9,16 +9,10 @@
 
   <div class="todo-main-row">
     <!-- Check button on the left of title -->
-    <button class="action-btn done check-btn" [class.active]="item.status === TodoItemStatus.Done" (click)="toggleStatus(TodoItemStatus.Done)"
-      [attr.aria-label]="item.status === TodoItemStatus.Done ? 'Mark ' + item.title + ' as active' : 'Mark ' + item.title + ' as done'"
-      [attr.aria-pressed]="item.status === TodoItemStatus.Done" [title]="item.status === TodoItemStatus.Done ? 'Mark active' : 'Mark done'">
-      @if (item.status === TodoItemStatus.Done) {
-      ✓
-      } @else if (item.status === TodoItemStatus.Postponed) {
-      ⏭
-      } @else if (item.status === TodoItemStatus.Cancelled) {
-      ✕
-      }
+    <button class="action-btn done check-btn" [class.active]="isDone" (click)="toggleStatus(TodoItemStatus.Done)"
+      [attr.aria-label]="isDone ? 'Mark ' + item.title + ' as active' : 'Mark ' + item.title + ' as done'"
+      [attr.aria-pressed]="isDone" [title]="isDone ? 'Mark active' : 'Mark done'">
+      {{ statusIcon }}
     </button>
 
     <!-- Title -->
@@ -45,16 +39,16 @@
         ✕
       </button>
       } @else {
-      <button class="action-btn postponed" [class.active]="item.status === TodoItemStatus.Postponed"
+      <button class="action-btn postponed" [class.active]="isPostponed"
         (click)="toggleStatus(TodoItemStatus.Postponed)"
-        [attr.aria-label]="item.status === TodoItemStatus.Postponed ? 'Mark ' + item.title + ' as active' : 'Postpone task ' + item.title"
-        [attr.aria-pressed]="item.status === TodoItemStatus.Postponed" title="Postpone">
+        [attr.aria-label]="isPostponed ? 'Mark ' + item.title + ' as active' : 'Postpone task ' + item.title"
+        [attr.aria-pressed]="isPostponed" title="Postpone">
         ⏭
       </button>
-      <button class="action-btn cancelled" [class.active]="item.status === TodoItemStatus.Cancelled"
+      <button class="action-btn cancelled" [class.active]="isCancelled"
         (click)="toggleStatus(TodoItemStatus.Cancelled)"
-        [attr.aria-label]="item.status === TodoItemStatus.Cancelled ? 'Mark ' + item.title + ' as active' : 'Cancel task ' + item.title"
-        [attr.aria-pressed]="item.status === TodoItemStatus.Cancelled" title="Cancel">
+        [attr.aria-label]="isCancelled ? 'Mark ' + item.title + ' as active' : 'Cancel task ' + item.title"
+        [attr.aria-pressed]="isCancelled" title="Cancel">
         ✕
       </button>
       <button class="action-btn delete" (click)="startDelete()" id="btn-start-delete-item" title="Delete"

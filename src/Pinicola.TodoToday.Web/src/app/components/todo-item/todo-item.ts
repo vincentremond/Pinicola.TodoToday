@@ -24,16 +24,34 @@ export class TodoItemComponent {
   showActions = false;
 
   get statusIcon(): string {
-    switch (this.item.status) {
-      case TodoItemStatus.Done: return '✓';
-      case TodoItemStatus.Cancelled: return '✕';
-      case TodoItemStatus.Postponed: return '⏭';
+    const status = (this.item?.status || '').toString().toLowerCase();
+    switch (status) {
+      case 'done': return '✓';
+      case 'cancelled': return '✕';
+      case 'postponed': return '⏭';
+      case 'active':
       default: return '';
     }
   }
 
   get statusClass(): string {
-    return `status-${this.item.status.toLowerCase()}`;
+    return `status-${(this.item?.status || '').toString().toLowerCase()}`;
+  }
+
+  get isDone(): boolean {
+    return (this.item?.status || '').toString().toLowerCase() === 'done';
+  }
+
+  get isPostponed(): boolean {
+    return (this.item?.status || '').toString().toLowerCase() === 'postponed';
+  }
+
+  get isCancelled(): boolean {
+    return (this.item?.status || '').toString().toLowerCase() === 'cancelled';
+  }
+
+  get isActive(): boolean {
+    return (this.item?.status || '').toString().toLowerCase() === 'active';
   }
 
   startEdit(): void {

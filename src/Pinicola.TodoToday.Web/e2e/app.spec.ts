@@ -488,10 +488,105 @@ test.describe('Todo Today Web Application E2E', () => {
     // Should switch to layout-vertical
     await expect(boardGrid).toHaveClass(/layout-vertical/);
 
-    // Click toggle button again
-    await page.click('#btn-toggle-layout');
-
     // Should switch back to layout-grid
+    await page.click('#btn-toggle-layout');
     await expect(boardGrid).toHaveClass(/layout-grid/);
+  });
+
+  test('should correctly render statusIcon for all todo item statuses', async ({ page }) => {
+    await page.route(/\/api\/charts$/, async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        headers: { 'access-control-allow-origin': '*' },
+        body: JSON.stringify([
+          {
+            id: 'chart-1',
+            name: 'Status Icon Board',
+            createdAt: '2026-01-01T00:00:00Z',
+            updatedAt: '2026-01-01T00:00:00Z',
+            itemCount: 4,
+          },
+        ]),
+      });
+    });
+
+    await page.route(/\/api\/charts\/chart-1$/, async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        headers: { 'access-control-allow-origin': '*' },
+        body: JSON.stringify({
+          id: 'chart-1',
+          name: 'Status Icon Board',
+          createdAt: '2026-01-01T00:00:00Z',
+          updatedAt: '2026-01-01T00:00:00Z',
+          quadrants: {
+            urgentImportant: [
+              {
+                id: 'item-1',
+                title: 'Active Task Item',
+                description: '',
+                status: 'Active',
+                sortOrder: 0,
+                createdAt: '2026-01-01T00:00:00Z',
+                updatedAt: '2026-01-01T00:00:00Z',
+              },
+              {
+                id: 'item-2',
+                title: 'Done Task Item',
+                description: '',
+                status: 'Done',
+                sortOrder: 1,
+                createdAt: '2026-01-01T00:00:00Z',
+                updatedAt: '2026-01-01T00:00:00Z',
+              },
+              {
+                id: 'item-3',
+                title: 'Postponed Task Item',
+                description: '',
+                status: 'Postponed',
+                sortOrder: 2,
+                createdAt: '2026-01-01T00:00:00Z',
+                updatedAt: '2026-01-01T00:00:00Z',
+              },
+              {
+                id: 'item-4',
+                title: 'Cancelled Task Item',
+                description: '',
+                status: 'Cancelled',
+                sortOrder: 3,
+                createdAt: '2026-01-01T00:00:00Z',
+                updatedAt: '2026-01-01T00:00:00Z',
+              },
+            ],
+            importantNotUrgent: [],
+            urgentNotImportant: [],
+            notUrgentNotImportant: [],
+          },
+        }),
+      });
+    });
+
+    await page.goto('/');
+
+    const todoCards = page.locator('.todo-card');
+    await expect(todoCards).toHaveCount(4);
+
+    // Item 1 (Active): check-btn has no text icon, no status badge
+    await expect(todoCards.nth(0).locator('.check-btn')).toHaveText('');
+    await expect(todoCards.nth(0).locator('.status-badge')).toHaveCount(0);
+
+    // Item 2 (Done): check-btn has '✓' and status badge has '✓'
+    await expect(todoCards.nth(1).locator('.check-btn')).toHaveText('✓');
+    await expect(todoCards.nth(1).locator('.status-badge')).toHaveText('✓');
+
+    // Item 3 (Postponed): check-btn has '⏭' and status badge has '⏭'
+    await expect(todoCards.nth(2).locator('.check-btn')).toHaveText('⏭');
+    await expect(todoCards.nth(2).locator('.status-badge')).toHaveText('⏭');
+
+    // Item 4 (Cancelled): check-btn has '✕' and status badge has '✕'
+    await expect(todoCards.nth(3).locator('.check-btn')).toHaveText('✕');
+    await expect(todoCards.nth(3).locator('.status-badge')).toHaveText('✕');
   });
 });
