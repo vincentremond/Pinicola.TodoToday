@@ -437,4 +437,61 @@ test.describe('Todo Today Web Application E2E', () => {
     const isScrollable = await quadrantBody.evaluate((el) => el.scrollHeight > el.clientHeight);
     expect(isScrollable).toBe(true);
   });
+
+  test('should toggle layout between 2x2 grid and 4 vertical columns', async ({ page }) => {
+    await page.route(/\/api\/charts$/, async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        headers: { 'access-control-allow-origin': '*' },
+        body: JSON.stringify([
+          {
+            id: 'chart-1',
+            name: 'Layout Test Board',
+            createdAt: '2026-01-01T00:00:00Z',
+            updatedAt: '2026-01-01T00:00:00Z',
+            itemCount: 0,
+          },
+        ]),
+      });
+    });
+
+    await page.route(/\/api\/charts\/chart-1$/, async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        headers: { 'access-control-allow-origin': '*' },
+        body: JSON.stringify({
+          id: 'chart-1',
+          name: 'Layout Test Board',
+          createdAt: '2026-01-01T00:00:00Z',
+          updatedAt: '2026-01-01T00:00:00Z',
+          quadrants: {
+            urgentImportant: [],
+            importantNotUrgent: [],
+            urgentNotImportant: [],
+            notUrgentNotImportant: [],
+          },
+        }),
+      });
+    });
+
+    await page.goto('/');
+
+    const boardGrid = page.locator('.board-grid');
+    // Initially layout-grid (or whatever default)
+    await expect(boardGrid).toHaveClass(/layout-grid/);
+
+    // Click toggle button next to refresh button
+    await page.click('#btn-toggle-layout');
+
+    // Should switch to layout-vertical
+    await expect(boardGrid).toHaveClass(/layout-vertical/);
+
+    // Click toggle button again
+    await page.click('#btn-toggle-layout');
+
+    // Should switch back to layout-grid
+    await expect(boardGrid).toHaveClass(/layout-grid/);
+  });
 });

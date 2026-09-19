@@ -4,11 +4,13 @@
     [charts]="charts"
     [activeChartId]="activeChart?.id ?? null"
     [deletingChartIdProgress]="deletingChartIdProgress"
+    [layoutMode]="layoutMode"
     (selectChart)="selectChart($event)"
     (createChart)="createChart($event)"
     (renameChart)="renameChart($event)"
     (deleteChart)="deleteChart($event)"
-    (refreshCharts)="loadCharts()" />
+    (refreshCharts)="loadCharts()"
+    (toggleLayoutMode)="toggleLayoutMode()" />
 
   <!-- Main content -->
   <main class="main-content">
@@ -27,6 +29,7 @@
     } @else if (activeChart) {
       <app-eisenhower-board
         [chart]="activeChart"
+        [layoutMode]="layoutMode"
         (addItem)="addItem($event)"
         (updateItemStatus)="updateItemStatus($event)"
         (updateItemTitle)="updateItemTitle($event)"

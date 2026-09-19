@@ -11,11 +11,28 @@ import { NetworkStatusService } from '../../services/network-status.service';
 })
 export class NetworkStatusIndicator {
   isDrawerOpen = false;
+  isFolded = localStorage.getItem('network_indicator_folded') !== 'false';
 
   constructor(public networkStatus: NetworkStatusService) {}
 
   toggleDrawer(): void {
+    if (this.isFolded) {
+      this.toggleFold();
+      return;
+    }
     this.isDrawerOpen = !this.isDrawerOpen;
+  }
+
+  toggleFold(event?: MouseEvent): void {
+    if (event) {
+      event.stopPropagation();
+    }
+    this.isFolded = !this.isFolded;
+    try {
+      localStorage.setItem('network_indicator_folded', String(this.isFolded));
+    } catch {
+      // Ignore
+    }
   }
 
   closeDrawer(): void {

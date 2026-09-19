@@ -14,11 +14,13 @@ export class ChartList {
   @Input() charts: ChartSummary[] = [];
   @Input() activeChartId: string | null = null;
   @Input() deletingChartIdProgress: string | null = null;
+  @Input() layoutMode: 'grid' | 'vertical' = 'grid';
   @Output() selectChart = new EventEmitter<string>();
   @Output() createChart = new EventEmitter<string>();
   @Output() renameChart = new EventEmitter<{ id: string; name: string }>();
   @Output() deleteChart = new EventEmitter<string>();
   @Output() refreshCharts = new EventEmitter<void>();
+  @Output() toggleLayoutMode = new EventEmitter<void>();
 
   newChartName = '';
   isCreating = false;

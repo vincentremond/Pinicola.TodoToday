@@ -1,7 +1,7 @@
 .network-status-container {
   position: fixed;
-  bottom: 16px;
-  right: 16px;
+  bottom: 12px;
+  right: 12px;
   z-index: 9999;
   font-family: inherit;
 }
@@ -11,22 +11,22 @@
 .status-pill {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 14px;
-  background: rgba(30, 41, 59, 0.9);
+  gap: 6px;
+  padding: 4px 10px;
+  background: rgba(30, 41, 59, 0.85);
   backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 9999px;
   color: #f1f5f9;
-  font-size: 0.8rem;
+  font-size: 0.72rem;
   font-weight: 500;
   cursor: pointer;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
   transition: all 0.2s ease;
 
   &:hover {
     background: rgba(47, 63, 86, 0.95);
-    border-color: rgba(255, 255, 255, 0.25);
+    border-color: rgba(255, 255, 255, 0.2);
     transform: translateY(-1px);
   }
 
@@ -37,6 +37,29 @@
 
   &.is-open {
     border-color: #6366f1;
+  }
+
+  &.is-folded {
+    padding: 4px 8px;
+    gap: 4px;
+  }
+}
+
+.btn-fold-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 2px;
+  padding: 0 4px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #94a3b8;
+  border-radius: 4px;
+  transition: all 0.15s ease;
+
+  &:hover {
+    color: #f1f5f9;
+    background: rgba(255, 255, 255, 0.15);
   }
 }
 

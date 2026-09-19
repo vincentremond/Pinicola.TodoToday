@@ -31,15 +31,16 @@ export class ApiService {
 
   listCharts(): Observable<ChartSummary[]> {
     return this.http.get<ListChartsResponse>(`${this.baseUrl}/charts`).pipe(
-      map((res) =>
-        ((res && res.charts) || []).map((c) => ({
+      map((res) => {
+        const rawItems = Array.isArray(res) ? res : ((res as any)?.charts || []);
+        return rawItems.map((c: any) => ({
           id: c.id ?? '',
           name: c.name ?? 'Untitled',
           createdAt: c.createdAt ?? '',
           updatedAt: c.updatedAt ?? '',
           itemCount: c.itemCount ?? 0,
-        }))
-      )
+        }));
+      })
     );
   }
 

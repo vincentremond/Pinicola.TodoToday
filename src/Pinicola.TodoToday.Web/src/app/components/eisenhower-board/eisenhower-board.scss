@@ -1,31 +1,52 @@
 :host {
   display: block;
   height: 100%;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .board-container {
   position: relative;
   height: 100%;
-  padding: 16px;
+  padding: 12px;
+  box-sizing: border-box;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
 }
 
 .board-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
   gap: 12px;
+  flex: 1;
   height: 100%;
-}
+  min-height: 0;
+  box-sizing: border-box;
 
-// === Responsive ===
+  &.layout-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr));
 
-@media (max-width: 768px) {
-  .board-grid {
-    grid-template-columns: 1fr;
-    grid-template-rows: repeat(4, 1fr);
+    @media (max-width: 640px) {
+      grid-template-columns: 1fr;
+      grid-template-rows: auto;
+      overflow-y: auto;
+    }
   }
 
-  .board-container {
-    padding: 16px;
+  &.layout-vertical {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: 1fr;
+
+    @media (max-width: 1024px) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: repeat(2, 1fr);
+    }
+
+    @media (max-width: 640px) {
+      grid-template-columns: 1fr;
+      grid-template-rows: auto;
+      overflow-y: auto;
+    }
   }
 }

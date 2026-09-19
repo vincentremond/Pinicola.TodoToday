@@ -152,4 +152,12 @@ describe('ChartList', () => {
     expect(indicator).not.toBeNull();
     expect(indicator.textContent).toContain('Deleting...');
   });
+
+  it('should emit toggleLayoutMode when toggle layout button is clicked', () => {
+    const toggleSpy = vi.spyOn(component.toggleLayoutMode, 'emit');
+    const toggleBtn: HTMLButtonElement = fixture.nativeElement.querySelector('#btn-toggle-layout');
+    expect(toggleBtn).not.toBeNull();
+    toggleBtn.click();
+    expect(toggleSpy).toHaveBeenCalled();
+  });
 });

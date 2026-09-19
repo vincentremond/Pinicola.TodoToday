@@ -23,6 +23,16 @@ export class App implements OnInit {
   activeChart: Chart | null = null;
   loading = false;
   error: string | null = null;
+  layoutMode: 'grid' | 'vertical' = (localStorage.getItem('todo_today_layout') as 'grid' | 'vertical') || 'grid';
+
+  toggleLayoutMode(): void {
+    this.layoutMode = this.layoutMode === 'grid' ? 'vertical' : 'grid';
+    try {
+      localStorage.setItem('todo_today_layout', this.layoutMode);
+    } catch {
+      // Ignore
+    }
+  }
 
   constructor(
     private api: ApiService,

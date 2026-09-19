@@ -1,37 +1,61 @@
-<div class="network-status-container">
+<div class="network-status-container" [class.is-folded]="isFolded">
   <!-- Status Badge Pill -->
   <button
     type="button"
     class="status-pill"
     [class.has-pending]="networkStatus.pendingCount() > 0"
     [class.is-open]="isDrawerOpen"
+    [class.is-folded]="isFolded"
     (click)="toggleDrawer()"
-    title="Click to view API request history">
+    [title]="isFolded ? 'Click to expand network indicator' : 'Click to view API request history'">
+    
+    <!-- Status Icon/Dot (Always visible) -->
     @if (networkStatus.pendingCount() > 0) {
       <span class="indicator-dot pending-pulse"></span>
-      <span class="pill-text">API Requesting... ({{ networkStatus.pendingCount() }})</span>
     } @else if (networkStatus.latestLog(); as log) {
       @if (log.status === 'success') {
         <span class="indicator-dot success-dot">✓</span>
-        <span class="pill-text">
-          <span class="method-tag" [class]="getMethodClass(log.method)">{{ log.method }}</span>
-          <span class="acknowledged-msg">API Acknowledged ({{ log.statusCode }})</span>
-          <span class="duration-tag">{{ log.durationMs }}ms</span>
-        </span>
       } @else if (log.status === 'error') {
         <span class="indicator-dot error-dot">✕</span>
-        <span class="pill-text error-text">
-          <span class="method-tag" [class]="getMethodClass(log.method)">{{ log.method }}</span>
-          Failed ({{ log.statusCode || 'Err' }})
-        </span>
       }
     } @else {
       <span class="indicator-dot idle-dot">●</span>
-      <span class="pill-text">API Ready</span>
     }
-    @if (networkStatus.logs().length) {
-      <span class="badge-count">{{ networkStatus.logs().length }}</span>
+
+    <!-- Details (Hidden when folded) -->
+    @if (!isFolded) {
+      @if (networkStatus.pendingCount() > 0) {
+        <span class="pill-text">API Requesting... ({{ networkStatus.pendingCount() }})</span>
+      } @else if (networkStatus.latestLog(); as log) {
+        @if (log.status === 'success') {
+          <span class="pill-text">
+            <span class="method-tag" [class]="getMethodClass(log.method)">{{ log.method }}</span>
+            <span class="acknowledged-msg">API Acknowledged ({{ log.statusCode }})</span>
+            <span class="duration-tag">{{ log.durationMs }}ms</span>
+          </span>
+        } @else if (log.status === 'error') {
+          <span class="pill-text error-text">
+            <span class="method-tag" [class]="getMethodClass(log.method)">{{ log.method }}</span>
+            Failed ({{ log.statusCode || 'Err' }})
+          </span>
+        }
+      } @else {
+        <span class="pill-text">API Ready</span>
+      }
+
+      @if (networkStatus.logs().length) {
+        <span class="badge-count">{{ networkStatus.logs().length }}</span>
+      }
     }
+
+    <!-- Right Arrow Fold Toggle Button -->
+    <span
+      class="btn-fold-toggle"
+      id="btn-fold-indicator"
+      (click)="toggleFold($event)"
+      [title]="isFolded ? 'Expand network indicator' : 'Fold network indicator'">
+      {{ isFolded ? '‹' : '›' }}
+    </span>
   </button>
 
   <!-- Expanded Drawer / Panel -->

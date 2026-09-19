@@ -1,6 +1,5 @@
 <div class="board-container" cdkDropListGroup>
-  <!-- 2x2 Grid -->
-  <div class="board-grid">
+  <div class="board-grid" [class.layout-vertical]="layoutMode === 'vertical'" [class.layout-grid]="layoutMode === 'grid'">
     @for (config of quadrantConfigs; track config.key) {
       <app-quadrant
         [config]="config"

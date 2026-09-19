@@ -25,6 +25,7 @@ import { Quadrant } from '../quadrant/quadrant';
 })
 export class EisenhowerBoard {
   @Input({ required: true }) chart!: Chart;
+  @Input() layoutMode: 'grid' | 'vertical' = 'grid';
   @Output() addItem = new EventEmitter<{ quadrant: QuadrantKey; title: string }>();
   @Output() updateItemStatus = new EventEmitter<{ itemId: string; status: TodoItemStatus }>();
   @Output() updateItemTitle = new EventEmitter<{ itemId: string; title: string }>();
