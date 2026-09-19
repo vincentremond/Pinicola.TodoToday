@@ -106,4 +106,44 @@ public class UpdateTodoItemUseCaseTests
             It.Is<Chart>(c => c.Quadrants.UrgentImportant[0].Title == "New Title" && c.Quadrants.UrgentImportant[0].Status == TodoItemStatus.Done),
             CancellationToken.None), Times.Once);
     }
+
+    [Test]
+    public async Task ExecuteAsync_WhenStatusChangedToPostponed_MovesItemToBottomOfQuadrantList()
+    {
+        // Arrange
+        var storageMock = StrictMock.For<IChartStorageService>();
+        var sut = new UpdateTodoItemUseCase(storageMock.Object);
+        var chartId = Guid.NewGuid();
+        var item1Id = Guid.NewGuid();
+        var item2Id = Guid.NewGuid();
+        var now = DateTimeOffset.UtcNow;
+        var item1 = new TodoItem { Id = item1Id, Title = "First Task", Status = TodoItemStatus.Active, SortOrder = 0, CreatedAt = now, UpdatedAt = now };
+        var item2 = new TodoItem { Id = item2Id, Title = "Second Task", Status = TodoItemStatus.Active, SortOrder = 1, CreatedAt = now, UpdatedAt = now };
+        var chart = new Chart
+        {
+            Id = chartId,
+            Name = "Test",
+            CreatedAt = now,
+            UpdatedAt = now,
+            Quadrants = new Quadrants
+            {
+                UrgentImportant = ImmutableList.Create(item1, item2),
+                ImportantNotUrgent = ImmutableList<TodoItem>.Empty,
+                UrgentNotImportant = ImmutableList<TodoItem>.Empty,
+                NotUrgentNotImportant = ImmutableList<TodoItem>.Empty,
+            },
+        };
+        storageMock.Setup(s => s.GetChartAsync(chartId, CancellationToken.None)).ReturnsAsync(chart);
+        storageMock.Setup(s => s.SaveChartAsync(It.IsAny<Chart>(), CancellationToken.None)).ReturnsAsync((Chart c, CancellationToken _) => c);
+        var request = new UpdateTodoItemRequest { Status = TodoItemStatus.Postponed };
+
+        // Act - Postpone the first item
+        var result = await sut.ExecuteAsync(chartId, item1Id, request, CancellationToken.None);
+
+        // Assert
+        (result is UpdateTodoItemResult.Success).Should().BeTrue();
+        storageMock.Verify(s => s.SaveChartAsync(
+            It.Is<Chart>(c => c.Quadrants.UrgentImportant[0].Id == item2Id && c.Quadrants.UrgentImportant[1].Id == item1Id && c.Quadrants.UrgentImportant[1].Status == TodoItemStatus.Postponed),
+            CancellationToken.None), Times.Once);
+    }
 }

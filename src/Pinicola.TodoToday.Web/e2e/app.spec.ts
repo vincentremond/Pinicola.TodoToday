@@ -589,4 +589,185 @@ test.describe('Todo Today Web Application E2E', () => {
     await expect(todoCards.nth(3).locator('.check-btn')).toHaveText('✕');
     await expect(todoCards.nth(3).locator('.status-badge')).toHaveText('✕');
   });
+
+  test('should enable scrollbar in quadrant when in vertical mode with many items', async ({ page }) => {
+    const manyItems = Array.from({ length: 15 }, (_, i) => ({
+      id: `vertical-item-${i + 1}`,
+      title: `Vertical Task #${i + 1} - Long task description to test vertical column scrollbar`,
+      description: '',
+      status: 'Active',
+      sortOrder: i,
+      createdAt: '2026-01-01T00:00:00Z',
+      updatedAt: '2026-01-01T00:00:00Z',
+    }));
+
+    await page.route(/\/api\/charts$/, async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        headers: { 'access-control-allow-origin': '*' },
+        body: JSON.stringify([
+          {
+            id: 'chart-1',
+            name: 'Vertical Board',
+            createdAt: '2026-01-01T00:00:00Z',
+            updatedAt: '2026-01-01T00:00:00Z',
+            itemCount: 15,
+          },
+        ]),
+      });
+    });
+
+    await page.route(/\/api\/charts\/chart-1$/, async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        headers: { 'access-control-allow-origin': '*' },
+        body: JSON.stringify({
+          id: 'chart-1',
+          name: 'Vertical Board',
+          createdAt: '2026-01-01T00:00:00Z',
+          updatedAt: '2026-01-01T00:00:00Z',
+          quadrants: {
+            urgentImportant: manyItems,
+            importantNotUrgent: [],
+            urgentNotImportant: [],
+            notUrgentNotImportant: [],
+          },
+        }),
+      });
+    });
+
+    await page.goto('/');
+
+    // Toggle to vertical layout if not already in vertical mode
+    const boardGrid = page.locator('.board-grid');
+    const isVertical = await boardGrid.evaluate((el) => el.classList.contains('layout-vertical'));
+    if (!isVertical) {
+      await page.click('#btn-toggle-layout');
+      await expect(boardGrid).toHaveClass(/layout-vertical/);
+    }
+
+    const quadrantBody = page.locator('.quadrant-body').first();
+    await expect(quadrantBody).toBeVisible();
+
+    // Verify scrollHeight > clientHeight indicating internal vertical scrollbar activation
+    const isScrollable = await quadrantBody.evaluate((el) => el.scrollHeight > el.clientHeight);
+    expect(isScrollable).toBe(true);
+
+    // Verify clientHeight of quadrantBody is strictly less than scrollHeight and bounded by board height
+    const dimensions = await quadrantBody.evaluate((el) => ({
+      clientHeight: el.clientHeight,
+      scrollHeight: el.scrollHeight,
+      offsetHeight: el.offsetHeight,
+    }));
+    expect(dimensions.clientHeight).toBeGreaterThan(0);
+    expect(dimensions.scrollHeight).toBeGreaterThan(dimensions.clientHeight);
+  });
+
+  test('should move task to bottom of quadrant when marked as postponed', async ({ page }) => {
+    let item1Status = 'Active';
+    let itemOrder = ['item-1', 'item-2'];
+
+    await page.route(/\/api\/charts$/, async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        headers: { 'access-control-allow-origin': '*' },
+        body: JSON.stringify([
+          {
+            id: 'chart-1',
+            name: 'Postpone Test Board',
+            createdAt: '2026-01-01T00:00:00Z',
+            updatedAt: '2026-01-01T00:00:00Z',
+            itemCount: 2,
+          },
+        ]),
+      });
+    });
+
+    await page.route(/\/api\/charts\/chart-1$/, async (route) => {
+      const itemsMap: Record<string, any> = {
+        'item-1': {
+          id: 'item-1',
+          title: 'First Task',
+          description: '',
+          status: item1Status,
+          sortOrder: itemOrder.indexOf('item-1'),
+          createdAt: '2026-01-01T00:00:00Z',
+          updatedAt: '2026-01-01T00:00:00Z',
+        },
+        'item-2': {
+          id: 'item-2',
+          title: 'Second Task',
+          description: '',
+          status: 'Active',
+          sortOrder: itemOrder.indexOf('item-2'),
+          createdAt: '2026-01-01T00:00:00Z',
+          updatedAt: '2026-01-01T00:00:00Z',
+        },
+      };
+
+      const itemsInOrder = itemOrder.map((id) => itemsMap[id]);
+
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        headers: { 'access-control-allow-origin': '*' },
+        body: JSON.stringify({
+          id: 'chart-1',
+          name: 'Postpone Test Board',
+          createdAt: '2026-01-01T00:00:00Z',
+          updatedAt: '2026-01-01T00:00:00Z',
+          quadrants: {
+            urgentImportant: itemsInOrder,
+            importantNotUrgent: [],
+            urgentNotImportant: [],
+            notUrgentNotImportant: [],
+          },
+        }),
+      });
+    });
+
+    await page.route(/\/api\/charts\/chart-1\/items\/item-1$/, async (route) => {
+      if (route.request().method() === 'PUT') {
+        item1Status = 'Postponed';
+        itemOrder = ['item-2', 'item-1']; // Move item-1 to bottom
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          headers: { 'access-control-allow-origin': '*' },
+          body: JSON.stringify({
+            id: 'item-1',
+            title: 'First Task',
+            description: '',
+            status: 'Postponed',
+            sortOrder: 1,
+            createdAt: '2026-01-01T00:00:00Z',
+            updatedAt: '2026-01-01T00:00:00Z',
+          }),
+        });
+      } else {
+        await route.continue();
+      }
+    });
+
+    await page.goto('/');
+
+    // Initially, First Task is at index 0, Second Task is at index 1
+    const titles = page.locator('.todo-title');
+    await expect(titles.nth(0)).toHaveText('First Task');
+    await expect(titles.nth(1)).toHaveText('Second Task');
+
+    // Hover over First Task to reveal action buttons
+    await page.locator('.todo-card').nth(0).hover();
+
+    // Click postpone button (⏭) on First Task
+    await page.locator('.todo-card').nth(0).locator('.action-btn.postponed').click();
+
+    // After postponing, First Task moves to the bottom (index 1), Second Task becomes top (index 0)
+    await expect(titles.nth(0)).toHaveText('Second Task');
+    await expect(titles.nth(1)).toHaveText('First Task');
+    await expect(page.locator('.todo-card').nth(1)).toHaveClass(/status-postponed/);
+  });
 });

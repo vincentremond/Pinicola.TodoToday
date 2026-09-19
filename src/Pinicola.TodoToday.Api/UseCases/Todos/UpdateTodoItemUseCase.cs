@@ -42,7 +42,16 @@ public class UpdateTodoItemUseCase(IChartStorageService storage) : IUpdateTodoIt
         };
 
         var quadrantList = GetQuadrantList(chart.Quadrants, quadrantKey.Value);
-        var newList = quadrantList.Select(i => i.Id == itemId ? updatedItem : i).ToImmutableList();
+        ImmutableList<TodoItem> newList;
+        if (request.Status.HasValue && request.Status.Value == TodoItemStatus.Postponed && item.Status != TodoItemStatus.Postponed)
+        {
+            newList = quadrantList.Where(i => i.Id != itemId).Concat(new[] { updatedItem }).ToImmutableList();
+        }
+        else
+        {
+            newList = quadrantList.Select(i => i.Id == itemId ? updatedItem : i).ToImmutableList();
+        }
+
         var updatedChart = chart with
         {
             Quadrants = SetQuadrant(chart.Quadrants, quadrantKey.Value, newList),
