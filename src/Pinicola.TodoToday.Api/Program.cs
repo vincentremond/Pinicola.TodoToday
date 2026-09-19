@@ -1,10 +1,17 @@
+using Serilog;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Pinicola.TodoToday.Api.Endpoints;
 using Pinicola.TodoToday.Api.Services;
 using Pinicola.TodoToday.Api.UseCases;
 
+Log.Logger = new LoggerConfiguration()
+    .WriteTo.Console()
+    .CreateLogger();
+
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Host.UseSerilog();
 
 // Configure JSON serialization
 builder.Services.ConfigureHttpJsonOptions(options =>
@@ -33,6 +40,8 @@ builder.Services.AddCors(options =>
 });
 
 var app = builder.Build();
+
+app.UseSerilogRequestLogging();
 
 app.UseCors();
 

@@ -10,9 +10,10 @@ import {
 } from './models/chart.model';
 import { ChartList } from './components/chart-list/chart-list';
 import { EisenhowerBoard } from './components/eisenhower-board/eisenhower-board';
+import { NetworkStatusIndicator } from './components/network-status-indicator/network-status-indicator';
 
 @Component({
-  imports: [ChartList, EisenhowerBoard],
+  imports: [ChartList, EisenhowerBoard, NetworkStatusIndicator],
   selector: 'app-root',
   styleUrl: './app.scss',
   templateUrl: './app.html',
