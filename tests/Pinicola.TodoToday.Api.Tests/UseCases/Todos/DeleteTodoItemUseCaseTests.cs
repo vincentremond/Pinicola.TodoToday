@@ -9,7 +9,7 @@ namespace Pinicola.TodoToday.Api.Tests.UseCases.Todos;
 public class DeleteTodoItemUseCaseTests
 {
     [Test]
-    public async Task ExecuteAsync_WhenChartDoesNotExist_ReturnsFalse()
+    public async Task ExecuteAsync_WhenChartDoesNotExist_ReturnsChartNotFound()
     {
         // Arrange
         var storageMock = StrictMock.For<IChartStorageService>();
@@ -21,11 +21,11 @@ public class DeleteTodoItemUseCaseTests
         var result = await sut.ExecuteAsync(chartId, Guid.NewGuid(), CancellationToken.None);
 
         // Assert
-        result.Should().BeFalse();
+        (result is DeleteTodoItemResult.ChartNotFound).Should().BeTrue();
     }
 
     [Test]
-    public async Task ExecuteAsync_WhenItemDoesNotExist_ReturnsFalse()
+    public async Task ExecuteAsync_WhenItemDoesNotExist_ReturnsItemNotFound()
     {
         // Arrange
         var storageMock = StrictMock.For<IChartStorageService>();
@@ -52,7 +52,7 @@ public class DeleteTodoItemUseCaseTests
         var result = await sut.ExecuteAsync(chartId, Guid.NewGuid(), CancellationToken.None);
 
         // Assert
-        result.Should().BeFalse();
+        (result is DeleteTodoItemResult.ItemNotFound).Should().BeTrue();
     }
 
     [Test]
@@ -94,7 +94,7 @@ public class DeleteTodoItemUseCaseTests
         var result = await sut.ExecuteAsync(chartId, itemId, CancellationToken.None);
 
         // Assert
-        result.Should().BeTrue();
+        (result is DeleteTodoItemResult.Success).Should().BeTrue();
 
         storageMock.Verify(s => s.SaveChartAsync(
             It.Is<Chart>(c => c.Quadrants.UrgentImportant.IsEmpty),

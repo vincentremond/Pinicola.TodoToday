@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using Pinicola.TodoToday.Api.Models;
 using Pinicola.TodoToday.Api.Services;
 using Pinicola.TodoToday.Api.UseCases.Charts;
@@ -13,17 +14,16 @@ public class ListChartsUseCaseTests
         // Arrange
         var storageMock = StrictMock.For<IChartStorageService>();
         var sut = new ListChartsUseCase(storageMock.Object);
-        var expectedSummaries = new List<ChartSummary>
-        {
-            new()
+        var expectedSummaries = ImmutableList.Create(
+            new ChartSummary
             {
                 Id = Guid.NewGuid(),
                 Name = "Chart 1",
                 CreatedAt = DateTimeOffset.UtcNow,
                 UpdatedAt = DateTimeOffset.UtcNow,
                 ItemCount = 5,
-            },
-        };
+            }
+        );
         storageMock.Setup(s => s.ListChartsAsync(CancellationToken.None)).ReturnsAsync(expectedSummaries);
 
         // Act

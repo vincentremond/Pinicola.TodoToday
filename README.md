@@ -57,6 +57,6 @@ npm test
 ## TODO
 
 - [x] Moq strict with helper methods
-- [ ] Add interfaces for UseCases
+- [x] Add interfaces for UseCases
 - [ ] Simplify tests for EndPoints
 - [x] Move tests to /tests/ folder

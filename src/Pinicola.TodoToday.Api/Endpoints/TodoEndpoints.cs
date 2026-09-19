@@ -21,16 +21,16 @@ public static class TodoEndpoints
     private static async Task<IResult> CreateTodoItem(
         Guid chartId,
         CreateTodoItemRequest request,
-        CreateTodoItemUseCase useCase,
+        ICreateTodoItemUseCase useCase,
         CancellationToken ct
     )
     {
         var result = await useCase.ExecuteAsync(chartId, request, ct);
         return result switch
         {
-            CreateTodoItemUseCase.Result.ChartNotFound => Results.NotFound(),
-            CreateTodoItemUseCase.Result.InvalidQuadrant => Results.BadRequest($"Invalid quadrant: {request.Quadrant}"),
-            CreateTodoItemUseCase.Result.Success s => Results.Created($"/api/charts/{chartId}/items/{s.Item.Id}", s.Item),
+            CreateTodoItemResult.ChartNotFound => Results.NotFound(),
+            CreateTodoItemResult.InvalidQuadrant => Results.BadRequest($"Invalid quadrant: {request.Quadrant}"),
+            CreateTodoItemResult.Success s => Results.Created($"/api/charts/{chartId}/items/{s.Item.Id}", s.Item),
             null => Results.InternalServerError(),
         };
     }
@@ -39,40 +39,52 @@ public static class TodoEndpoints
         Guid chartId,
         Guid itemId,
         UpdateTodoItemRequest request,
-        UpdateTodoItemUseCase useCase,
-        CancellationToken ct
-    )
-    {
-        var updatedItem = await useCase.ExecuteAsync(chartId, itemId, request, ct);
-        return updatedItem is null ? Results.NotFound() : Results.Ok(updatedItem);
-    }
-
-    private static async Task<IResult> DeleteTodoItem(
-        Guid chartId,
-        Guid itemId,
-        DeleteTodoItemUseCase useCase,
-        CancellationToken ct
-    )
-    {
-        var deleted = await useCase.ExecuteAsync(chartId, itemId, ct);
-        return deleted ? Results.NoContent() : Results.NotFound();
-    }
-
-    private static async Task<IResult> MoveTodoItem(
-        Guid chartId,
-        Guid itemId,
-        MoveTodoItemRequest request,
-        MoveTodoItemUseCase useCase,
+        IUpdateTodoItemUseCase useCase,
         CancellationToken ct
     )
     {
         var result = await useCase.ExecuteAsync(chartId, itemId, request, ct);
         return result switch
         {
-            MoveTodoItemUseCase.Result.ChartNotFound => Results.NotFound(),
-            MoveTodoItemUseCase.Result.ItemNotFound => Results.NotFound(),
-            MoveTodoItemUseCase.Result.InvalidQuadrant => Results.BadRequest($"Invalid quadrant: {request.TargetQuadrant}"),
-            MoveTodoItemUseCase.Result.Success s => Results.Ok(s.Chart),
+            UpdateTodoItemResult.Success s => Results.Ok(s.Item),
+            UpdateTodoItemResult.ChartNotFound => Results.NotFound(),
+            UpdateTodoItemResult.ItemNotFound => Results.NotFound(),
+            _ => Results.InternalServerError(),
+        };
+    }
+
+    private static async Task<IResult> DeleteTodoItem(
+        Guid chartId,
+        Guid itemId,
+        IDeleteTodoItemUseCase useCase,
+        CancellationToken ct
+    )
+    {
+        var result = await useCase.ExecuteAsync(chartId, itemId, ct);
+        return result switch
+        {
+            DeleteTodoItemResult.Success => Results.NoContent(),
+            DeleteTodoItemResult.ChartNotFound => Results.NotFound(),
+            DeleteTodoItemResult.ItemNotFound => Results.NotFound(),
+            _ => Results.InternalServerError(),
+        };
+    }
+
+    private static async Task<IResult> MoveTodoItem(
+        Guid chartId,
+        Guid itemId,
+        MoveTodoItemRequest request,
+        IMoveTodoItemUseCase useCase,
+        CancellationToken ct
+    )
+    {
+        var result = await useCase.ExecuteAsync(chartId, itemId, request, ct);
+        return result switch
+        {
+            MoveTodoItemResult.ChartNotFound => Results.NotFound(),
+            MoveTodoItemResult.ItemNotFound => Results.NotFound(),
+            MoveTodoItemResult.InvalidQuadrant => Results.BadRequest($"Invalid quadrant: {request.TargetQuadrant}"),
+            MoveTodoItemResult.Success s => Results.Ok(s.Chart),
             _ => Results.InternalServerError(),
         };
     }
@@ -80,11 +92,16 @@ public static class TodoEndpoints
     private static async Task<IResult> ReorderItems(
         Guid chartId,
         ReorderRequest request,
-        ReorderTodoItemsUseCase useCase,
+        IReorderTodoItemsUseCase useCase,
         CancellationToken ct
     )
     {
-        var updatedChart = await useCase.ExecuteAsync(chartId, request, ct);
-        return updatedChart is null ? Results.NotFound() : Results.Ok(updatedChart);
+        var result = await useCase.ExecuteAsync(chartId, request, ct);
+        return result switch
+        {
+            ReorderTodoItemsResult.Success s => Results.Ok(s.Chart),
+            ReorderTodoItemsResult.ChartNotFound => Results.NotFound(),
+            _ => Results.InternalServerError(),
+        };
     }
 }

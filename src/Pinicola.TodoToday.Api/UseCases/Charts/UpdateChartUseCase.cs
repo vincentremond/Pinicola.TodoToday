@@ -3,14 +3,19 @@ using Pinicola.TodoToday.Api.Services;
 
 namespace Pinicola.TodoToday.Api.UseCases.Charts;
 
-public class UpdateChartUseCase(IChartStorageService storage)
+public interface IUpdateChartUseCase
 {
-    public async Task<Chart?> ExecuteAsync(Guid id, UpdateChartRequest request, CancellationToken ct)
+    Task<UpdateChartResult> ExecuteAsync(Guid id, UpdateChartRequest request, CancellationToken ct);
+}
+
+public class UpdateChartUseCase(IChartStorageService storage) : IUpdateChartUseCase
+{
+    public async Task<UpdateChartResult> ExecuteAsync(Guid id, UpdateChartRequest request, CancellationToken ct)
     {
         var chart = await storage.GetChartAsync(id, ct);
         if (chart is null)
         {
-            return null;
+            return new UpdateChartResult.NotFound();
         }
 
         var updated = chart with
@@ -20,6 +25,6 @@ public class UpdateChartUseCase(IChartStorageService storage)
         };
 
         await storage.SaveChartAsync(updated, ct);
-        return updated;
+        return new UpdateChartResult.Success(updated);
     }
 }

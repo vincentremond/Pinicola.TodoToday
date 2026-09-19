@@ -9,7 +9,7 @@ namespace Pinicola.TodoToday.Api.Tests.UseCases.Todos;
 public class UpdateTodoItemUseCaseTests
 {
     [Test]
-    public async Task ExecuteAsync_WhenChartDoesNotExist_ReturnsNull()
+    public async Task ExecuteAsync_WhenChartDoesNotExist_ReturnsChartNotFound()
     {
         // Arrange
         var storageMock = StrictMock.For<IChartStorageService>();
@@ -21,11 +21,11 @@ public class UpdateTodoItemUseCaseTests
         var result = await sut.ExecuteAsync(chartId, Guid.NewGuid(), new UpdateTodoItemRequest(), CancellationToken.None);
 
         // Assert
-        result.Should().BeNull();
+        (result is UpdateTodoItemResult.ChartNotFound).Should().BeTrue();
     }
 
     [Test]
-    public async Task ExecuteAsync_WhenItemDoesNotExist_ReturnsNull()
+    public async Task ExecuteAsync_WhenItemDoesNotExist_ReturnsItemNotFound()
     {
         // Arrange
         var storageMock = StrictMock.For<IChartStorageService>();
@@ -52,7 +52,7 @@ public class UpdateTodoItemUseCaseTests
         var result = await sut.ExecuteAsync(chartId, Guid.NewGuid(), new UpdateTodoItemRequest(), CancellationToken.None);
 
         // Assert
-        result.Should().BeNull();
+        (result is UpdateTodoItemResult.ItemNotFound).Should().BeTrue();
     }
 
     [Test]
@@ -95,9 +95,12 @@ public class UpdateTodoItemUseCaseTests
         var result = await sut.ExecuteAsync(chartId, itemId, request, CancellationToken.None);
 
         // Assert
-        result.Should().NotBeNull();
-        result!.Title.Should().Be("New Title");
-        result.Status.Should().Be(TodoItemStatus.Done);
+        (result is UpdateTodoItemResult.Success).Should().BeTrue();
+        if (result is UpdateTodoItemResult.Success(var updated))
+        {
+            updated.Title.Should().Be("New Title");
+            updated.Status.Should().Be(TodoItemStatus.Done);
+        }
 
         storageMock.Verify(s => s.SaveChartAsync(
             It.Is<Chart>(c => c.Quadrants.UrgentImportant[0].Title == "New Title" && c.Quadrants.UrgentImportant[0].Status == TodoItemStatus.Done),

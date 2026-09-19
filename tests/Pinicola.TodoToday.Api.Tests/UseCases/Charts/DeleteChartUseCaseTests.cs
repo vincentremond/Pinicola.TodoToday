@@ -7,7 +7,7 @@ namespace Pinicola.TodoToday.Api.Tests.UseCases.Charts;
 public class DeleteChartUseCaseTests
 {
     [Test]
-    public async Task ExecuteAsync_DelegatesToStorage()
+    public async Task ExecuteAsync_WhenChartExists_ReturnsSuccess()
     {
         // Arrange
         var storageMock = StrictMock.For<IChartStorageService>();
@@ -19,7 +19,24 @@ public class DeleteChartUseCaseTests
         var result = await sut.ExecuteAsync(id, CancellationToken.None);
 
         // Assert
-        result.Should().BeTrue();
+        (result is DeleteChartResult.Success).Should().BeTrue();
+        storageMock.Verify(s => s.DeleteChartAsync(id, CancellationToken.None), Times.Once);
+    }
+
+    [Test]
+    public async Task ExecuteAsync_WhenChartDoesNotExist_ReturnsNotFound()
+    {
+        // Arrange
+        var storageMock = StrictMock.For<IChartStorageService>();
+        var sut = new DeleteChartUseCase(storageMock.Object);
+        var id = Guid.NewGuid();
+        storageMock.Setup(s => s.DeleteChartAsync(id, CancellationToken.None)).ReturnsAsync(false);
+
+        // Act
+        var result = await sut.ExecuteAsync(id, CancellationToken.None);
+
+        // Assert
+        (result is DeleteChartResult.NotFound).Should().BeTrue();
         storageMock.Verify(s => s.DeleteChartAsync(id, CancellationToken.None), Times.Once);
     }
 }

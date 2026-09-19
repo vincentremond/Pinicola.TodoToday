@@ -22,7 +22,7 @@ public class CreateTodoItemUseCaseTests
         var result = await sut.ExecuteAsync(chartId, request, CancellationToken.None);
 
         // Assert
-        (result is CreateTodoItemUseCase.Result.ChartNotFound).Should().BeTrue();
+        (result is CreateTodoItemResult.ChartNotFound).Should().BeTrue();
     }
 
     [Test]
@@ -54,7 +54,7 @@ public class CreateTodoItemUseCaseTests
         var result = await sut.ExecuteAsync(chartId, request, CancellationToken.None);
 
         // Assert
-        (result is CreateTodoItemUseCase.Result.InvalidQuadrant).Should().BeTrue();
+        (result is CreateTodoItemResult.InvalidQuadrant).Should().BeTrue();
     }
 
     [Test]
@@ -87,8 +87,8 @@ public class CreateTodoItemUseCaseTests
         var result = await sut.ExecuteAsync(chartId, request, CancellationToken.None);
 
         // Assert
-        (result is CreateTodoItemUseCase.Result.Success).Should().BeTrue();
-        if (result is CreateTodoItemUseCase.Result.Success(var item))
+        (result is CreateTodoItemResult.Success).Should().BeTrue();
+        if (result is CreateTodoItemResult.Success(var item))
         {
             item.Title.Should().Be("Buy Milk");
             item.Status.Should().Be(TodoItemStatus.Active);

@@ -4,34 +4,32 @@ using Pinicola.TodoToday.Api.Services;
 
 namespace Pinicola.TodoToday.Api.UseCases.Todos;
 
-public class CreateTodoItemUseCase(IChartStorageService storage)
+public interface ICreateTodoItemUseCase
 {
-
-    public union Result(
-        Result.ChartNotFound,
-        Result.InvalidQuadrant,
-        Result.Success
-    )
-    {
-        public sealed record ChartNotFound;
-        public sealed record InvalidQuadrant;
-        public sealed record Success(TodoItem Item);
-    }
-
-    public async Task<Result> ExecuteAsync(
+    Task<CreateTodoItemResult> ExecuteAsync(
         Guid chartId,
         CreateTodoItemRequest request,
-        CancellationToken ct)
+        CancellationToken ct
+    );
+}
+
+public class CreateTodoItemUseCase(IChartStorageService storage) : ICreateTodoItemUseCase
+{
+    public async Task<CreateTodoItemResult> ExecuteAsync(
+        Guid chartId,
+        CreateTodoItemRequest request,
+        CancellationToken ct
+    )
     {
         var chart = await storage.GetChartAsync(chartId, ct);
         if (chart is null)
         {
-            return new Result.ChartNotFound();
+            return new CreateTodoItemResult.ChartNotFound();
         }
 
         if (!Enum.IsDefined(request.Quadrant))
         {
-            return new Result.InvalidQuadrant();
+            return new CreateTodoItemResult.InvalidQuadrant();
         }
 
         var quadrantList = GetQuadrantList(chart.Quadrants, request.Quadrant);
@@ -47,10 +45,14 @@ public class CreateTodoItemUseCase(IChartStorageService storage)
         };
 
         var updatedQuadrants = SetQuadrant(chart.Quadrants, request.Quadrant, quadrantList.Add(item));
-        var updatedChart = chart with { Quadrants = updatedQuadrants, UpdatedAt = now };
+        var updatedChart = chart with
+        {
+            Quadrants = updatedQuadrants,
+            UpdatedAt = now,
+        };
 
         await storage.SaveChartAsync(updatedChart, ct);
-        return new Result.Success(item);
+        return new CreateTodoItemResult.Success(item);
     }
 
     private static ImmutableList<TodoItem> GetQuadrantList(Quadrants quadrants, QuadrantType quadrant) =>

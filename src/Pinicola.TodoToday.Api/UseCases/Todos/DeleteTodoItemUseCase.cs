@@ -4,9 +4,17 @@ using Pinicola.TodoToday.Api.Services;
 
 namespace Pinicola.TodoToday.Api.UseCases.Todos;
 
-public class DeleteTodoItemUseCase(IChartStorageService storage)
+public interface IDeleteTodoItemUseCase
 {
-    public async Task<bool> ExecuteAsync(
+    Task<DeleteTodoItemResult> ExecuteAsync(
+        Guid chartId,
+        Guid itemId,
+        CancellationToken ct);
+}
+
+public class DeleteTodoItemUseCase(IChartStorageService storage) : IDeleteTodoItemUseCase
+{
+    public async Task<DeleteTodoItemResult> ExecuteAsync(
         Guid chartId,
         Guid itemId,
         CancellationToken ct)
@@ -14,13 +22,13 @@ public class DeleteTodoItemUseCase(IChartStorageService storage)
         var chart = await storage.GetChartAsync(chartId, ct);
         if (chart is null)
         {
-            return false;
+            return new DeleteTodoItemResult.ChartNotFound();
         }
 
         var (item, quadrantKey) = FindItem(chart.Quadrants, itemId);
         if (item is null || quadrantKey is null)
         {
-            return false;
+            return new DeleteTodoItemResult.ItemNotFound();
         }
 
         var quadrantList = GetQuadrantList(chart.Quadrants, quadrantKey.Value);
@@ -32,7 +40,7 @@ public class DeleteTodoItemUseCase(IChartStorageService storage)
         };
 
         await storage.SaveChartAsync(updatedChart, ct);
-        return true;
+        return new DeleteTodoItemResult.Success();
     }
 
     private static ImmutableList<TodoItem> GetQuadrantList(Quadrants quadrants, QuadrantType quadrant) =>

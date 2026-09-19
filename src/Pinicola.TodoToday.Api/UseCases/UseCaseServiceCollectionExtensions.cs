@@ -8,18 +8,18 @@ public static class UseCaseServiceCollectionExtensions
     public static IServiceCollection AddUseCases(this IServiceCollection services)
     {
         // Chart Use Cases
-        services.AddScoped<ListChartsUseCase>();
-        services.AddScoped<GetChartUseCase>();
-        services.AddScoped<CreateChartUseCase>();
-        services.AddScoped<UpdateChartUseCase>();
-        services.AddScoped<DeleteChartUseCase>();
+        services.AddSingleton<IListChartsUseCase, ListChartsUseCase>();
+        services.AddSingleton<IGetChartUseCase, GetChartUseCase>();
+        services.AddSingleton<ICreateChartUseCase, CreateChartUseCase>();
+        services.AddSingleton<IUpdateChartUseCase, UpdateChartUseCase>();
+        services.AddSingleton<IDeleteChartUseCase, DeleteChartUseCase>();
 
         // Todo Use Cases
-        services.AddScoped<CreateTodoItemUseCase>();
-        services.AddScoped<UpdateTodoItemUseCase>();
-        services.AddScoped<DeleteTodoItemUseCase>();
-        services.AddScoped<MoveTodoItemUseCase>();
-        services.AddScoped<ReorderTodoItemsUseCase>();
+        services.AddSingleton<ICreateTodoItemUseCase, CreateTodoItemUseCase>();
+        services.AddSingleton<IUpdateTodoItemUseCase, UpdateTodoItemUseCase>();
+        services.AddSingleton<IDeleteTodoItemUseCase, DeleteTodoItemUseCase>();
+        services.AddSingleton<IMoveTodoItemUseCase, MoveTodoItemUseCase>();
+        services.AddSingleton<IReorderTodoItemsUseCase, ReorderTodoItemsUseCase>();
 
         return services;
     }

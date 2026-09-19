@@ -9,7 +9,7 @@ namespace Pinicola.TodoToday.Api.Tests.UseCases.Todos;
 public class ReorderTodoItemsUseCaseTests
 {
     [Test]
-    public async Task ExecuteAsync_WhenChartDoesNotExist_ReturnsNull()
+    public async Task ExecuteAsync_WhenChartDoesNotExist_ReturnsChartNotFound()
     {
         // Arrange
         var storageMock = StrictMock.For<IChartStorageService>();
@@ -28,7 +28,7 @@ public class ReorderTodoItemsUseCaseTests
         var result = await sut.ExecuteAsync(chartId, request, CancellationToken.None);
 
         // Assert
-        result.Should().BeNull();
+        (result is ReorderTodoItemsResult.ChartNotFound).Should().BeTrue();
     }
 
     [Test]
@@ -88,11 +88,14 @@ public class ReorderTodoItemsUseCaseTests
         var result = await sut.ExecuteAsync(chartId, request, CancellationToken.None);
 
         // Assert
-        result.Should().NotBeNull();
-        result!.Quadrants.UrgentImportant.Should().ContainSingle();
-        result.Quadrants.UrgentImportant[0].Title.Should().Be("Item 2");
-        result.Quadrants.ImportantNotUrgent.Should().ContainSingle();
-        result.Quadrants.ImportantNotUrgent[0].Title.Should().Be("Item 1");
+        (result is ReorderTodoItemsResult.Success).Should().BeTrue();
+        if (result is ReorderTodoItemsResult.Success(var updatedChart))
+        {
+            updatedChart.Quadrants.UrgentImportant.Should().ContainSingle();
+            updatedChart.Quadrants.UrgentImportant[0].Title.Should().Be("Item 2");
+            updatedChart.Quadrants.ImportantNotUrgent.Should().ContainSingle();
+            updatedChart.Quadrants.ImportantNotUrgent[0].Title.Should().Be("Item 1");
+        }
 
         storageMock.Verify(s => s.SaveChartAsync(
             It.Is<Chart>(c => c.Quadrants.UrgentImportant.Count == 1 && c.Quadrants.ImportantNotUrgent.Count == 1),

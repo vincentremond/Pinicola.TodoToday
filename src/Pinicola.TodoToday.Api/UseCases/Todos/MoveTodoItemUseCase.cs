@@ -4,42 +4,40 @@ using Pinicola.TodoToday.Api.Services;
 
 namespace Pinicola.TodoToday.Api.UseCases.Todos;
 
-public class MoveTodoItemUseCase(IChartStorageService storage)
+public interface IMoveTodoItemUseCase
 {
-    public union Result(
-        Result.ChartNotFound,
-        Result.InvalidQuadrant,
-        Result.ItemNotFound,
-        Result.Success
-    )
-    {
-        public record ChartNotFound;
-        public record InvalidQuadrant;
-        public record ItemNotFound;
-        public record Success(Chart Chart);
-    }
-
-    public async Task<Result> ExecuteAsync(
+    Task<MoveTodoItemResult> ExecuteAsync(
         Guid chartId,
         Guid itemId,
         MoveTodoItemRequest request,
-        CancellationToken ct)
+        CancellationToken ct
+    );
+}
+
+public class MoveTodoItemUseCase(IChartStorageService storage) : IMoveTodoItemUseCase
+{
+    public async Task<MoveTodoItemResult> ExecuteAsync(
+        Guid chartId,
+        Guid itemId,
+        MoveTodoItemRequest request,
+        CancellationToken ct
+    )
     {
         var chart = await storage.GetChartAsync(chartId, ct);
         if (chart is null)
         {
-            return new Result.ChartNotFound();
+            return new MoveTodoItemResult.ChartNotFound();
         }
 
         if (!Enum.IsDefined(request.TargetQuadrant))
         {
-            return new Result.InvalidQuadrant();
+            return new MoveTodoItemResult.InvalidQuadrant();
         }
 
         var (item, sourceKey) = FindItem(chart.Quadrants, itemId);
         if (item is null || sourceKey is null)
         {
-            return new Result.ItemNotFound();
+            return new MoveTodoItemResult.ItemNotFound();
         }
 
         var targetList = GetQuadrantList(chart.Quadrants, request.TargetQuadrant);
@@ -61,10 +59,14 @@ public class MoveTodoItemUseCase(IChartStorageService storage)
         var updatedQuadrants = SetQuadrant(chart.Quadrants, sourceKey.Value, newSourceList);
         updatedQuadrants = SetQuadrant(updatedQuadrants, request.TargetQuadrant, newTargetList);
 
-        var updatedChart = chart with { Quadrants = updatedQuadrants, UpdatedAt = now };
+        var updatedChart = chart with
+        {
+            Quadrants = updatedQuadrants,
+            UpdatedAt = now,
+        };
         await storage.SaveChartAsync(updatedChart, ct);
 
-        return new Result.Success(updatedChart);
+        return new MoveTodoItemResult.Success(updatedChart);
     }
 
     private static ImmutableList<TodoItem> GetQuadrantList(Quadrants quadrants, QuadrantType quadrant) =>
@@ -105,6 +107,7 @@ public class MoveTodoItemUseCase(IChartStorageService storage)
                 return (item, key);
             }
         }
+
         return (null, null);
     }
 

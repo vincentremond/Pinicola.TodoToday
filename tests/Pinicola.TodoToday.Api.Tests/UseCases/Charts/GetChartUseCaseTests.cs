@@ -36,12 +36,16 @@ public class GetChartUseCaseTests
         var result = await sut.ExecuteAsync(id, CancellationToken.None);
 
         // Assert
-        result.Should().Be(expectedChart);
+        (result is GetChartResult.Success).Should().BeTrue();
+        if (result is GetChartResult.Success(var chart))
+        {
+            chart.Should().Be(expectedChart);
+        }
         storageMock.Verify(s => s.GetChartAsync(id, CancellationToken.None), Times.Once);
     }
 
     [Test]
-    public async Task ExecuteAsync_WhenChartDoesNotExist_ReturnsNull()
+    public async Task ExecuteAsync_WhenChartDoesNotExist_ReturnsNotFound()
     {
         // Arrange
         var storageMock = StrictMock.For<IChartStorageService>();
@@ -53,7 +57,7 @@ public class GetChartUseCaseTests
         var result = await sut.ExecuteAsync(id, CancellationToken.None);
 
         // Assert
-        result.Should().BeNull();
+        (result is GetChartResult.NotFound).Should().BeTrue();
         storageMock.Verify(s => s.GetChartAsync(id, CancellationToken.None), Times.Once);
     }
 }

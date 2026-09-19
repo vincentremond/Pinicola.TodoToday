@@ -22,7 +22,7 @@ public class MoveTodoItemUseCaseTests
         var result = await sut.ExecuteAsync(chartId, Guid.NewGuid(), request, CancellationToken.None);
 
         // Assert
-        (result is MoveTodoItemUseCase.Result.ChartNotFound).Should().BeTrue();
+        (result is MoveTodoItemResult.ChartNotFound).Should().BeTrue();
     }
 
     [Test]
@@ -54,7 +54,7 @@ public class MoveTodoItemUseCaseTests
         var result = await sut.ExecuteAsync(chartId, Guid.NewGuid(), request, CancellationToken.None);
 
         // Assert
-        (result is MoveTodoItemUseCase.Result.InvalidQuadrant).Should().BeTrue();
+        (result is MoveTodoItemResult.InvalidQuadrant).Should().BeTrue();
     }
 
     [Test]
@@ -86,7 +86,7 @@ public class MoveTodoItemUseCaseTests
         var result = await sut.ExecuteAsync(chartId, Guid.NewGuid(), request, CancellationToken.None);
 
         // Assert
-        (result is MoveTodoItemUseCase.Result.ItemNotFound).Should().BeTrue();
+        (result is MoveTodoItemResult.ItemNotFound).Should().BeTrue();
     }
 
     [Test]
@@ -129,8 +129,8 @@ public class MoveTodoItemUseCaseTests
         var result = await sut.ExecuteAsync(chartId, itemId, request, CancellationToken.None);
 
         // Assert
-        (result is MoveTodoItemUseCase.Result.Success).Should().BeTrue();
-        if (result is MoveTodoItemUseCase.Result.Success(var updatedChart))
+        (result is MoveTodoItemResult.Success).Should().BeTrue();
+        if (result is MoveTodoItemResult.Success(var updatedChart))
         {
             updatedChart.Quadrants.UrgentImportant.Should().BeEmpty();
             updatedChart.Quadrants.ImportantNotUrgent.Should().ContainSingle();

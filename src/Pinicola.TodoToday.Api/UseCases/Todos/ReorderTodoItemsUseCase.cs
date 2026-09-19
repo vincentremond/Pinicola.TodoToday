@@ -4,9 +4,17 @@ using Pinicola.TodoToday.Api.Services;
 
 namespace Pinicola.TodoToday.Api.UseCases.Todos;
 
-public class ReorderTodoItemsUseCase(IChartStorageService storage)
+public interface IReorderTodoItemsUseCase
 {
-    public async Task<Chart?> ExecuteAsync(
+    Task<ReorderTodoItemsResult> ExecuteAsync(
+        Guid chartId,
+        ReorderRequest request,
+        CancellationToken ct);
+}
+
+public class ReorderTodoItemsUseCase(IChartStorageService storage) : IReorderTodoItemsUseCase
+{
+    public async Task<ReorderTodoItemsResult> ExecuteAsync(
         Guid chartId,
         ReorderRequest request,
         CancellationToken ct)
@@ -14,7 +22,7 @@ public class ReorderTodoItemsUseCase(IChartStorageService storage)
         var chart = await storage.GetChartAsync(chartId, ct);
         if (chart is null)
         {
-            return null;
+            return new ReorderTodoItemsResult.ChartNotFound();
         }
 
         // Collect all items into a dictionary for fast lookup
@@ -33,7 +41,7 @@ public class ReorderTodoItemsUseCase(IChartStorageService storage)
         };
 
         await storage.SaveChartAsync(updatedChart, ct);
-        return updatedChart;
+        return new ReorderTodoItemsResult.Success(updatedChart);
     }
 
     private static IEnumerable<TodoItem> GetAllItems(Quadrants quadrants) =>

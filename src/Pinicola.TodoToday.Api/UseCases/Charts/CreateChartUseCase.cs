@@ -4,7 +4,12 @@ using Pinicola.TodoToday.Api.Services;
 
 namespace Pinicola.TodoToday.Api.UseCases.Charts;
 
-public class CreateChartUseCase(IChartStorageService storage)
+public interface ICreateChartUseCase
+{
+    Task<Chart> ExecuteAsync(CreateChartRequest request, CancellationToken ct);
+}
+
+public class CreateChartUseCase(IChartStorageService storage) : ICreateChartUseCase
 {
     public async Task<Chart> ExecuteAsync(CreateChartRequest request, CancellationToken ct)
     {

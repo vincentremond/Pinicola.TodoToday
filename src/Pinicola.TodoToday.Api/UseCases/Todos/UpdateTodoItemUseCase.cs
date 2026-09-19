@@ -4,9 +4,18 @@ using Pinicola.TodoToday.Api.Services;
 
 namespace Pinicola.TodoToday.Api.UseCases.Todos;
 
-public class UpdateTodoItemUseCase(IChartStorageService storage)
+public interface IUpdateTodoItemUseCase
 {
-    public async Task<TodoItem?> ExecuteAsync(
+    Task<UpdateTodoItemResult> ExecuteAsync(
+        Guid chartId,
+        Guid itemId,
+        UpdateTodoItemRequest request,
+        CancellationToken ct);
+}
+
+public class UpdateTodoItemUseCase(IChartStorageService storage) : IUpdateTodoItemUseCase
+{
+    public async Task<UpdateTodoItemResult> ExecuteAsync(
         Guid chartId,
         Guid itemId,
         UpdateTodoItemRequest request,
@@ -15,13 +24,13 @@ public class UpdateTodoItemUseCase(IChartStorageService storage)
         var chart = await storage.GetChartAsync(chartId, ct);
         if (chart is null)
         {
-            return null;
+            return new UpdateTodoItemResult.ChartNotFound();
         }
 
         var (item, quadrantKey) = FindItem(chart.Quadrants, itemId);
         if (item is null || quadrantKey is null)
         {
-            return null;
+            return new UpdateTodoItemResult.ItemNotFound();
         }
 
         var now = DateTimeOffset.UtcNow;
@@ -41,7 +50,7 @@ public class UpdateTodoItemUseCase(IChartStorageService storage)
         };
 
         await storage.SaveChartAsync(updatedChart, ct);
-        return updatedItem;
+        return new UpdateTodoItemResult.Success(updatedItem);
     }
 
     private static ImmutableList<TodoItem> GetQuadrantList(Quadrants quadrants, QuadrantType quadrant) =>

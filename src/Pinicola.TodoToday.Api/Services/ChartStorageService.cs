@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Text.Json;
 using Pinicola.TodoToday.Api.Models;
 
@@ -5,7 +6,7 @@ namespace Pinicola.TodoToday.Api.Services;
 
 public interface IChartStorageService
 {
-    Task<List<ChartSummary>> ListChartsAsync(CancellationToken ct);
+    Task<ImmutableList<ChartSummary>> ListChartsAsync(CancellationToken ct);
     Task<Chart?> GetChartAsync(Guid id, CancellationToken ct);
     Task<Chart> SaveChartAsync(Chart chart, CancellationToken ct);
     Task<bool> DeleteChartAsync(Guid id, CancellationToken ct);
@@ -45,7 +46,7 @@ public class ChartStorageService : IChartStorageService
         }
     }
 
-    public async Task<List<ChartSummary>> ListChartsAsync(CancellationToken ct)
+    public async Task<ImmutableList<ChartSummary>> ListChartsAsync(CancellationToken ct)
     {
         await _lock.WaitAsync(ct);
         try
@@ -96,7 +97,7 @@ public class ChartStorageService : IChartStorageService
                 }
             }
 
-            return summaries.OrderByDescending(c => c.UpdatedAt).ToList();
+            return summaries.OrderByDescending(c => c.UpdatedAt).ToImmutableList();
         }
         finally
         {

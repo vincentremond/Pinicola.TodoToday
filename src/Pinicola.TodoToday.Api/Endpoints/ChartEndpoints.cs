@@ -16,34 +16,47 @@ public static class ChartEndpoints
         group.MapDelete("/{id:guid}", DeleteChart);
     }
 
-    private static async Task<IResult> ListCharts(ListChartsUseCase useCase, CancellationToken ct)
+    private static async Task<IResult> ListCharts(IListChartsUseCase useCase, CancellationToken ct)
     {
         var charts = await useCase.ExecuteAsync(ct);
         return Results.Ok(charts);
     }
 
-    private static async Task<IResult> GetChart(Guid id, GetChartUseCase useCase, CancellationToken ct)
+    private static async Task<IResult> GetChart(Guid id, IGetChartUseCase useCase, CancellationToken ct)
     {
-        var chart = await useCase.ExecuteAsync(id, ct);
-        return chart is null ? Results.NotFound() : Results.Ok(chart);
+        return await useCase.ExecuteAsync(id, ct) switch
+        {
+            GetChartResult.Success s => Results.Ok(s.Chart),
+            GetChartResult.NotFound => Results.NotFound(),
+            null => Results.InternalServerError(),
+        };
     }
 
-    private static async Task<IResult> CreateChart(CreateChartRequest request, CreateChartUseCase useCase, CancellationToken ct)
+    private static async Task<IResult> CreateChart(CreateChartRequest request, ICreateChartUseCase useCase, CancellationToken ct)
     {
         var chart = await useCase.ExecuteAsync(request, ct);
         return Results.Created($"/api/charts/{chart.Id}", chart);
     }
 
-    private static async Task<IResult> UpdateChart(Guid id, UpdateChartRequest request, UpdateChartUseCase useCase, CancellationToken ct)
+    private static async Task<IResult> UpdateChart(Guid id, UpdateChartRequest request, IUpdateChartUseCase useCase, CancellationToken ct)
     {
-        var updated = await useCase.ExecuteAsync(id, request, ct);
-        return updated is null ? Results.NotFound() : Results.Ok(updated);
+        var result = await useCase.ExecuteAsync(id, request, ct);
+        return result switch
+        {
+            UpdateChartResult.Success s => Results.Ok(s.Chart),
+            UpdateChartResult.NotFound => Results.NotFound(),
+            _ => Results.InternalServerError(),
+        };
     }
 
-    private static async Task<IResult> DeleteChart(Guid id, DeleteChartUseCase useCase, CancellationToken ct)
+    private static async Task<IResult> DeleteChart(Guid id, IDeleteChartUseCase useCase, CancellationToken ct)
     {
-        var deleted = await useCase.ExecuteAsync(id, ct);
-        return deleted ? Results.NoContent() : Results.NotFound();
+        var result = await useCase.ExecuteAsync(id, ct);
+        return result switch
+        {
+            DeleteChartResult.Success => Results.NoContent(),
+            DeleteChartResult.NotFound => Results.NotFound(),
+            _ => Results.InternalServerError(),
+        };
     }
 }
-

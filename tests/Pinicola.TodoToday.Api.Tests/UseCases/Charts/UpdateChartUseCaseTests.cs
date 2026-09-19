@@ -38,13 +38,16 @@ public class UpdateChartUseCaseTests
         var result = await sut.ExecuteAsync(id, request, CancellationToken.None);
 
         // Assert
-        result.Should().NotBeNull();
-        result!.Name.Should().Be("Updated Name");
+        (result is UpdateChartResult.Success).Should().BeTrue();
+        if (result is UpdateChartResult.Success(var updated))
+        {
+            updated.Name.Should().Be("Updated Name");
+        }
         storageMock.Verify(s => s.SaveChartAsync(It.Is<Chart>(c => c.Id == id && c.Name == "Updated Name"), CancellationToken.None), Times.Once);
     }
 
     [Test]
-    public async Task ExecuteAsync_WhenChartDoesNotExist_ReturnsNull()
+    public async Task ExecuteAsync_WhenChartDoesNotExist_ReturnsNotFound()
     {
         // Arrange
         var storageMock = StrictMock.For<IChartStorageService>();
@@ -57,7 +60,7 @@ public class UpdateChartUseCaseTests
         var result = await sut.ExecuteAsync(id, request, CancellationToken.None);
 
         // Assert
-        result.Should().BeNull();
+        (result is UpdateChartResult.NotFound).Should().BeTrue();
         storageMock.Verify(s => s.SaveChartAsync(It.IsAny<Chart>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 }
