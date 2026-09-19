@@ -44,6 +44,12 @@
   margin-bottom: 4px;
 }
 
+.section-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
 .section-title {
   font-size: var(--font-size-xs);
   font-weight: 600;

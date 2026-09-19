@@ -95,8 +95,10 @@ export class App implements OnInit {
     this.fetchChart(id, true);
   }
 
-  private fetchChart(id: string, updateUrl: boolean): void {
-    this.loading = true;
+  private fetchChart(id: string, updateUrl: boolean, showLoadingSpinner = true): void {
+    if (showLoadingSpinner) {
+      this.loading = true;
+    }
     this.error = null;
     this.api.getChart(id).subscribe({
       next: (chart) => {
@@ -227,7 +229,6 @@ export class App implements OnInit {
     this.api.reorderItems(this.activeChart.id, request).subscribe({
       next: (chart) => {
         this.activeChart = chart;
-        this.loadCharts(); // refresh counts
       },
       error: (err) => console.error('Failed to reorder:', err),
     });
@@ -235,8 +236,7 @@ export class App implements OnInit {
 
   private refreshActiveChart(): void {
     if (this.activeChart) {
-      this.fetchChart(this.activeChart.id, false);
-      this.loadCharts(); // refresh counts in sidebar
+      this.fetchChart(this.activeChart.id, false, false);
     }
   }
 }

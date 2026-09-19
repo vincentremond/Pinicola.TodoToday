@@ -18,6 +18,7 @@ export class ChartList {
   @Output() createChart = new EventEmitter<string>();
   @Output() renameChart = new EventEmitter<{ id: string; name: string }>();
   @Output() deleteChart = new EventEmitter<string>();
+  @Output() refreshCharts = new EventEmitter<void>();
 
   newChartName = '';
   isCreating = false;

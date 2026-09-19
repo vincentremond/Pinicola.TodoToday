@@ -6,35 +6,26 @@
     </linearGradient>
     <linearGradient id="checkGrad" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#38bdf8" />
-      <stop offset="100%" stop-color="#818cf8" />
+      <stop offset="100%" stop-color="#34d399" />
     </linearGradient>
-    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
-      <feGaussianBlur stdDeviation="8" result="blur" />
-      <feComposite in="SourceGraphic" in2="blur" operator="over" />
-    </filter>
   </defs>
 
-  <!-- Squircle Background -->
-  <rect x="16" y="16" width="480" height="480" rx="108" fill="url(#bgGrad)" stroke="#312e81" stroke-width="4" />
+  <!-- Background Squircle -->
+  <rect x="24" y="24" width="464" height="464" rx="112" fill="url(#bgGrad)" stroke="#312e81" stroke-width="8" />
 
-  <!-- 2x2 Quadrant Grid Matrix -->
-  <!-- Top Left: Urgent & Important (Rose/Red) -->
-  <rect x="64" y="64" width="180" height="180" rx="24" fill="#f43f5e" fill-opacity="0.85" />
-  <!-- Top Right: Important, Not Urgent (Violet/Purple) -->
-  <rect x="268" y="64" width="180" height="180" rx="24" fill="#8b5cf6" fill-opacity="0.85" />
+  <!-- 2x2 Quadrant Grid -->
+  <!-- Top Left: Urgent & Important (Rose) -->
+  <rect x="72" y="72" width="168" height="168" rx="32" fill="#f43f5e" />
+  <!-- Top Right: Important, Not Urgent (Violet) -->
+  <rect x="272" y="72" width="168" height="168" rx="32" fill="#8b5cf6" />
   <!-- Bottom Left: Urgent, Not Important (Amber) -->
-  <rect x="64" y="268" width="180" height="180" rx="24" fill="#f59e0b" fill-opacity="0.85" />
-  <!-- Bottom Right: Not Urgent, Not Important (Slate/Teal) -->
-  <rect x="268" y="268" width="180" height="180" rx="24" fill="#14b8a6" fill-opacity="0.85" />
+  <rect x="72" y="272" width="168" height="168" rx="32" fill="#f59e0b" />
+  <!-- Bottom Right: Not Urgent, Not Important (Emerald) -->
+  <rect x="272" y="272" width="168" height="168" rx="32" fill="#10b981" />
 
-  <!-- Center Clipboard with Checkmark -->
-  <g filter="url(#glow)">
-    <!-- Clipboard Body -->
-    <rect x="166" y="166" width="180" height="210" rx="24" fill="#0f172a" stroke="#818cf8" stroke-width="8" />
-    <!-- Clipboard Clip -->
-    <rect x="216" y="146" width="80" height="30" rx="10" fill="#818cf8" />
-    <circle cx="256" cy="161" r="6" fill="#0f172a" />
-    <!-- Glowing Checkmark -->
-    <path d="M206 270 L241 305 L306 230" fill="none" stroke="url(#checkGrad)" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" />
-  </g>
+  <!-- Central Checkmark Badge for ultra-crisp legibility at 16x16/32x32 -->
+  <circle cx="256" cy="256" r="110" fill="#0f172a" stroke="#38bdf8" stroke-width="12" />
+
+  <!-- Bold Vibrant Checkmark -->
+  <path d="M192 256 L236 300 L320 206" fill="none" stroke="url(#checkGrad)" stroke-width="36" stroke-linecap="round" stroke-linejoin="round" />
 </svg>

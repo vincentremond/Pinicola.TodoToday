@@ -128,7 +128,7 @@ public class ChartStorageService : IChartStorageService
                 }
             }
 
-            return summaries.OrderByDescending(c => c.UpdatedAt).ToImmutableList();
+            return summaries.OrderByDescending(c => c.CreatedAt).ToImmutableList();
         }
         finally
         {
