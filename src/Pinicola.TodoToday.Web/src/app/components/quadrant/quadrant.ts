@@ -1,4 +1,4 @@
-import { Component, ElementRef, EventEmitter, Input, Output, ViewChild } from '@angular/core';
+import { Component, ElementRef, EventEmitter, Input, OnChanges, Output, SimpleChanges, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CdkDragDrop, DragDropModule } from '@angular/cdk/drag-drop';
 import { TodoItem, TodoItemStatus, QuadrantConfig } from '../../models/chart.model';
@@ -11,7 +11,7 @@ import { TodoItemComponent } from '../todo-item/todo-item';
   templateUrl: './quadrant.html',
   styleUrl: './quadrant.scss',
 })
-export class Quadrant {
+export class Quadrant implements OnChanges {
   @Input({ required: true }) config!: QuadrantConfig;
   @Input() items: TodoItem[] = [];
   @Input() connectedDropLists: string[] = [];
@@ -24,13 +24,38 @@ export class Quadrant {
   @Output() updateItemTitle = new EventEmitter<{ itemId: string; title: string }>();
   @Output() deleteItem = new EventEmitter<string>();
 
+  @ViewChild('quadrantBody') quadrantBodyContainer?: ElementRef<HTMLDivElement>;
+
   @ViewChild('addInput') set addInput(element: ElementRef<HTMLInputElement> | undefined) {
     if (element) {
-      setTimeout(() => element.nativeElement.focus(), 0);
+      setTimeout(() => {
+        element.nativeElement.focus();
+        this.scrollToBottom();
+      }, 0);
     }
   }
 
   newItemTitle = '';
+  private previousItemCount = 0;
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['items']) {
+      const currentCount = this.items?.length ?? 0;
+      if (currentCount > this.previousItemCount) {
+        this.scrollToBottom();
+      }
+      this.previousItemCount = currentCount;
+    }
+  }
+
+  scrollToBottom(): void {
+    setTimeout(() => {
+      if (this.quadrantBodyContainer?.nativeElement) {
+        const el = this.quadrantBodyContainer.nativeElement;
+        el.scrollTop = el.scrollHeight;
+      }
+    }, 0);
+  }
 
   get dropListId(): string {
     return `quadrant-${this.config.key}`;
@@ -40,6 +65,7 @@ export class Quadrant {
     this.isAdding = true;
     this.isAddingChange.emit(true);
     this.newItemTitle = '';
+    this.scrollToBottom();
   }
 
   confirmAdd(): void {
@@ -75,6 +101,7 @@ export class Quadrant {
       if (title) {
         this.addItem.emit(title);
         this.newItemTitle = '';
+        this.scrollToBottom();
         // Keep adding mode open for rapid entry
       }
     } else if (event.key === 'Escape') {
