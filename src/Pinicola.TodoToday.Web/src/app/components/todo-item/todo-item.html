@@ -11,7 +11,9 @@
     <!-- Check button on the left of title -->
     <button class="action-btn done check-btn" [class.active]="item.status === 'Done'" (click)="toggleStatus('Done')"
       title="Mark done">
+      @if (item.status === 'Done') {
       ✓
+      }
     </button>
 
     <!-- Title -->
