@@ -6,7 +6,7 @@ namespace Pinicola.TodoToday.Api.Models;
 public enum TodoItemStatus
 {
     Active,
-    Done,
-    Cancelled,
     Postponed,
+    Cancelled,
+    Done,
 }

@@ -654,9 +654,9 @@
       "TodoItemStatus": {
         "enum": [
           "Active",
-          "Done",
+          "Postponed",
           "Cancelled",
-          "Postponed"
+          "Done"
         ],
         "type": "string"
       },

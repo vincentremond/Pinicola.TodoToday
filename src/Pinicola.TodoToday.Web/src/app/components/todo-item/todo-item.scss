@@ -23,6 +23,14 @@
   }
 
   // Status-specific styles
+  &:not(.status-active) {
+    padding: 5px 10px;
+
+    .todo-title {
+      font-size: var(--font-size-xs);
+    }
+  }
+
   &.status-done {
     .todo-title {
       text-decoration: line-through;
