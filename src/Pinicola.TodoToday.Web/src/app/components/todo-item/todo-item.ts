@@ -1,6 +1,7 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TodoItem, TodoItemStatus } from '../../models/chart.model';
+import { ACTION_ICONS, STATUS_ICONS } from '../../constants/icons.constants';
 
 @Component({
   selector: 'app-todo-item',
@@ -11,6 +12,8 @@ import { TodoItem, TodoItemStatus } from '../../models/chart.model';
 })
 export class TodoItemComponent {
   readonly TodoItemStatus = TodoItemStatus;
+  readonly ACTION_ICONS = ACTION_ICONS;
+  readonly STATUS_ICONS = STATUS_ICONS;
 
   @Input({ required: true }) item!: TodoItem;
   @Input() accentColor = '#a78bfa';
@@ -26,9 +29,9 @@ export class TodoItemComponent {
   get statusIcon(): string {
     const status = (this.item?.status || '').toString().toLowerCase();
     switch (status) {
-      case 'done': return '✓';
-      case 'cancelled': return '✕';
-      case 'postponed': return '⏭';
+      case 'done': return STATUS_ICONS.DONE;
+      case 'cancelled': return STATUS_ICONS.CANCELLED;
+      case 'postponed': return STATUS_ICONS.POSTPONED;
       case 'active':
       default: return '';
     }

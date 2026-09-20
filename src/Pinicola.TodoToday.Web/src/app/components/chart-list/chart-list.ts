@@ -2,6 +2,7 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { format } from 'date-fns';
 import { ChartSummary } from '../../models/chart.model';
+import { ACTION_ICONS } from '../../constants/icons.constants';
 
 @Component({
   selector: 'app-chart-list',
@@ -11,6 +12,7 @@ import { ChartSummary } from '../../models/chart.model';
   styleUrl: './chart-list.scss',
 })
 export class ChartList {
+  readonly ACTION_ICONS = ACTION_ICONS;
   @Input() charts: ChartSummary[] = [];
   @Input() activeChartId: string | null = null;
   @Input() deletingChartIdProgress: string | null = null;

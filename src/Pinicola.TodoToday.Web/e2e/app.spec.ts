@@ -585,9 +585,9 @@ test.describe('Todo Today Web Application E2E', () => {
     await expect(todoCards.nth(2).locator('.check-btn')).toHaveText('⏭');
     await expect(todoCards.nth(2).locator('.status-badge')).toHaveText('⏭');
 
-    // Item 4 (Cancelled): check-btn has '✕' and status badge has '✕'
-    await expect(todoCards.nth(3).locator('.check-btn')).toHaveText('✕');
-    await expect(todoCards.nth(3).locator('.status-badge')).toHaveText('✕');
+    // Item 4 (Cancelled): check-btn has '⦸' and status badge has '⦸'
+    await expect(todoCards.nth(3).locator('.check-btn')).toHaveText('⦸');
+    await expect(todoCards.nth(3).locator('.status-badge')).toHaveText('⦸');
   });
 
   test('should enable scrollbar in quadrant when in vertical mode with many items', async ({ page }) => {

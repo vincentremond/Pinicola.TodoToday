@@ -32,28 +32,26 @@
       @if (isDeleting) {
       <button class="action-btn done" (click)="confirmDelete()" id="btn-confirm-delete-item" title="Confirm delete"
         aria-label="Confirm delete task">
-        ✓
+        {{ ACTION_ICONS.CONFIRM }}
       </button>
       <button class="action-btn cancelled" (click)="cancelDelete()" id="btn-cancel-delete-item" title="Cancel"
         aria-label="Cancel delete task">
-        ✕
+        {{ ACTION_ICONS.CANCEL }}
       </button>
       } @else {
-      <button class="action-btn postponed" [class.active]="isPostponed"
-        (click)="toggleStatus(TodoItemStatus.Postponed)"
+      <button class="action-btn postponed" [class.active]="isPostponed" (click)="toggleStatus(TodoItemStatus.Postponed)"
         [attr.aria-label]="isPostponed ? 'Mark ' + item.title + ' as active' : 'Postpone task ' + item.title"
         [attr.aria-pressed]="isPostponed" title="Postpone">
-        ⏭
+        {{ STATUS_ICONS.POSTPONED }}
       </button>
-      <button class="action-btn cancelled" [class.active]="isCancelled"
-        (click)="toggleStatus(TodoItemStatus.Cancelled)"
+      <button class="action-btn cancelled" [class.active]="isCancelled" (click)="toggleStatus(TodoItemStatus.Cancelled)"
         [attr.aria-label]="isCancelled ? 'Mark ' + item.title + ' as active' : 'Cancel task ' + item.title"
         [attr.aria-pressed]="isCancelled" title="Cancel">
-        ✕
+        {{ STATUS_ICONS.CANCELLED }}
       </button>
       <button class="action-btn delete" (click)="startDelete()" id="btn-start-delete-item" title="Delete"
         [attr.aria-label]="'Delete task ' + item.title">
-        🗑
+        {{ STATUS_ICONS.DELETED }}
       </button>
       }
     </div>
