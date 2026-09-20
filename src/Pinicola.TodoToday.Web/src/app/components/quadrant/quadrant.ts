@@ -38,12 +38,14 @@ export class Quadrant implements OnChanges {
 
   newItemTitle = '';
   private previousItemCount = 0;
+  private justAdded = false;
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['items']) {
       const currentCount = this.items?.length ?? 0;
-      if (currentCount > this.previousItemCount) {
+      if (currentCount > this.previousItemCount && (this.isAdding || this.justAdded)) {
         this.scrollToBottom();
+        this.justAdded = false;
       }
       this.previousItemCount = currentCount;
     }
@@ -95,6 +97,7 @@ export class Quadrant implements OnChanges {
     const title = this.newItemTitle.trim();
     if (title) {
       this.addItem.emit(title);
+      this.justAdded = true;
     }
     this.isAdding = false;
     this.isAddingChange.emit(false);
@@ -123,6 +126,7 @@ export class Quadrant implements OnChanges {
       const title = this.newItemTitle.trim();
       if (title) {
         this.addItem.emit(title);
+        this.justAdded = true;
         this.newItemTitle = '';
         this.scrollToBottom();
         // Keep adding mode open for rapid entry
