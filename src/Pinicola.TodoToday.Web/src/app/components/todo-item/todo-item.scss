@@ -11,6 +11,10 @@
   cursor: grab;
   transition: all var(--transition-fast);
   backdrop-filter: blur(8px);
+  height: 40px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 
   &:hover {
     background: var(--bg-card-hover);
@@ -29,7 +33,7 @@
 
   // Status-specific styles
   &:not(.status-active) {
-    padding: 5px 10px;
+    padding: 5px 11px;
 
     .todo-title {
       font-size: var(--font-size-xs);
@@ -37,6 +41,8 @@
   }
 
   &.status-done {
+    border-left: 3px solid #22c55e;
+
     .todo-title {
       text-decoration: line-through;
       color: var(--text-muted);
@@ -112,7 +118,10 @@
   font-size: var(--font-size-sm);
   color: var(--text-primary);
   line-height: 1.4;
-  word-break: break-word;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: block;
   padding-right: 4px;
   user-select: none;
 }
