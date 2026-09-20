@@ -762,6 +762,86 @@ test.describe('Todo Today Web Application E2E', () => {
     await expect(page.locator('.todo-card').nth(0)).toHaveClass(/status-postponed/);
   });
 
+  test('should toggle search overlay and filter items', async ({ page }) => {
+    await page.route(/\/api\/charts$/, async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        headers: { 'access-control-allow-origin': '*' },
+        body: JSON.stringify([
+          {
+            id: 'chart-1',
+            name: 'Search Test Board',
+            createdAt: '2026-01-01T00:00:00Z',
+            updatedAt: '2026-01-01T00:00:00Z',
+            itemCount: 2,
+          },
+        ]),
+      });
+    });
+
+    await page.route(/\/api\/charts\/chart-1$/, async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        headers: { 'access-control-allow-origin': '*' },
+        body: JSON.stringify({
+          id: 'chart-1',
+          name: 'Search Test Board',
+          createdAt: '2026-01-01T00:00:00Z',
+          updatedAt: '2026-01-01T00:00:00Z',
+          quadrants: {
+            urgentImportant: [
+              {
+                id: 'item-1',
+                title: 'Buy groceries',
+                description: '',
+                status: 'Active',
+                sortOrder: 0,
+                createdAt: '2026-01-01T00:00:00Z',
+                updatedAt: '2026-01-01T00:00:00Z',
+              },
+              {
+                id: 'item-2',
+                title: 'Call John',
+                description: '',
+                status: 'Active',
+                sortOrder: 1,
+                createdAt: '2026-01-01T00:00:00Z',
+                updatedAt: '2026-01-01T00:00:00Z',
+              },
+            ],
+            importantNotUrgent: [],
+            urgentNotImportant: [],
+            notUrgentNotImportant: [],
+          },
+        }),
+      });
+    });
+
+    await page.goto('/');
+
+    const titles = page.locator('.todo-title');
+    await expect(titles).toHaveCount(2);
+
+    // Press Ctrl+F
+    await page.keyboard.press('Control+f');
+
+    const searchInput = page.locator('.search-input');
+    await expect(searchInput).toBeVisible();
+    await expect(searchInput).toBeFocused();
+
+    // Search for "john"
+    await searchInput.fill('john');
+    await expect(titles).toHaveCount(1);
+    await expect(titles.nth(0)).toHaveText('Call John');
+
+    // Press Escape to close search
+    await page.keyboard.press('Escape');
+    await expect(searchInput).not.toBeVisible();
+    await expect(titles).toHaveCount(2);
+  });
+
   test('should un-postpone task back to active when clicking postpone on an already postponed task', async ({ page }) => {
     let itemStatus = 'Postponed';
 

@@ -17,11 +17,12 @@
     class="quadrant-body"
     cdkDropList
     [id]="dropListId"
-    [cdkDropListData]="items"
+    [cdkDropListData]="filteredItems"
     [cdkDropListConnectedTo]="connectedDropLists"
+    [cdkDropListDisabled]="!!searchQuery"
     (cdkDropListDropped)="onDrop($event)">
 
-    @for (item of items; track item.id) {
+    @for (item of filteredItems; track item.id) {
       <app-todo-item
         cdkDrag
         [cdkDragData]="item"
@@ -32,9 +33,15 @@
         (deleteItem)="onDeleteItem(item.id)" />
     }
 
-    @if (items.length === 0 && !isAdding) {
+    @if (items.length === 0 && !isAdding && !searchQuery) {
       <div class="empty-zone">
         <span>Drop items here</span>
+      </div>
+    }
+
+    @if (filteredItems.length === 0 && searchQuery) {
+      <div class="empty-zone">
+        <span>No matching items</span>
       </div>
     }
   </div>

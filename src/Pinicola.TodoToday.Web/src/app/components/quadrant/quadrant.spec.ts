@@ -62,6 +62,32 @@ describe('QuadrantComponent', () => {
     expect(component.itemCountDisplay).toBe('1/3');
   });
 
+  it('should return filteredItems based on searchQuery', () => {
+    component.items = [
+      { id: '1', title: 'Buy groceries', description: '', status: TodoItemStatus.Active, sortOrder: 0, createdAt: '', updatedAt: '' },
+      { id: '2', title: 'Call John', description: '', status: TodoItemStatus.Active, sortOrder: 1, createdAt: '', updatedAt: '' },
+      { id: '3', title: 'Schedule meeting', description: '', status: TodoItemStatus.Active, sortOrder: 2, createdAt: '', updatedAt: '' },
+    ];
+    
+    // Empty query, returns all
+    component.searchQuery = '';
+    expect(component.filteredItems.length).toBe(3);
+
+    // Case insensitive match
+    component.searchQuery = 'JOHN';
+    expect(component.filteredItems.length).toBe(1);
+    expect(component.filteredItems[0].title).toBe('Call John');
+
+    // Partial match
+    component.searchQuery = 'grocer';
+    expect(component.filteredItems.length).toBe(1);
+    expect(component.filteredItems[0].title).toBe('Buy groceries');
+
+    // No match
+    component.searchQuery = 'nonexistent';
+    expect(component.filteredItems.length).toBe(0);
+  });
+
   it('should handle start, confirm, and cancel adding items', () => {
     const addSpy = vi.spyOn(component.addItem, 'emit');
 

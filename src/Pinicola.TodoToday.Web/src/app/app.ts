@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, HostListener, ViewChild, ElementRef } from '@angular/core';
 import { Location } from '@angular/common';
 import { ApiService } from './services/api.service';
 import {
@@ -8,12 +8,13 @@ import {
   TodoItemStatus,
   ReorderRequest,
 } from './models/chart.model';
+import { FormsModule } from '@angular/forms';
 import { ChartList } from './components/chart-list/chart-list';
 import { EisenhowerBoard } from './components/eisenhower-board/eisenhower-board';
 import { NetworkStatusIndicator } from './components/network-status-indicator/network-status-indicator';
 
 @Component({
-  imports: [ChartList, EisenhowerBoard, NetworkStatusIndicator],
+  imports: [FormsModule, ChartList, EisenhowerBoard, NetworkStatusIndicator],
   selector: 'app-root',
   styleUrl: './app.scss',
   templateUrl: './app.html',
@@ -24,6 +25,27 @@ export class App implements OnInit {
   loading = false;
   error: string | null = null;
   layoutMode: 'grid' | 'vertical' = (localStorage.getItem('todo_today_layout') as 'grid' | 'vertical') || 'grid';
+  
+  searchQuery: string = '';
+  isSearchVisible: boolean = false;
+
+  @ViewChild('searchInput') searchInput?: ElementRef<HTMLInputElement>;
+
+  @HostListener('window:keydown', ['$event'])
+  handleKeyboardEvent(event: KeyboardEvent) {
+    if (event.ctrlKey && event.key === 'f') {
+      event.preventDefault();
+      this.isSearchVisible = true;
+      setTimeout(() => this.searchInput?.nativeElement?.focus(), 0);
+    } else if (event.key === 'Escape' && this.isSearchVisible) {
+      this.closeSearch();
+    }
+  }
+
+  closeSearch(): void {
+    this.isSearchVisible = false;
+    this.searchQuery = '';
+  }
 
   toggleLayoutMode(): void {
     this.layoutMode = this.layoutMode === 'grid' ? 'vertical' : 'grid';

@@ -6,6 +6,7 @@
         [items]="getItems(config.key)"
         [connectedDropLists]="getConnectedLists(config.key)"
         [isAdding]="activeAddingQuadrant === config.key"
+        [searchQuery]="searchQuery"
         (isAddingChange)="onIsAddingChange(config.key, $event)"
         (navigateTab)="onNavigateTab(config.key, $event)"
         (dropped)="onDrop($event)"

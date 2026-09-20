@@ -21,6 +21,27 @@
       </div>
     }
 
+    <!-- Search Overlay -->
+    @if (isSearchVisible) {
+      <div class="search-overlay">
+        <div class="search-input-wrapper">
+          <span class="search-icon">🔍</span>
+          <input
+            #searchInput
+            type="text"
+            class="search-input"
+            [(ngModel)]="searchQuery"
+            placeholder="Search tasks..."
+            (keydown.escape)="closeSearch()"
+          />
+          @if (searchQuery) {
+            <button class="clear-search-btn" (click)="searchQuery = ''; searchInput.focus()">✖</button>
+          }
+          <button class="close-search-btn" (click)="closeSearch()">Esc</button>
+        </div>
+      </div>
+    }
+
     @if (loading) {
       <div class="loading-state">
         <div class="spinner"></div>
@@ -30,6 +51,7 @@
       <app-eisenhower-board
         [chart]="activeChart"
         [layoutMode]="layoutMode"
+        [searchQuery]="searchQuery"
         (addItem)="addItem($event)"
         (updateItemStatus)="updateItemStatus($event)"
         (updateItemTitle)="updateItemTitle($event)"

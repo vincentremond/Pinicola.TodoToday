@@ -16,6 +16,7 @@ export class Quadrant implements OnChanges {
   @Input() items: TodoItem[] = [];
   @Input() connectedDropLists: string[] = [];
   @Input() isAdding = false;
+  @Input() searchQuery = '';
   @Output() isAddingChange = new EventEmitter<boolean>();
   @Output() navigateTab = new EventEmitter<{ forward: boolean }>();
   @Output() dropped = new EventEmitter<CdkDragDrop<TodoItem[]>>();
@@ -59,6 +60,14 @@ export class Quadrant implements OnChanges {
 
   get dropListId(): string {
     return `quadrant-${this.config.key}`;
+  }
+
+  get filteredItems(): TodoItem[] {
+    if (!this.searchQuery) return this.items || [];
+    const lowerQuery = this.searchQuery.toLowerCase();
+    return (this.items || []).filter(item => 
+      item.title.toLowerCase().includes(lowerQuery)
+    );
   }
 
   get activeCount(): number {
