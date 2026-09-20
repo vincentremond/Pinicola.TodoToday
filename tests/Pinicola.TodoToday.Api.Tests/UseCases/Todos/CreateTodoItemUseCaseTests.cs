@@ -100,7 +100,7 @@ public class CreateTodoItemUseCaseTests
     }
 
     [Test]
-    public async Task ExecuteAsync_WhenQuadrantContainsPostponedItems_InsertsNewItemAbovePostponedItems()
+    public async Task ExecuteAsync_AppendsNewItemAtEndOfQuadrantList()
     {
         // Arrange
         var storageMock = StrictMock.For<IChartStorageService>();
@@ -136,8 +136,8 @@ public class CreateTodoItemUseCaseTests
             It.Is<Chart>(c =>
                 c.Quadrants.UrgentImportant.Count == 3 &&
                 c.Quadrants.UrgentImportant[0].Title == "Active Task" &&
-                c.Quadrants.UrgentImportant[1].Title == "New Active Task" &&
-                c.Quadrants.UrgentImportant[2].Title == "Postponed Task"),
+                c.Quadrants.UrgentImportant[1].Title == "Postponed Task" &&
+                c.Quadrants.UrgentImportant[2].Title == "New Active Task"),
             CancellationToken.None), Times.Once);
     }
 }

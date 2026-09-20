@@ -108,7 +108,7 @@ public class UpdateTodoItemUseCaseTests
     }
 
     [Test]
-    public async Task ExecuteAsync_WhenStatusChangedToPostponed_MovesItemToBottomOfQuadrantList()
+    public async Task ExecuteAsync_WhenStatusChangedToPostponed_PreservesItemOrderInQuadrantList()
     {
         // Arrange
         var storageMock = StrictMock.For<IChartStorageService>();
@@ -143,7 +143,7 @@ public class UpdateTodoItemUseCaseTests
         // Assert
         (result is UpdateTodoItemResult.Success).Should().BeTrue();
         storageMock.Verify(s => s.SaveChartAsync(
-            It.Is<Chart>(c => c.Quadrants.UrgentImportant[0].Id == item2Id && c.Quadrants.UrgentImportant[1].Id == item1Id && c.Quadrants.UrgentImportant[1].Status == TodoItemStatus.Postponed),
+            It.Is<Chart>(c => c.Quadrants.UrgentImportant[0].Id == item1Id && c.Quadrants.UrgentImportant[0].Status == TodoItemStatus.Postponed && c.Quadrants.UrgentImportant[1].Id == item2Id),
             CancellationToken.None), Times.Once);
     }
 }

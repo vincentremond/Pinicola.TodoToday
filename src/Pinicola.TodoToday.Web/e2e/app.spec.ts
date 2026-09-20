@@ -665,9 +665,8 @@ test.describe('Todo Today Web Application E2E', () => {
     expect(dimensions.scrollHeight).toBeGreaterThan(dimensions.clientHeight);
   });
 
-  test('should move task to bottom of quadrant when marked as postponed', async ({ page }) => {
+  test('should preserve task position when marked as postponed', async ({ page }) => {
     let item1Status = 'Active';
-    let itemOrder = ['item-1', 'item-2'];
 
     await page.route(/\/api\/charts$/, async (route) => {
       await route.fulfill({
@@ -687,29 +686,6 @@ test.describe('Todo Today Web Application E2E', () => {
     });
 
     await page.route(/\/api\/charts\/chart-1$/, async (route) => {
-      const itemsMap: Record<string, any> = {
-        'item-1': {
-          id: 'item-1',
-          title: 'First Task',
-          description: '',
-          status: item1Status,
-          sortOrder: itemOrder.indexOf('item-1'),
-          createdAt: '2026-01-01T00:00:00Z',
-          updatedAt: '2026-01-01T00:00:00Z',
-        },
-        'item-2': {
-          id: 'item-2',
-          title: 'Second Task',
-          description: '',
-          status: 'Active',
-          sortOrder: itemOrder.indexOf('item-2'),
-          createdAt: '2026-01-01T00:00:00Z',
-          updatedAt: '2026-01-01T00:00:00Z',
-        },
-      };
-
-      const itemsInOrder = itemOrder.map((id) => itemsMap[id]);
-
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
@@ -720,7 +696,26 @@ test.describe('Todo Today Web Application E2E', () => {
           createdAt: '2026-01-01T00:00:00Z',
           updatedAt: '2026-01-01T00:00:00Z',
           quadrants: {
-            urgentImportant: itemsInOrder,
+            urgentImportant: [
+              {
+                id: 'item-1',
+                title: 'First Task',
+                description: '',
+                status: item1Status,
+                sortOrder: 0,
+                createdAt: '2026-01-01T00:00:00Z',
+                updatedAt: '2026-01-01T00:00:00Z',
+              },
+              {
+                id: 'item-2',
+                title: 'Second Task',
+                description: '',
+                status: 'Active',
+                sortOrder: 1,
+                createdAt: '2026-01-01T00:00:00Z',
+                updatedAt: '2026-01-01T00:00:00Z',
+              },
+            ],
             importantNotUrgent: [],
             urgentNotImportant: [],
             notUrgentNotImportant: [],
@@ -732,7 +727,6 @@ test.describe('Todo Today Web Application E2E', () => {
     await page.route(/\/api\/charts\/chart-1\/items\/item-1$/, async (route) => {
       if (route.request().method() === 'PUT') {
         item1Status = 'Postponed';
-        itemOrder = ['item-2', 'item-1']; // Move item-1 to bottom
         await route.fulfill({
           status: 200,
           contentType: 'application/json',
@@ -742,7 +736,7 @@ test.describe('Todo Today Web Application E2E', () => {
             title: 'First Task',
             description: '',
             status: 'Postponed',
-            sortOrder: 1,
+            sortOrder: 0,
             createdAt: '2026-01-01T00:00:00Z',
             updatedAt: '2026-01-01T00:00:00Z',
           }),
@@ -754,21 +748,18 @@ test.describe('Todo Today Web Application E2E', () => {
 
     await page.goto('/');
 
-    // Initially, First Task is at index 0, Second Task is at index 1
     const titles = page.locator('.todo-title');
     await expect(titles.nth(0)).toHaveText('First Task');
     await expect(titles.nth(1)).toHaveText('Second Task');
 
-    // Hover over First Task to reveal action buttons
+    // Hover over First Task and click postponed button
     await page.locator('.todo-card').nth(0).hover();
-
-    // Click postpone button (⏭) on First Task
     await page.locator('.todo-card').nth(0).locator('.action-btn.postponed').click();
 
-    // After postponing, First Task moves to the bottom (index 1), Second Task becomes top (index 0)
-    await expect(titles.nth(0)).toHaveText('Second Task');
-    await expect(titles.nth(1)).toHaveText('First Task');
-    await expect(page.locator('.todo-card').nth(1)).toHaveClass(/status-postponed/);
+    // Verify First Task stays at top (index 0) and gains status-postponed class
+    await expect(titles.nth(0)).toHaveText('First Task');
+    await expect(titles.nth(1)).toHaveText('Second Task');
+    await expect(page.locator('.todo-card').nth(0)).toHaveClass(/status-postponed/);
   });
 
   test('should un-postpone task back to active when clicking postpone on an already postponed task', async ({ page }) => {
@@ -824,7 +815,7 @@ test.describe('Todo Today Web Application E2E', () => {
     await page.route(/\/api\/charts\/chart-1\/items\/item-1$/, async (route) => {
       if (route.request().method() === 'PUT') {
         const payload = route.request().postDataJSON();
-        expect(payload.status).toBe('Active'); // Crucial assertion: status must revert to Active!
+        expect(payload.status).toBe('Active'); // Revert to Active
         itemStatus = 'Active';
         await route.fulfill({
           status: 200,
@@ -850,110 +841,9 @@ test.describe('Todo Today Web Application E2E', () => {
     const card = page.locator('.todo-card').nth(0);
     await expect(card).toHaveClass(/status-postponed/);
 
-    // Hover over card and click postpone button (⏭)
     await card.hover();
     await card.locator('.action-btn.postponed').click();
 
-    // Verify task reverts to Active status
     await expect(card).toHaveClass(/status-active/);
-  });
-
-  test('should insert new item below last active item and above postponed ones', async ({ page }) => {
-    let itemsInQuadrant = [
-      {
-        id: 'active-1',
-        title: 'Active Task 1',
-        description: '',
-        status: 'Active',
-        sortOrder: 0,
-        createdAt: '2026-01-01T00:00:00Z',
-        updatedAt: '2026-01-01T00:00:00Z',
-      },
-      {
-        id: 'postponed-1',
-        title: 'Postponed Task 1',
-        description: '',
-        status: 'Postponed',
-        sortOrder: 1,
-        createdAt: '2026-01-01T00:00:00Z',
-        updatedAt: '2026-01-01T00:00:00Z',
-      },
-    ];
-
-    await page.route(/\/api\/charts$/, async (route) => {
-      await route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        headers: { 'access-control-allow-origin': '*' },
-        body: JSON.stringify([
-          {
-            id: 'chart-1',
-            name: 'Insertion Order Board',
-            createdAt: '2026-01-01T00:00:00Z',
-            updatedAt: '2026-01-01T00:00:00Z',
-            itemCount: itemsInQuadrant.length,
-          },
-        ]),
-      });
-    });
-
-    await page.route(/\/api\/charts\/chart-1$/, async (route) => {
-      await route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        headers: { 'access-control-allow-origin': '*' },
-        body: JSON.stringify({
-          id: 'chart-1',
-          name: 'Insertion Order Board',
-          createdAt: '2026-01-01T00:00:00Z',
-          updatedAt: '2026-01-01T00:00:00Z',
-          quadrants: {
-            urgentImportant: itemsInQuadrant,
-            importantNotUrgent: [],
-            urgentNotImportant: [],
-            notUrgentNotImportant: [],
-          },
-        }),
-      });
-    });
-
-    await page.route(/\/api\/charts\/chart-1\/items$/, async (route) => {
-      if (route.request().method() === 'POST') {
-        const payload = route.request().postDataJSON();
-        const newItem = {
-          id: 'new-active-2',
-          title: payload.title,
-          description: '',
-          status: 'Active',
-          sortOrder: 1,
-          createdAt: '2026-01-01T00:00:00Z',
-          updatedAt: '2026-01-01T00:00:00Z',
-        };
-        // Backend API inserts new active item before postponed items
-        itemsInQuadrant = [itemsInQuadrant[0], newItem, itemsInQuadrant[1]];
-        await route.fulfill({
-          status: 201,
-          contentType: 'application/json',
-          headers: { 'access-control-allow-origin': '*' },
-          body: JSON.stringify(newItem),
-        });
-      } else {
-        await route.continue();
-      }
-    });
-
-    await page.goto('/');
-
-    // Open add item input in urgentImportant quadrant
-    await page.click('#btn-add-item-urgentImportant');
-    await page.fill('#input-add-item-urgentImportant', 'New Active Task 2');
-    await page.keyboard.press('Enter');
-
-    // Verify ordering: Active Task 1 (index 0), New Active Task 2 (index 1), Postponed Task 1 (index 2)
-    const titles = page.locator('.todo-title');
-    await expect(titles).toHaveCount(3);
-    await expect(titles.nth(0)).toHaveText('Active Task 1');
-    await expect(titles.nth(1)).toHaveText('New Active Task 2');
-    await expect(titles.nth(2)).toHaveText('Postponed Task 1');
   });
 });
