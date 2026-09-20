@@ -72,7 +72,7 @@ public class UpdateTodoItemUseCaseTests
             SortOrder = 0,
             CreatedAt = now,
             UpdatedAt = now,
-            IsStarted = false,
+            IsStarted = true,
         };
         var chart = new Chart
         {
@@ -105,11 +105,14 @@ public class UpdateTodoItemUseCaseTests
         {
             updated.Title.Should().Be("New Title");
             updated.Status.Should().Be(TodoItemStatus.Done);
+            updated.IsStarted.Should().BeFalse();
         }
 
         storageMock.Verify(
             s => s.SaveChartAsync(
-                It.Is<Chart>(c => c.Quadrants.UrgentImportant[0].Title == "New Title" && c.Quadrants.UrgentImportant[0].Status == TodoItemStatus.Done),
+                It.Is<Chart>(c => c.Quadrants.UrgentImportant[0].Title == "New Title" && 
+                                  c.Quadrants.UrgentImportant[0].Status == TodoItemStatus.Done && 
+                                  c.Quadrants.UrgentImportant[0].IsStarted == false),
                 CancellationToken.None
             ),
             Times.Once
