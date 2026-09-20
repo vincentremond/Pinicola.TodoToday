@@ -27,6 +27,7 @@ export class EisenhowerBoard {
   @Input({ required: true }) chart!: Chart;
   @Input() layoutMode: 'grid' | 'vertical' = 'grid';
   @Input() searchQuery = '';
+  @Input() filterActiveOnly = false;
   @Output() addItem = new EventEmitter<{ quadrant: QuadrantKey; title: string }>();
   @Output() updateItemStatus = new EventEmitter<{ itemId: string; status: TodoItemStatus }>();
   @Output() updateItemTitle = new EventEmitter<{ itemId: string; title: string }>();

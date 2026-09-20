@@ -61,31 +61,46 @@ describe('QuadrantComponent', () => {
     expect(component.totalCount).toBe(3);
     expect(component.itemCountDisplay).toBe('1/3');
   });
-
-  it('should return filteredItems based on searchQuery', () => {
-    component.items = [
-      { id: '1', title: 'Buy groceries', description: '', status: TodoItemStatus.Active, sortOrder: 0, createdAt: '', updatedAt: '' },
-      { id: '2', title: 'Call John', description: '', status: TodoItemStatus.Active, sortOrder: 1, createdAt: '', updatedAt: '' },
-      { id: '3', title: 'Schedule meeting', description: '', status: TodoItemStatus.Active, sortOrder: 2, createdAt: '', updatedAt: '' },
+  describe('filteredItems', () => {
+    const testItems: TodoItem[] = [
+      { id: '1', title: 'Task 1', description: '', status: TodoItemStatus.Active, sortOrder: 0, createdAt: '', updatedAt: '' },
+      { id: '2', title: 'Task 2', description: '', status: TodoItemStatus.Postponed, sortOrder: 1, createdAt: '', updatedAt: '' },
+      { id: '3', title: 'Another task', description: '', status: TodoItemStatus.Active, sortOrder: 2, createdAt: '', updatedAt: '' }
     ];
-    
-    // Empty query, returns all
-    component.searchQuery = '';
-    expect(component.filteredItems.length).toBe(3);
 
-    // Case insensitive match
-    component.searchQuery = 'JOHN';
-    expect(component.filteredItems.length).toBe(1);
-    expect(component.filteredItems[0].title).toBe('Call John');
+    beforeEach(() => {
+      component.items = testItems;
+    });
 
-    // Partial match
-    component.searchQuery = 'grocer';
-    expect(component.filteredItems.length).toBe(1);
-    expect(component.filteredItems[0].title).toBe('Buy groceries');
+    it('should return all items when no search query and filterActiveOnly is false', () => {
+      component.searchQuery = '';
+      component.filterActiveOnly = false;
+      expect(component.filteredItems.length).toBe(3);
+    });
 
-    // No match
-    component.searchQuery = 'nonexistent';
-    expect(component.filteredItems.length).toBe(0);
+    it('should filter items by case-insensitive search query', () => {
+      component.searchQuery = 'task';
+      expect(component.filteredItems.length).toBe(3);
+
+      component.searchQuery = 'another';
+      expect(component.filteredItems.length).toBe(1);
+      expect(component.filteredItems[0].title).toBe('Another task');
+    });
+
+    it('should return only active items when filterActiveOnly is true', () => {
+      component.searchQuery = '';
+      component.filterActiveOnly = true;
+      expect(component.filteredItems.length).toBe(2);
+      expect(component.filteredItems[0].id).toBe('1');
+      expect(component.filteredItems[1].id).toBe('3');
+    });
+
+    it('should bypass filterActiveOnly and search all items if a search query is active', () => {
+      component.filterActiveOnly = true;
+      component.searchQuery = 'Task 2';
+      expect(component.filteredItems.length).toBe(1);
+      expect(component.filteredItems[0].title).toBe('Task 2');
+    });
   });
 
   it('should handle start, confirm, and cancel adding items', () => {

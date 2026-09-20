@@ -19,7 +19,7 @@
     [id]="dropListId"
     [cdkDropListData]="filteredItems"
     [cdkDropListConnectedTo]="connectedDropLists"
-    [cdkDropListDisabled]="!!searchQuery"
+    [cdkDropListDisabled]="!!searchQuery || filterActiveOnly"
     (cdkDropListDropped)="onDrop($event)">
 
     @for (item of filteredItems; track item.id) {

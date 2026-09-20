@@ -17,6 +17,7 @@ export class Quadrant implements OnChanges {
   @Input() connectedDropLists: string[] = [];
   @Input() isAdding = false;
   @Input() searchQuery = '';
+  @Input() filterActiveOnly = false;
   @Output() isAddingChange = new EventEmitter<boolean>();
   @Output() navigateTab = new EventEmitter<{ forward: boolean }>();
   @Output() dropped = new EventEmitter<CdkDragDrop<TodoItem[]>>();
@@ -65,11 +66,15 @@ export class Quadrant implements OnChanges {
   }
 
   get filteredItems(): TodoItem[] {
-    if (!this.searchQuery) return this.items || [];
-    const lowerQuery = this.searchQuery.toLowerCase();
-    return (this.items || []).filter(item => 
-      item.title.toLowerCase().includes(lowerQuery)
-    );
+    const results = this.items || [];
+    if (this.searchQuery) {
+      const lowerQuery = this.searchQuery.toLowerCase();
+      return results.filter(item => item.title.toLowerCase().includes(lowerQuery));
+    }
+    if (this.filterActiveOnly) {
+      return results.filter(item => (item.status || '').toString().toLowerCase() === 'active');
+    }
+    return results;
   }
 
   get activeCount(): number {

@@ -762,6 +762,66 @@ test.describe('Todo Today Web Application E2E', () => {
     await expect(page.locator('.todo-card').nth(0)).toHaveClass(/status-postponed/);
   });
 
+  test('should toggle active items filter and respect search bypass', async ({ page }) => {
+    await page.route(/\/api\/charts$/, async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        headers: { 'access-control-allow-origin': '*' },
+        body: JSON.stringify([{ id: 'chart-1', name: 'Filter Test Board', createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z', itemCount: 2 }])
+      });
+    });
+
+    await page.route(/\/api\/charts\/chart-1$/, async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        headers: { 'access-control-allow-origin': '*' },
+        body: JSON.stringify({
+          id: 'chart-1',
+          name: 'Filter Test Board',
+          createdAt: '2026-01-01T00:00:00Z',
+          updatedAt: '2026-01-01T00:00:00Z',
+          quadrants: {
+            urgentImportant: [
+              { id: 'item-1', title: 'Active Task', description: '', status: 'Active', sortOrder: 0, createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z' },
+              { id: 'item-2', title: 'Postponed Task', description: '', status: 'Postponed', sortOrder: 1, createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z' }
+            ],
+            importantNotUrgent: [],
+            urgentNotImportant: [],
+            notUrgentNotImportant: []
+          }
+        })
+      });
+    });
+
+    await page.goto('/');
+
+    const titles = page.locator('.todo-title');
+    await expect(titles).toHaveCount(2);
+
+    // Toggle "Show Active items only" filter
+    await page.click('#btn-filter-active');
+
+    // Verify only the active task is visible
+    await expect(titles).toHaveCount(1);
+    await expect(titles.nth(0)).toHaveText('Active Task');
+
+    // Press Ctrl+F and search for the postponed task
+    await page.keyboard.press('Control+f');
+    const searchInput = page.locator('.search-input');
+    await searchInput.fill('postponed');
+
+    // Verify the postponed task is found (filter bypassed)
+    await expect(titles).toHaveCount(1);
+    await expect(titles.nth(0)).toHaveText('Postponed Task');
+
+    // Press Escape to clear search, verifying filter resumes
+    await page.keyboard.press('Escape');
+    await expect(titles).toHaveCount(1);
+    await expect(titles.nth(0)).toHaveText('Active Task');
+  });
+
   test('should toggle search overlay and filter items', async ({ page }) => {
     await page.route(/\/api\/charts$/, async (route) => {
       await route.fulfill({

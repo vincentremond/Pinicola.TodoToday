@@ -10,6 +10,12 @@
     <div class="section-header">
       <h2 class="section-title">Charts</h2>
       <div class="section-actions">
+        <button class="btn-icon btn-filter-active" id="btn-filter-active" (click)="filterActiveOnlyChange.emit(!filterActiveOnly)"
+          [class.active]="filterActiveOnly"
+          [title]="filterActiveOnly ? 'Show all items' : 'Show active items only'"
+          style="font-size: 1.2rem;">
+          <span>{{ filterActiveOnly ? '☑' : '☐' }}</span>
+        </button>
         <button class="btn-icon btn-refresh" id="btn-refresh-charts" (click)="refreshCharts.emit()"
           title="Refresh chart list">
           <span>{{ ACTION_ICONS.REFRESH }}</span>
@@ -38,6 +44,8 @@
         </button>
       </div>
     </div>
+
+
 
     @if (isCreating) {
     <div class="new-chart-input">

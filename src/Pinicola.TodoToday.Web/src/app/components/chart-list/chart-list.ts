@@ -17,6 +17,9 @@ export class ChartList {
   @Input() activeChartId: string | null = null;
   @Input() deletingChartIdProgress: string | null = null;
   @Input() layoutMode: 'grid' | 'vertical' = 'grid';
+  @Input() filterActiveOnly = false;
+  
+  @Output() filterActiveOnlyChange = new EventEmitter<boolean>();
   @Output() selectChart = new EventEmitter<string>();
   @Output() createChart = new EventEmitter<string>();
   @Output() renameChart = new EventEmitter<{ id: string; name: string }>();

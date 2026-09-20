@@ -28,6 +28,7 @@ export class App implements OnInit {
   
   searchQuery: string = '';
   isSearchVisible: boolean = false;
+  filterActiveOnly: boolean = false;
 
   @ViewChild('searchInput') searchInput?: ElementRef<HTMLInputElement>;
 
