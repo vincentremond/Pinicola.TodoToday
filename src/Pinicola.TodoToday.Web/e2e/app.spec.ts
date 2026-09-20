@@ -986,4 +986,99 @@ test.describe('Todo Today Web Application E2E', () => {
 
     await expect(card).toHaveClass(/status-active/);
   });
+
+  test('should toggle started state and display play/pause button with glowing effect', async ({ page }) => {
+    let itemIsStarted = false;
+
+    await page.route(/\/api\/charts$/, async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        headers: { 'access-control-allow-origin': '*' },
+        body: JSON.stringify([
+          {
+            id: 'chart-1',
+            name: 'Started Test Board',
+            createdAt: '2026-01-01T00:00:00Z',
+            updatedAt: '2026-01-01T00:00:00Z',
+            itemCount: 1,
+          },
+        ]),
+      });
+    });
+
+    await page.route(/\/api\/charts\/chart-1$/, async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        headers: { 'access-control-allow-origin': '*' },
+        body: JSON.stringify({
+          id: 'chart-1',
+          name: 'Started Test Board',
+          createdAt: '2026-01-01T00:00:00Z',
+          updatedAt: '2026-01-01T00:00:00Z',
+          quadrants: {
+            urgentImportant: [
+              {
+                id: 'item-1',
+                title: 'Started Task Item',
+                description: '',
+                status: 'Active',
+                isStarted: itemIsStarted,
+                sortOrder: 0,
+                createdAt: '2026-01-01T00:00:00Z',
+                updatedAt: '2026-01-01T00:00:00Z',
+              },
+            ],
+            importantNotUrgent: [],
+            urgentNotImportant: [],
+            notUrgentNotImportant: [],
+          },
+        }),
+      });
+    });
+
+    await page.route(/\/api\/charts\/chart-1\/items\/item-1$/, async (route) => {
+      if (route.request().method() === 'PUT') {
+        const payload = route.request().postDataJSON();
+        expect(payload.isStarted).toBe(!itemIsStarted);
+        itemIsStarted = payload.isStarted;
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          headers: { 'access-control-allow-origin': '*' },
+          body: JSON.stringify({
+            id: 'item-1',
+            title: 'Started Task Item',
+            description: '',
+            status: 'Active',
+            isStarted: itemIsStarted,
+            sortOrder: 0,
+            createdAt: '2026-01-01T00:00:00Z',
+            updatedAt: '2026-01-01T00:00:00Z',
+          }),
+        });
+      } else {
+        await route.continue();
+      }
+    });
+
+    await page.goto('/');
+
+    const card = page.locator('.todo-card').nth(0);
+    const playBtn = card.locator('.action-btn.play-btn');
+
+    // Initially not started
+    await expect(card).not.toHaveClass(/is-started/);
+    
+    // Hover to show actions and click play
+    await card.hover();
+    await expect(playBtn).toHaveText('▶');
+    await playBtn.click();
+
+    // After click, it should have is-started and button changes to pause
+    await expect(card).toHaveClass(/is-started/);
+    await card.hover();
+    await expect(playBtn).toHaveText('⏸');
+  });
 });

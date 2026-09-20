@@ -19,6 +19,7 @@ export interface TodoItem {
   title: string;
   description: string;
   status: TodoItemStatus;
+  isStarted: boolean;
   sortOrder: number;
   createdAt: string;
   updatedAt: string;
@@ -61,6 +62,7 @@ export interface UpdateTodoItemRequest {
   title?: string;
   description?: string;
   status?: TodoItemStatus;
+  isStarted?: boolean;
 }
 
 export interface MoveTodoItemRequest {

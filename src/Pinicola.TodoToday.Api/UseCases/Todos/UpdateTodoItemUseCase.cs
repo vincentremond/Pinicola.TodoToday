@@ -38,6 +38,7 @@ public class UpdateTodoItemUseCase(IChartStorageService storage) : IUpdateTodoIt
         {
             Title = request.Title ?? item.Title,
             Status = request.Status ?? item.Status,
+            IsStarted = request.IsStarted ?? item.IsStarted,
             UpdatedAt = now,
         };
 

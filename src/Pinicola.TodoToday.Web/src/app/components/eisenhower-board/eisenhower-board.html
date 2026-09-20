@@ -13,6 +13,7 @@
         (dropped)="onDrop($event)"
         (addItem)="onAddItem(config.key, $event)"
         (updateItemStatus)="onUpdateItemStatus($event.itemId, $event.status)"
+        (updateItemStarted)="onUpdateItemStarted($event.itemId, $event.isStarted)"
         (updateItemTitle)="onUpdateItemTitle($event.itemId, $event.title)"
         (deleteItem)="onDeleteItem($event)" />
     }

@@ -19,6 +19,7 @@ export class TodoItemComponent {
   @Input() accentColor = '#a78bfa';
   @Output() updateStatus = new EventEmitter<TodoItemStatus>();
   @Output() updateTitle = new EventEmitter<string>();
+  @Output() toggleStarted = new EventEmitter<void>();
   @Output() deleteItem = new EventEmitter<void>();
 
   isEditing = false;

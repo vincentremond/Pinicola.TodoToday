@@ -617,6 +617,7 @@
         "required": [
           "createdAt",
           "id",
+          "isStarted",
           "sortOrder",
           "status",
           "title",
@@ -647,6 +648,9 @@
           },
           "status": {
             "$ref": "#/components/schemas/TodoItemStatus"
+          },
+          "isStarted": {
+            "type": "boolean"
           }
         },
         "additionalProperties": false
@@ -682,6 +686,10 @@
           },
           "status": {
             "$ref": "#/components/schemas/TodoItemStatus"
+          },
+          "isStarted": {
+            "type": "boolean",
+            "nullable": true
           }
         },
         "additionalProperties": false

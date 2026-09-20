@@ -30,6 +30,7 @@
         [accentColor]="config.accentColor"
         (updateStatus)="onUpdateStatus(item.id, $event)"
         (updateTitle)="onUpdateTitle(item.id, $event)"
+        (toggleStarted)="onToggleStarted(item)"
         (deleteItem)="onDeleteItem(item.id)" />
     }
 

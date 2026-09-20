@@ -237,6 +237,18 @@ export class App implements OnInit {
       });
   }
 
+  updateItemStarted(event: { itemId: string; isStarted: boolean }): void {
+    if (!this.activeChart) return;
+    this.api
+      .updateTodoItem(this.activeChart.id, event.itemId, {
+        isStarted: event.isStarted,
+      })
+      .subscribe({
+        next: () => this.refreshActiveChart(),
+        error: (err) => console.error('Failed to update item started state:', err),
+      });
+  }
+
   updateItemTitle(event: { itemId: string; title: string }): void {
     if (!this.activeChart) return;
     this.api

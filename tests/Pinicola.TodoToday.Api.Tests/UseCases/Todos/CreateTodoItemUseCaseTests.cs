@@ -16,7 +16,11 @@ public class CreateTodoItemUseCaseTests
         var sut = new CreateTodoItemUseCase(storageMock.Object);
         var chartId = Guid.NewGuid();
         storageMock.Setup(s => s.GetChartAsync(chartId, CancellationToken.None)).ReturnsAsync((Chart?)null);
-        var request = new CreateTodoItemRequest { Title = "Task", Quadrant = QuadrantType.UrgentImportant };
+        var request = new CreateTodoItemRequest
+        {
+            Title = "Task",
+            Quadrant = QuadrantType.UrgentImportant,
+        };
 
         // Act
         var result = await sut.ExecuteAsync(chartId, request, CancellationToken.None);
@@ -48,7 +52,11 @@ public class CreateTodoItemUseCaseTests
             },
         };
         storageMock.Setup(s => s.GetChartAsync(chartId, CancellationToken.None)).ReturnsAsync(chart);
-        var request = new CreateTodoItemRequest { Title = "Task", Quadrant = (QuadrantType)999 };
+        var request = new CreateTodoItemRequest
+        {
+            Title = "Task",
+            Quadrant = (QuadrantType)999,
+        };
 
         // Act
         var result = await sut.ExecuteAsync(chartId, request, CancellationToken.None);
@@ -81,7 +89,11 @@ public class CreateTodoItemUseCaseTests
         };
         storageMock.Setup(s => s.GetChartAsync(chartId, CancellationToken.None)).ReturnsAsync(chart);
         storageMock.Setup(s => s.SaveChartAsync(It.IsAny<Chart>(), CancellationToken.None)).ReturnsAsync((Chart c, CancellationToken _) => c);
-        var request = new CreateTodoItemRequest { Title = "Buy Milk", Quadrant = QuadrantType.UrgentImportant };
+        var request = new CreateTodoItemRequest
+        {
+            Title = "Buy Milk",
+            Quadrant = QuadrantType.UrgentImportant,
+        };
 
         // Act
         var result = await sut.ExecuteAsync(chartId, request, CancellationToken.None);
@@ -94,9 +106,13 @@ public class CreateTodoItemUseCaseTests
             item.Status.Should().Be(TodoItemStatus.Active);
         }
 
-        storageMock.Verify(s => s.SaveChartAsync(
-            It.Is<Chart>(c => c.Quadrants.UrgentImportant.Count == 1 && c.Quadrants.UrgentImportant[0].Title == "Buy Milk"),
-            CancellationToken.None), Times.Once);
+        storageMock.Verify(
+            s => s.SaveChartAsync(
+                It.Is<Chart>(c => c.Quadrants.UrgentImportant.Count == 1 && c.Quadrants.UrgentImportant[0].Title == "Buy Milk"),
+                CancellationToken.None
+            ),
+            Times.Once
+        );
     }
 
     [Test]
@@ -107,8 +123,26 @@ public class CreateTodoItemUseCaseTests
         var sut = new CreateTodoItemUseCase(storageMock.Object);
         var chartId = Guid.NewGuid();
         var now = DateTimeOffset.UtcNow;
-        var activeItem = new TodoItem { Id = Guid.NewGuid(), Title = "Active Task", Status = TodoItemStatus.Active, SortOrder = 0, CreatedAt = now, UpdatedAt = now };
-        var postponedItem = new TodoItem { Id = Guid.NewGuid(), Title = "Postponed Task", Status = TodoItemStatus.Postponed, SortOrder = 1, CreatedAt = now, UpdatedAt = now };
+        var activeItem = new TodoItem
+        {
+            Id = Guid.NewGuid(),
+            Title = "Active Task",
+            Status = TodoItemStatus.Active,
+            SortOrder = 0,
+            CreatedAt = now,
+            UpdatedAt = now,
+            IsStarted = false,
+        };
+        var postponedItem = new TodoItem
+        {
+            Id = Guid.NewGuid(),
+            Title = "Postponed Task",
+            Status = TodoItemStatus.Postponed,
+            SortOrder = 1,
+            CreatedAt = now,
+            UpdatedAt = now,
+            IsStarted = false,
+        };
         var chart = new Chart
         {
             Id = chartId,
@@ -125,19 +159,28 @@ public class CreateTodoItemUseCaseTests
         };
         storageMock.Setup(s => s.GetChartAsync(chartId, CancellationToken.None)).ReturnsAsync(chart);
         storageMock.Setup(s => s.SaveChartAsync(It.IsAny<Chart>(), CancellationToken.None)).ReturnsAsync((Chart c, CancellationToken _) => c);
-        var request = new CreateTodoItemRequest { Title = "New Active Task", Quadrant = QuadrantType.UrgentImportant };
+        var request = new CreateTodoItemRequest
+        {
+            Title = "New Active Task",
+            Quadrant = QuadrantType.UrgentImportant,
+        };
 
         // Act
         var result = await sut.ExecuteAsync(chartId, request, CancellationToken.None);
 
         // Assert
         (result is CreateTodoItemResult.Success).Should().BeTrue();
-        storageMock.Verify(s => s.SaveChartAsync(
-            It.Is<Chart>(c =>
-                c.Quadrants.UrgentImportant.Count == 3 &&
-                c.Quadrants.UrgentImportant[0].Title == "Active Task" &&
-                c.Quadrants.UrgentImportant[1].Title == "Postponed Task" &&
-                c.Quadrants.UrgentImportant[2].Title == "New Active Task"),
-            CancellationToken.None), Times.Once);
+        storageMock.Verify(
+            s => s.SaveChartAsync(
+                It.Is<Chart>(c =>
+                    c.Quadrants.UrgentImportant.Count == 3 &&
+                    c.Quadrants.UrgentImportant[0].Title == "Active Task" &&
+                    c.Quadrants.UrgentImportant[1].Title == "Postponed Task" &&
+                    c.Quadrants.UrgentImportant[2].Title == "New Active Task"
+                ),
+                CancellationToken.None
+            ),
+            Times.Once
+        );
     }
 }

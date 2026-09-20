@@ -49,6 +49,7 @@ public class ReorderTodoItemsUseCaseTests
             SortOrder = 0,
             CreatedAt = now,
             UpdatedAt = now,
+            IsStarted = false,
         };
         var item2 = new TodoItem
         {
@@ -58,6 +59,7 @@ public class ReorderTodoItemsUseCaseTests
             SortOrder = 1,
             CreatedAt = now,
             UpdatedAt = now,
+            IsStarted = false,
         };
         var chart = new Chart
         {

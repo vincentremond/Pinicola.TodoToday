@@ -30,6 +30,7 @@ export class EisenhowerBoard {
   @Input() filterActiveOnly = false;
   @Output() addItem = new EventEmitter<{ quadrant: QuadrantKey; title: string }>();
   @Output() updateItemStatus = new EventEmitter<{ itemId: string; status: TodoItemStatus }>();
+  @Output() updateItemStarted = new EventEmitter<{ itemId: string; isStarted: boolean }>();
   @Output() updateItemTitle = new EventEmitter<{ itemId: string; title: string }>();
   @Output() deleteItem = new EventEmitter<string>();
   @Output() reorder = new EventEmitter<ReorderRequest>();
@@ -94,6 +95,10 @@ export class EisenhowerBoard {
 
   onUpdateItemStatus(itemId: string, status: TodoItemStatus): void {
     this.updateItemStatus.emit({ itemId, status });
+  }
+
+  onUpdateItemStarted(itemId: string, isStarted: boolean): void {
+    this.updateItemStarted.emit({ itemId, isStarted });
   }
 
   onUpdateItemTitle(itemId: string, title: string): void {

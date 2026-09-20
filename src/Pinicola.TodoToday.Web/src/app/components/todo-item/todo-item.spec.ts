@@ -12,6 +12,7 @@ describe('TodoItemComponent', () => {
     title: 'Test Task',
     description: '',
     status: TodoItemStatus.Active,
+    isStarted: false,
     sortOrder: 0,
     createdAt: '2026-01-01T00:00:00Z',
     updatedAt: '2026-01-01T00:00:00Z',

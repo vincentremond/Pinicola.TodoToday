@@ -497,6 +497,7 @@ export interface components {
             sortOrder: number;
             title: string | null;
             status: components["schemas"]["TodoItemStatus"];
+            isStarted: boolean;
         };
         /** @enum {string} */
         TodoItemStatus: "Active" | "Postponed" | "Cancelled" | "Done";
@@ -506,6 +507,7 @@ export interface components {
         UpdateTodoItemRequest: {
             title?: string | null;
             status?: components["schemas"]["TodoItemStatus"];
+            isStarted?: boolean | null;
         };
     };
     responses: never;

@@ -327,6 +327,7 @@ public class ChartStorageServiceTests
             SortOrder = 0,
             CreatedAt = now,
             UpdatedAt = now,
+            IsStarted = false,
         };
     }
 }

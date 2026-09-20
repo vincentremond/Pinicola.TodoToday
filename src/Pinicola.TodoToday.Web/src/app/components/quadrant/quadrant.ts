@@ -23,6 +23,7 @@ export class Quadrant implements OnChanges {
   @Output() dropped = new EventEmitter<CdkDragDrop<TodoItem[]>>();
   @Output() addItem = new EventEmitter<string>();
   @Output() updateItemStatus = new EventEmitter<{ itemId: string; status: TodoItemStatus }>();
+  @Output() updateItemStarted = new EventEmitter<{ itemId: string; isStarted: boolean }>();
   @Output() updateItemTitle = new EventEmitter<{ itemId: string; title: string }>();
   @Output() deleteItem = new EventEmitter<string>();
 
@@ -147,6 +148,10 @@ export class Quadrant implements OnChanges {
 
   onUpdateStatus(itemId: string, status: TodoItemStatus): void {
     this.updateItemStatus.emit({ itemId, status });
+  }
+
+  onToggleStarted(item: TodoItem): void {
+    this.updateItemStarted.emit({ itemId: item.id, isStarted: !item.isStarted });
   }
 
   onUpdateTitle(itemId: string, title: string): void {

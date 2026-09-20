@@ -42,6 +42,7 @@ public class CreateTodoItemUseCase(IChartStorageService storage) : ICreateTodoIt
             SortOrder = quadrantList.Count,
             CreatedAt = now,
             UpdatedAt = now,
+            IsStarted = false,
         };
 
         var updatedQuadrants = SetQuadrant(chart.Quadrants, request.Quadrant, quadrantList.Add(item));

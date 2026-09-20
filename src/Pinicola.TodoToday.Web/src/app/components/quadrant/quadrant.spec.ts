@@ -23,6 +23,7 @@ describe('QuadrantComponent', () => {
       title: 'Task 1',
       description: '',
       status: TodoItemStatus.Active,
+      isStarted: false,
       sortOrder: 0,
       createdAt: '2026-01-01T00:00:00Z',
       updatedAt: '2026-01-01T00:00:00Z',
@@ -53,9 +54,9 @@ describe('QuadrantComponent', () => {
     expect(component.itemCountDisplay).toBe('1/1');
 
     component.items = [
-      { id: '1', title: 'A', description: '', status: TodoItemStatus.Active, sortOrder: 0, createdAt: '', updatedAt: '' },
-      { id: '2', title: 'B', description: '', status: TodoItemStatus.Done, sortOrder: 1, createdAt: '', updatedAt: '' },
-      { id: '3', title: 'C', description: '', status: TodoItemStatus.Postponed, sortOrder: 2, createdAt: '', updatedAt: '' },
+      { id: '1', title: 'A', description: '', status: TodoItemStatus.Active, isStarted: false, sortOrder: 0, createdAt: '', updatedAt: '' },
+      { id: '2', title: 'B', description: '', status: TodoItemStatus.Done, isStarted: false, sortOrder: 1, createdAt: '', updatedAt: '' },
+      { id: '3', title: 'C', description: '', status: TodoItemStatus.Postponed, isStarted: false, sortOrder: 2, createdAt: '', updatedAt: '' },
     ];
     expect(component.activeCount).toBe(1);
     expect(component.totalCount).toBe(3);
@@ -63,9 +64,9 @@ describe('QuadrantComponent', () => {
   });
   describe('filteredItems', () => {
     const testItems: TodoItem[] = [
-      { id: '1', title: 'Task 1', description: '', status: TodoItemStatus.Active, sortOrder: 0, createdAt: '', updatedAt: '' },
-      { id: '2', title: 'Task 2', description: '', status: TodoItemStatus.Postponed, sortOrder: 1, createdAt: '', updatedAt: '' },
-      { id: '3', title: 'Another task', description: '', status: TodoItemStatus.Active, sortOrder: 2, createdAt: '', updatedAt: '' }
+      { id: '1', title: 'Task 1', description: '', status: TodoItemStatus.Active, isStarted: false, sortOrder: 0, createdAt: '', updatedAt: '' },
+      { id: '2', title: 'Task 2', description: '', status: TodoItemStatus.Postponed, isStarted: false, sortOrder: 1, createdAt: '', updatedAt: '' },
+      { id: '3', title: 'Another task', description: '', status: TodoItemStatus.Active, isStarted: false, sortOrder: 2, createdAt: '', updatedAt: '' }
     ];
 
     beforeEach(() => {
