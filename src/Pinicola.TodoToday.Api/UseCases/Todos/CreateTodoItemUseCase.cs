@@ -27,6 +27,11 @@ public class CreateTodoItemUseCase(IChartStorageService storage) : ICreateTodoIt
             return new CreateTodoItemResult.ChartNotFound();
         }
 
+        if (chart.IsReadOnly)
+        {
+            return new CreateTodoItemResult.ChartIsReadOnly();
+        }
+
         if (!Enum.IsDefined(request.Quadrant))
         {
             return new CreateTodoItemResult.InvalidQuadrant();

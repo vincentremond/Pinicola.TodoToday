@@ -20,6 +20,7 @@ public class CreateChartUseCase(IChartStorageService storage) : ICreateChartUseC
             Name = request.Name,
             CreatedAt = now,
             UpdatedAt = now,
+            IsReadOnly = false,
             Quadrants = new Quadrants
             {
                 UrgentImportant = ImmutableList<TodoItem>.Empty,

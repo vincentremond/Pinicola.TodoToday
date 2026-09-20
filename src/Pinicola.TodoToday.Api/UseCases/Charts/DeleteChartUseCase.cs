@@ -11,7 +11,13 @@ public class DeleteChartUseCase(IChartStorageService storage) : IDeleteChartUseC
 {
     public async Task<DeleteChartResult> ExecuteAsync(Guid id, CancellationToken ct)
     {
-        var deleted = await storage.DeleteChartAsync(id, ct);
-        return deleted ? new DeleteChartResult.Success() : new DeleteChartResult.NotFound();
+        var chart = await storage.GetChartAsync(id, ct);
+        if (chart is null)
+        {
+            return new DeleteChartResult.NotFound();
+        }
+
+        await storage.DeleteChartAsync(id, ct);
+        return new DeleteChartResult.Success();
     }
 }

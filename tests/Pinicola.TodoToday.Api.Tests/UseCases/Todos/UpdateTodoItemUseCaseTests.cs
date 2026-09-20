@@ -38,6 +38,7 @@ public class UpdateTodoItemUseCaseTests
             Name = "Test",
             CreatedAt = now,
             UpdatedAt = now,
+            IsReadOnly = false,
             Quadrants = new Quadrants
             {
                 UrgentImportant = ImmutableList<TodoItem>.Empty,
@@ -80,6 +81,7 @@ public class UpdateTodoItemUseCaseTests
             Name = "Test",
             CreatedAt = now,
             UpdatedAt = now,
+            IsReadOnly = false,
             Quadrants = new Quadrants
             {
                 UrgentImportant = ImmutableList.Create(item),
@@ -155,6 +157,7 @@ public class UpdateTodoItemUseCaseTests
             Name = "Test",
             CreatedAt = now,
             UpdatedAt = now,
+            IsReadOnly = false,
             Quadrants = new Quadrants
             {
                 UrgentImportant = ImmutableList.Create(item1, item2),

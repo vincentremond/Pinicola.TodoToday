@@ -149,6 +149,39 @@
         }
       }
     },
+    "/api/charts/{id}/rollover": {
+      "post": {
+        "tags": [
+          "ChartEndpoints"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Chart"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
     "/": {
       "get": {
         "tags": [
@@ -397,6 +430,7 @@
         "required": [
           "createdAt",
           "id",
+          "isReadOnly",
           "name",
           "quadrants",
           "updatedAt"
@@ -420,6 +454,9 @@
             "format": "date-time",
             "nullable": true
           },
+          "isReadOnly": {
+            "type": "boolean"
+          },
           "quadrants": {
             "$ref": "#/components/schemas/Quadrants"
           }
@@ -430,6 +467,7 @@
         "required": [
           "createdAt",
           "id",
+          "isReadOnly",
           "itemCount",
           "name",
           "updatedAt"
@@ -452,6 +490,9 @@
             "type": "string",
             "format": "date-time",
             "nullable": true
+          },
+          "isReadOnly": {
+            "type": "boolean"
           },
           "itemCount": {
             "type": "integer",

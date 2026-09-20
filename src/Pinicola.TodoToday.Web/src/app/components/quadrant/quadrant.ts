@@ -18,6 +18,7 @@ export class Quadrant implements OnChanges {
   @Input() isAdding = false;
   @Input() searchQuery = '';
   @Input() filterActiveOnly = false;
+  @Input() isReadOnly = false;
   @Output() isAddingChange = new EventEmitter<boolean>();
   @Output() navigateTab = new EventEmitter<{ forward: boolean }>();
   @Output() dropped = new EventEmitter<CdkDragDrop<TodoItem[]>>();

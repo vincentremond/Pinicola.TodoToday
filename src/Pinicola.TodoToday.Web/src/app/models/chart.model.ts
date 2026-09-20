@@ -37,6 +37,7 @@ export interface Chart {
   name: string;
   createdAt: string;
   updatedAt: string;
+  isReadOnly: boolean;
   quadrants: Quadrants;
 }
 
@@ -45,6 +46,7 @@ export interface ChartSummary {
   name: string;
   createdAt: string;
   updatedAt: string;
+  isReadOnly: boolean;
   itemCount: number;
 }
 

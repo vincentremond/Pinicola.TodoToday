@@ -6,5 +6,6 @@ public union DeleteChartResult(
 )
 {
     public sealed record NotFound;
+
     public sealed record Success;
 }

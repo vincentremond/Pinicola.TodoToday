@@ -20,6 +20,7 @@ type CreateTodoItemApiResponse = paths['/api/charts/{chartId}/items']['post']['r
 type UpdateTodoItemApiResponse = paths['/api/charts/{chartId}/items/{itemId}']['put']['responses'][200]['content']['application/json'];
 type MoveTodoItemApiResponse = paths['/api/charts/{chartId}/items/{itemId}/move']['put']['responses'][200]['content']['application/json'];
 type ReorderApiResponse = paths['/api/charts/{chartId}/reorder']['put']['responses'][200]['content']['application/json'];
+type RolloverChartApiResponse = paths['/api/charts/{id}/rollover']['post']['responses'][200]['content']['application/json'];
 
 @Injectable({ providedIn: 'root' })
 export class ApiService {
@@ -58,6 +59,10 @@ export class ApiService {
 
   deleteChart(id: string): Observable<void> {
     return this.http.delete<void>(`${this.baseUrl}/charts/${id}`);
+  }
+
+  rolloverChart(id: string): Observable<Chart> {
+    return this.http.post<RolloverChartApiResponse>(`${this.baseUrl}/charts/${id}/rollover`, {}) as Observable<Chart>;
   }
 
   // --- Todo Items ---

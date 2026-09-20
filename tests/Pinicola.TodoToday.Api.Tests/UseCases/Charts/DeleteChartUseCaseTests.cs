@@ -13,6 +13,22 @@ public class DeleteChartUseCaseTests
         var storageMock = StrictMock.For<IChartStorageService>();
         var sut = new DeleteChartUseCase(storageMock.Object);
         var id = Guid.NewGuid();
+        var chart = new Pinicola.TodoToday.Api.Models.Chart
+        {
+            Id = id,
+            Name = "Test",
+            CreatedAt = System.DateTimeOffset.UtcNow,
+            UpdatedAt = null,
+            IsReadOnly = false,
+            Quadrants = new Pinicola.TodoToday.Api.Models.Quadrants
+            {
+                UrgentImportant = System.Collections.Immutable.ImmutableList<Pinicola.TodoToday.Api.Models.TodoItem>.Empty,
+                ImportantNotUrgent = System.Collections.Immutable.ImmutableList<Pinicola.TodoToday.Api.Models.TodoItem>.Empty,
+                UrgentNotImportant = System.Collections.Immutable.ImmutableList<Pinicola.TodoToday.Api.Models.TodoItem>.Empty,
+                NotUrgentNotImportant = System.Collections.Immutable.ImmutableList<Pinicola.TodoToday.Api.Models.TodoItem>.Empty,
+            },
+        };
+        storageMock.Setup(s => s.GetChartAsync(id, CancellationToken.None)).ReturnsAsync(chart);
         storageMock.Setup(s => s.DeleteChartAsync(id, CancellationToken.None)).ReturnsAsync(true);
 
         // Act
@@ -30,13 +46,12 @@ public class DeleteChartUseCaseTests
         var storageMock = StrictMock.For<IChartStorageService>();
         var sut = new DeleteChartUseCase(storageMock.Object);
         var id = Guid.NewGuid();
-        storageMock.Setup(s => s.DeleteChartAsync(id, CancellationToken.None)).ReturnsAsync(false);
+        storageMock.Setup(s => s.GetChartAsync(id, CancellationToken.None)).ReturnsAsync((Pinicola.TodoToday.Api.Models.Chart?)null);
 
         // Act
         var result = await sut.ExecuteAsync(id, CancellationToken.None);
 
         // Assert
         (result is DeleteChartResult.NotFound).Should().BeTrue();
-        storageMock.Verify(s => s.DeleteChartAsync(id, CancellationToken.None), Times.Once);
     }
 }

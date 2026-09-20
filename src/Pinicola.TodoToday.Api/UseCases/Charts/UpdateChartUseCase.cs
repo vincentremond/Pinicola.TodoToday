@@ -17,6 +17,11 @@ public class UpdateChartUseCase(IChartStorageService storage) : IUpdateChartUseC
             return new UpdateChartResult.NotFound();
         }
 
+        if (chart.IsReadOnly)
+        {
+            return new UpdateChartResult.ChartIsReadOnly();
+        }
+
         var updated = chart with
         {
             Name = request.Name,

@@ -25,6 +25,11 @@ public class ReorderTodoItemsUseCase(IChartStorageService storage) : IReorderTod
             return new ReorderTodoItemsResult.ChartNotFound();
         }
 
+        if (chart.IsReadOnly)
+        {
+            return new ReorderTodoItemsResult.ChartIsReadOnly();
+        }
+
         // Collect all items into a dictionary for fast lookup
         var allItems = GetAllItems(chart.Quadrants).ToDictionary(i => i.Id);
 

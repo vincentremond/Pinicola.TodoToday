@@ -26,6 +26,10 @@ public static class ChartEndpoints
         group.MapDelete("/{id:guid}", DeleteChart)
             .Produces(StatusCodes.Status204NoContent)
             .Produces(StatusCodes.Status404NotFound);
+
+        group.MapPost("/{id:guid}/rollover", RolloverChart)
+            .Produces<Chart>(StatusCodes.Status200OK)
+            .Produces(StatusCodes.Status404NotFound);
     }
 
     private static async Task<IResult> ListCharts(IListChartsUseCase useCase, CancellationToken ct)
@@ -57,7 +61,8 @@ public static class ChartEndpoints
         {
             UpdateChartResult.Success s => Results.Ok(s.Chart),
             UpdateChartResult.NotFound => Results.NotFound(),
-            _ => Results.InternalServerError(),
+            UpdateChartResult.ChartIsReadOnly => Results.UnprocessableEntity("?Chart is read-only"),
+            null => Results.InternalServerError(),
         };
     }
 
@@ -68,7 +73,18 @@ public static class ChartEndpoints
         {
             DeleteChartResult.Success => Results.NoContent(),
             DeleteChartResult.NotFound => Results.NotFound(),
-            _ => Results.InternalServerError(),
+            null => Results.InternalServerError(),
+        };
+    }
+
+    private static async Task<IResult> RolloverChart(Guid id, IRolloverChartUseCase useCase, CancellationToken ct)
+    {
+        var result = await useCase.ExecuteAsync(id, ct);
+        return result switch
+        {
+            RolloverChartResult.Success s => Results.Ok(s.NewChart),
+            RolloverChartResult.NotFound => Results.NotFound(),
+            null => Results.InternalServerError(),
         };
     }
 }

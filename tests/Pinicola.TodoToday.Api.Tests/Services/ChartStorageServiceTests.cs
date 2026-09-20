@@ -306,6 +306,7 @@ public class ChartStorageServiceTests
             Name = name,
             CreatedAt = now,
             UpdatedAt = now,
+            IsReadOnly = false,
             Quadrants = new Quadrants
             {
                 UrgentImportant = ImmutableList<TodoItem>.Empty,

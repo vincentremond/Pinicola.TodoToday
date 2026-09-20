@@ -20,6 +20,7 @@ public class ListChartsUseCaseTests
             Name = "Chart 1",
             CreatedAt = DateTimeOffset.UtcNow,
             UpdatedAt = DateTimeOffset.UtcNow,
+            IsReadOnly = false,
             Quadrants = new Quadrants
             {
                 UrgentImportant = ImmutableList<TodoItem>.Empty,

@@ -25,6 +25,11 @@ public class DeleteTodoItemUseCase(IChartStorageService storage) : IDeleteTodoIt
             return new DeleteTodoItemResult.ChartNotFound();
         }
 
+        if (chart.IsReadOnly)
+        {
+            return new DeleteTodoItemResult.ChartIsReadOnly();
+        }
+
         var (item, quadrantKey) = FindItem(chart.Quadrants, itemId);
         if (item is null || quadrantKey is null)
         {

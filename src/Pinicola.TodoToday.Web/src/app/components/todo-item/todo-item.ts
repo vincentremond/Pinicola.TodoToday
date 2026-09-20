@@ -16,7 +16,8 @@ export class TodoItemComponent {
   readonly STATUS_ICONS = STATUS_ICONS;
 
   @Input({ required: true }) item!: TodoItem;
-  @Input() accentColor = '#a78bfa';
+  @Input() accentColor = '#3b82f6';
+  @Input() isReadOnly = false;
   @Output() updateStatus = new EventEmitter<TodoItemStatus>();
   @Output() updateTitle = new EventEmitter<string>();
   @Output() toggleStarted = new EventEmitter<void>();

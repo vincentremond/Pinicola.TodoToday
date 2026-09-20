@@ -22,6 +22,7 @@ public class GetChartUseCaseTests
             Name = "My Chart",
             CreatedAt = now,
             UpdatedAt = now,
+            IsReadOnly = false,
             Quadrants = new Quadrants
             {
                 UrgentImportant = ImmutableList<TodoItem>.Empty,

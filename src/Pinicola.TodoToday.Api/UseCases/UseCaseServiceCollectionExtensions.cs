@@ -13,6 +13,7 @@ public static class UseCaseServiceCollectionExtensions
         services.AddSingleton<ICreateChartUseCase, CreateChartUseCase>();
         services.AddSingleton<IUpdateChartUseCase, UpdateChartUseCase>();
         services.AddSingleton<IDeleteChartUseCase, DeleteChartUseCase>();
+        services.AddSingleton<IRolloverChartUseCase, RolloverChartUseCase>();
 
         // Todo Use Cases
         services.AddSingleton<ICreateTodoItemUseCase, CreateTodoItemUseCase>();

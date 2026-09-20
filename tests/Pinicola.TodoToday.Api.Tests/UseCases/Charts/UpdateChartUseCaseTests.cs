@@ -22,6 +22,7 @@ public class UpdateChartUseCaseTests
             Name = "Old Name",
             CreatedAt = now,
             UpdatedAt = now,
+            IsReadOnly = false,
             Quadrants = new Quadrants
             {
                 UrgentImportant = ImmutableList<TodoItem>.Empty,

@@ -67,6 +67,7 @@ public class ReorderTodoItemsUseCaseTests
             Name = "Test",
             CreatedAt = now,
             UpdatedAt = now,
+            IsReadOnly = false,
             Quadrants = new Quadrants
             {
                 UrgentImportant = ImmutableList.Create(item1, item2),

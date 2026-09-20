@@ -164,6 +164,50 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/charts/{id}/rollover": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Chart"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/": {
         parameters: {
             query?: never;
@@ -444,6 +488,7 @@ export interface components {
             createdAt: string;
             /** Format: date-time */
             updatedAt: string | null;
+            isReadOnly: boolean;
             quadrants: components["schemas"]["Quadrants"];
         };
         ChartSummary: {
@@ -454,6 +499,7 @@ export interface components {
             createdAt: string;
             /** Format: date-time */
             updatedAt: string | null;
+            isReadOnly: boolean;
             /** Format: int32 */
             itemCount: number;
         };

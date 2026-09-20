@@ -8,6 +8,7 @@
         [isAdding]="activeAddingQuadrant === config.key"
         [searchQuery]="searchQuery"
         [filterActiveOnly]="filterActiveOnly"
+        [isReadOnly]="isReadOnly || chart.isReadOnly"
         (isAddingChange)="onIsAddingChange(config.key, $event)"
         (navigateTab)="onNavigateTab(config.key, $event)"
         (dropped)="onDrop($event)"

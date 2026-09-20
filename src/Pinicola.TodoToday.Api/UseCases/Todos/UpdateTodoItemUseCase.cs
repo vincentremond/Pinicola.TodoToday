@@ -27,6 +27,11 @@ public class UpdateTodoItemUseCase(IChartStorageService storage) : IUpdateTodoIt
             return new UpdateTodoItemResult.ChartNotFound();
         }
 
+        if (chart.IsReadOnly)
+        {
+            return new UpdateTodoItemResult.ChartIsReadOnly();
+        }
+
         var (item, quadrantKey) = FindItem(chart.Quadrants, itemId);
         if (item is null || quadrantKey is null)
         {

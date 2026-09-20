@@ -10,10 +10,9 @@
     <div class="section-header">
       <h2 class="section-title">Charts</h2>
       <div class="section-actions">
-        <button class="btn-icon btn-filter-active" id="btn-filter-active" (click)="filterActiveOnlyChange.emit(!filterActiveOnly)"
-          [class.active]="filterActiveOnly"
-          [title]="filterActiveOnly ? 'Show all items' : 'Show active items only'"
-          style="font-size: 1.2rem;">
+        <button class="btn-icon btn-filter-active" id="btn-filter-active"
+          (click)="filterActiveOnlyChange.emit(!filterActiveOnly)" [class.active]="filterActiveOnly"
+          [title]="filterActiveOnly ? 'Show all items' : 'Show active items only'" style="font-size: 1.2rem;">
           <span>{{ filterActiveOnly ? '☑' : '☐' }}</span>
         </button>
         <button class="btn-icon btn-refresh" id="btn-refresh-charts" (click)="refreshCharts.emit()"
@@ -84,6 +83,10 @@
           </button>
         </div>
         } @else {
+        @if (chart.isReadOnly) {
+        <span class="chart-lock-icon" title="Read-only"
+          style="margin-right: 4px; font-size: 0.9em; opacity: 0.7;">🔒︎</span>
+        }
         <span class="chart-name">{{ chart.name }}</span>
         <span class="chart-count">{{ chart.itemCount }}</span>
         <div class="chart-actions">

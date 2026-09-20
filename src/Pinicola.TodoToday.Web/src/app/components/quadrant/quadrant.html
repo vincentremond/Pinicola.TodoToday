@@ -19,15 +19,17 @@
     [id]="dropListId"
     [cdkDropListData]="filteredItems"
     [cdkDropListConnectedTo]="connectedDropLists"
-    [cdkDropListDisabled]="!!searchQuery || filterActiveOnly"
+    [cdkDropListDisabled]="!!searchQuery || filterActiveOnly || isReadOnly"
     (cdkDropListDropped)="onDrop($event)">
 
     @for (item of filteredItems; track item.id) {
       <app-todo-item
         cdkDrag
         [cdkDragData]="item"
+        [cdkDragDisabled]="isReadOnly"
         [item]="item"
         [accentColor]="config.accentColor"
+        [isReadOnly]="isReadOnly"
         (updateStatus)="onUpdateStatus(item.id, $event)"
         (updateTitle)="onUpdateTitle(item.id, $event)"
         (toggleStarted)="onToggleStarted(item)"
@@ -48,25 +50,27 @@
   </div>
 
   <!-- Add item -->
-  <div class="quadrant-footer">
-    @if (isAdding) {
-      <input
-        #addInput
-        type="text"
-        class="add-input"
-        [id]="'input-add-item-' + config.key"
-        [(ngModel)]="newItemTitle"
-        (keydown)="onKeydown($event)"
-        (blur)="confirmAdd()"
-        placeholder="What needs to be done?"
-        [attr.aria-label]="'New item title for ' + config.label" />
-    } @else {
-      <button
-        class="btn-add-item"
-        [id]="'btn-add-item-' + config.key"
-        (click)="startAdd()">
-        <span class="plus">+</span> Add item
-      </button>
-    }
-  </div>
+  @if (!isReadOnly) {
+    <div class="quadrant-footer">
+      @if (isAdding) {
+        <input
+          #addInput
+          type="text"
+          class="add-input"
+          [id]="'input-add-item-' + config.key"
+          [(ngModel)]="newItemTitle"
+          (keydown)="onKeydown($event)"
+          (blur)="confirmAdd()"
+          placeholder="What needs to be done?"
+          [attr.aria-label]="'New item title for ' + config.label" />
+      } @else {
+        <button
+          class="btn-add-item"
+          [id]="'btn-add-item-' + config.key"
+          (click)="startAdd()">
+          <span class="plus">+</span> Add item
+        </button>
+      }
+    </div>
+  }
 </div>

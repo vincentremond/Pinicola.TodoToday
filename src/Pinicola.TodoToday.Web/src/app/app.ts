@@ -12,6 +12,7 @@ import { FormsModule } from '@angular/forms';
 import { ChartList } from './components/chart-list/chart-list';
 import { EisenhowerBoard } from './components/eisenhower-board/eisenhower-board';
 import { NetworkStatusIndicator } from './components/network-status-indicator/network-status-indicator';
+import confetti from 'canvas-confetti';
 
 @Component({
   imports: [FormsModule, ChartList, EisenhowerBoard, NetworkStatusIndicator],
@@ -29,6 +30,17 @@ export class App implements OnInit {
   searchQuery: string = '';
   isSearchVisible: boolean = false;
   filterActiveOnly: boolean = false;
+
+  get isChartCompleted(): boolean {
+    if (!this.activeChart) return false;
+    const items = [
+      ...(this.activeChart.quadrants.urgentImportant || []),
+      ...(this.activeChart.quadrants.importantNotUrgent || []),
+      ...(this.activeChart.quadrants.urgentNotImportant || []),
+      ...(this.activeChart.quadrants.notUrgentNotImportant || []),
+    ];
+    return items.length > 0 && items.every((i) => (i.status || '').toString().toLowerCase() !== 'active');
+  }
 
   @ViewChild('searchInput') searchInput?: ElementRef<HTMLInputElement>;
 
@@ -128,28 +140,7 @@ export class App implements OnInit {
     this.fetchChart(id, true);
   }
 
-  private fetchChart(id: string, updateUrl: boolean, showLoadingSpinner = true): void {
-    if (showLoadingSpinner) {
-      this.loading = true;
-    }
-    this.error = null;
-    this.api.getChart(id).subscribe({
-      next: (chart) => {
-        this.activeChart = chart;
-        this.loading = false;
-        if (updateUrl) {
-          this.location.go(`/chart/${id}`);
-        }
-        this.cdr.detectChanges();
-      },
-      error: (err) => {
-        this.error = 'Failed to load chart';
-        this.loading = false;
-        console.error('Failed to load chart:', err);
-        this.cdr.detectChanges();
-      },
-    });
-  }
+
 
   createChart(name: string): void {
     this.api.createChart({ name }).subscribe({
@@ -227,12 +218,19 @@ export class App implements OnInit {
 
   updateItemStatus(event: { itemId: string; status: TodoItemStatus }): void {
     if (!this.activeChart) return;
+    const wasCompleted = this.isChartCompleted;
     this.api
       .updateTodoItem(this.activeChart.id, event.itemId, {
         status: event.status,
       })
       .subscribe({
-        next: () => this.refreshActiveChart(),
+        next: () => {
+          this.refreshActiveChart(() => {
+            if (!wasCompleted && this.isChartCompleted) {
+              this.triggerFireworks();
+            }
+          });
+        },
         error: (err) => console.error('Failed to update item:', err),
       });
   }
@@ -279,9 +277,71 @@ export class App implements OnInit {
     });
   }
 
-  private refreshActiveChart(): void {
+  private refreshActiveChart(onRefreshed?: () => void): void {
     if (this.activeChart) {
-      this.fetchChart(this.activeChart.id, false, false);
+      this.fetchChart(this.activeChart.id, false, false, onRefreshed);
     }
+  }
+
+  private fetchChart(id: string, updateUrl: boolean, showLoadingSpinner = true, onFetched?: () => void): void {
+    if (showLoadingSpinner) {
+      this.loading = true;
+    }
+    this.error = null;
+    this.api.getChart(id).subscribe({
+      next: (chart) => {
+        this.activeChart = chart;
+        this.loading = false;
+        if (updateUrl) {
+          this.location.go(`/chart/${id}`);
+        }
+        this.cdr.detectChanges();
+        if (onFetched) onFetched();
+      },
+      error: (err) => {
+        this.error = 'Failed to load chart';
+        this.loading = false;
+        console.error('Failed to load chart:', err);
+        this.cdr.detectChanges();
+      },
+    });
+  }
+
+  rolloverChart(chartId: string): void {
+    this.api.rolloverChart(chartId).subscribe({
+      next: (newChart) => {
+        this.loadCharts();
+        this.selectChart(newChart.id);
+      },
+      error: (err) => console.error('Failed to rollover chart:', err),
+    });
+  }
+
+  triggerFireworks(): void {
+    const duration = 3 * 1000;
+    const animationEnd = Date.now() + duration;
+    const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 0 };
+
+    const randomInRange = (min: number, max: number) => Math.random() * (max - min) + min;
+
+    const interval: any = setInterval(function () {
+      const timeLeft = animationEnd - Date.now();
+
+      if (timeLeft <= 0) {
+        return clearInterval(interval);
+      }
+
+      const particleCount = 50 * (timeLeft / duration);
+      confetti({
+        ...defaults,
+        particleCount,
+        origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 },
+      });
+      confetti({
+        ...defaults,
+        particleCount,
+        origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 },
+      });
+    }, 250);
   }
 }

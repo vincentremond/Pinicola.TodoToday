@@ -14,6 +14,7 @@ public record ListChartsResult(ImmutableList<ListChartsResult.ChartSummary> Char
         public required string Name { get; init; }
         public required DateTimeOffset CreatedAt { get; init; }
         public required DateTimeOffset? UpdatedAt { get; init; }
+        public required bool IsReadOnly { get; init; }
         public required int ItemCount { get; init; }
 
         public static ChartSummary FromChart(Chart chart)
@@ -30,6 +31,7 @@ public record ListChartsResult(ImmutableList<ListChartsResult.ChartSummary> Char
                 Name = chart.Name,
                 CreatedAt = chart.CreatedAt,
                 UpdatedAt = chart.UpdatedAt,
+                IsReadOnly = chart.IsReadOnly,
                 ItemCount = itemCount,
             };
         }

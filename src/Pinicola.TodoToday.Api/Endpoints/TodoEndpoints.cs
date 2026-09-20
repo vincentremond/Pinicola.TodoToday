@@ -44,6 +44,7 @@ public static class TodoEndpoints
         return result switch
         {
             CreateTodoItemResult.ChartNotFound => Results.NotFound(),
+            CreateTodoItemResult.ChartIsReadOnly => Results.UnprocessableEntity("Chart is read-only"),
             CreateTodoItemResult.InvalidQuadrant => Results.BadRequest($"Invalid quadrant: {request.Quadrant}"),
             CreateTodoItemResult.Success s => Results.Created($"/api/charts/{chartId}/items/{s.Item.Id}", s.Item),
             null => Results.InternalServerError(),
@@ -63,8 +64,9 @@ public static class TodoEndpoints
         {
             UpdateTodoItemResult.Success s => Results.Ok(s.Item),
             UpdateTodoItemResult.ChartNotFound => Results.NotFound(),
+            UpdateTodoItemResult.ChartIsReadOnly => Results.UnprocessableEntity("Chart is read-only"),
             UpdateTodoItemResult.ItemNotFound => Results.NotFound(),
-            _ => Results.InternalServerError(),
+            null => Results.InternalServerError(),
         };
     }
 
@@ -80,8 +82,9 @@ public static class TodoEndpoints
         {
             DeleteTodoItemResult.Success => Results.NoContent(),
             DeleteTodoItemResult.ChartNotFound => Results.NotFound(),
+            DeleteTodoItemResult.ChartIsReadOnly => Results.UnprocessableEntity("Chart is read-only"),
             DeleteTodoItemResult.ItemNotFound => Results.NotFound(),
-            _ => Results.InternalServerError(),
+            null => Results.InternalServerError(),
         };
     }
 
@@ -100,7 +103,7 @@ public static class TodoEndpoints
             MoveTodoItemResult.ItemNotFound => Results.NotFound(),
             MoveTodoItemResult.InvalidQuadrant => Results.BadRequest($"Invalid quadrant: {request.TargetQuadrant}"),
             MoveTodoItemResult.Success s => Results.Ok(s.Chart),
-            _ => Results.InternalServerError(),
+            null => Results.InternalServerError(),
         };
     }
 
@@ -116,7 +119,10 @@ public static class TodoEndpoints
         {
             ReorderTodoItemsResult.Success s => Results.Ok(s.Chart),
             ReorderTodoItemsResult.ChartNotFound => Results.NotFound(),
-            _ => Results.InternalServerError(),
+            ReorderTodoItemsResult.ChartIsReadOnly => Results.UnprocessableEntity("Chart is read-only"),
+            ReorderTodoItemsResult.InvalidQuadrant => Results.BadRequest("Invalid quadrant"),
+            ReorderTodoItemsResult.InvalidOrder => Results.BadRequest("Invalid order"),
+            null => Results.InternalServerError(),
         };
     }
 }
