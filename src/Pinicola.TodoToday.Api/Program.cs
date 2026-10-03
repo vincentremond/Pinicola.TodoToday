@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Pinicola.TodoToday.Api.Endpoints;
+using Pinicola.TodoToday.Api.Extensions;
 using Pinicola.TodoToday.Api.Services;
 using Pinicola.TodoToday.Api.UseCases;
 using Serilog;
@@ -11,6 +12,7 @@ Log.Logger = new LoggerConfiguration()
 
 var filteredArgs = args.Where(a => a != "--generate-openapi").ToArray();
 var builder = WebApplication.CreateBuilder(filteredArgs);
+builder.AddServiceDefaults();
 
 builder.Host.UseSerilog();
 
@@ -29,18 +31,30 @@ builder.Services.AddUseCases();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-// CORS — allow Angular dev server
+var allowedCorsOrigins = builder.Configuration["AllowedCorsOrigins"]?.Split(',', StringSplitOptions.RemoveEmptyEntries) ?? Array.Empty<string>();
+
+// CORS — allow frontend
 builder.Services.AddCors(options =>
 {
     options.AddDefaultPolicy(policy =>
     {
-        policy.WithOrigins("http://localhost:4200")
-              .AllowAnyHeader()
-              .AllowAnyMethod();
+        if (allowedCorsOrigins.Length > 0)
+        {
+            policy.WithOrigins(allowedCorsOrigins)
+                  .AllowAnyHeader()
+                  .AllowAnyMethod();
+        }
+        else
+        {
+            policy.WithOrigins("http://localhost:4200") // Fallback
+                  .AllowAnyHeader()
+                  .AllowAnyMethod();
+        }
     });
 });
 
 var app = builder.Build();
+app.MapDefaultEndpoints();
 
 app.UseSerilogRequestLogging();
 
