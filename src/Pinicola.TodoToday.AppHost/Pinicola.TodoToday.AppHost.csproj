@@ -1,4 +1,4 @@
-<Project Sdk="Aspire.AppHost.Sdk/13.6.0">
+﻿<Project Sdk="Aspire.AppHost.Sdk/13.6.0">
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework>net11.0</TargetFramework>
@@ -7,6 +7,8 @@
     <AspireUseCliBundle>true</AspireUseCliBundle>
     <UserSecretsId>10ecc1a2-13a8-4f73-8839-432f4ce3e03d</UserSecretsId>
     <ApplicationIcon>..\Pinicola.TodoToday.Web\public\favicon.ico</ApplicationIcon>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <LangVersion>15</LangVersion>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Aspire.Hosting.NodeJs" />
