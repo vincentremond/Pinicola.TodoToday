@@ -1,0 +1,21 @@
+{
+  "name": "Todo Today",
+  "short_name": "Todo Today",
+  "theme_color": "#0f0f14",
+  "background_color": "#0f0f14",
+  "display": "standalone",
+  "scope": "/",
+  "start_url": "/",
+  "icons": [
+    {
+      "src": "icon-512x512.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    },
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
