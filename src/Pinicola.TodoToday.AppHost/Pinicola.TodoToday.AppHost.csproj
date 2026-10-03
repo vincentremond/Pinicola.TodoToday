@@ -7,10 +7,15 @@
     <Nullable>enable</Nullable>
     <AspireUseCliBundle>true</AspireUseCliBundle>
     <UserSecretsId>10ecc1a2-13a8-4f73-8839-432f4ce3e03d</UserSecretsId>
+    <ApplicationIcon>..\Pinicola.TodoToday.Web\public\favicon.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="Aspire.Hosting.NodeJs" Version="9.5.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="..\Pinicola.TodoToday.Web\public\favicon.ico" Link="favicon.ico" />
   </ItemGroup>
 
   <ItemGroup>

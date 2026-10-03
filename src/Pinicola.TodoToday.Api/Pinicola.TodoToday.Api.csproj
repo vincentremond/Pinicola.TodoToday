@@ -7,6 +7,7 @@
     <LangVersion>15</LangVersion>
     <OpenApiDocumentsDirectory>$(MSBuildThisFileDirectory)..\</OpenApiDocumentsDirectory>
     <OpenApiGenerateDocuments>true</OpenApiGenerateDocuments>
+    <ApplicationIcon>..\Pinicola.TodoToday.Web\public\favicon.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>
@@ -19,6 +20,10 @@
     <PackageReference Include="OpenTelemetry.Instrumentation.Runtime" Version="1.19.0" />
     <PackageReference Include="Serilog.AspNetCore" Version="10.0.0" />
     <PackageReference Include="Swashbuckle.AspNetCore" Version="10.2.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="..\Pinicola.TodoToday.Web\public\favicon.ico" Link="favicon.ico" />
   </ItemGroup>
 
   <Target Name="PublishOpenApiOnBuild" AfterTargets="Build">
