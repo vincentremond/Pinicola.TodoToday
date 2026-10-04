@@ -1,8 +1,8 @@
 {
   "name": "Todo Today",
   "short_name": "Todo Today",
-  "theme_color": "#0f0f14",
-  "background_color": "#0f0f14",
+  "theme_color": "#16161d",
+  "background_color": "#16161d",
   "display": "standalone",
   "scope": "/",
   "start_url": "/",

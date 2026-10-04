@@ -146,12 +146,15 @@
 .action-bar {
   display: flex;
   gap: 4px;
+  max-width: 0;
+  overflow: hidden;
   opacity: 0;
   transition: all var(--transition-fast);
   flex-shrink: 0;
   margin-left: auto;
 
   &.visible {
+    max-width: 120px;
     opacity: 1;
   }
 }
