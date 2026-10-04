@@ -5,6 +5,7 @@ export const ACTION_ICONS = {
   REFRESH: '⟲',
   ADD: '+',
   DELETE: '✖',
+  MOVE_TO_BOTTOM: '⤓',
 } as const;
 
 export const STATUS_ICONS = {

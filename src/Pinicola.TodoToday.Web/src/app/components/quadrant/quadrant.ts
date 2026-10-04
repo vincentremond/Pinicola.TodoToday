@@ -27,6 +27,7 @@ export class Quadrant implements OnChanges {
   @Output() updateItemStarted = new EventEmitter<{ itemId: string; isStarted: boolean }>();
   @Output() updateItemTitle = new EventEmitter<{ itemId: string; title: string }>();
   @Output() deleteItem = new EventEmitter<string>();
+  @Output() moveItemToBottom = new EventEmitter<TodoItem>();
 
   @ViewChild('quadrantBody') quadrantBodyContainer?: ElementRef<HTMLDivElement>;
 
@@ -161,5 +162,9 @@ export class Quadrant implements OnChanges {
 
   onDeleteItem(itemId: string): void {
     this.deleteItem.emit(itemId);
+  }
+
+  onMoveItemToBottom(item: TodoItem): void {
+    this.moveItemToBottom.emit(item);
   }
 }

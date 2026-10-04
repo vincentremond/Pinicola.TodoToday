@@ -109,4 +109,21 @@ export class EisenhowerBoard {
   onDeleteItem(itemId: string): void {
     this.deleteItem.emit(itemId);
   }
+
+  onMoveItemToBottom(quadrantKey: QuadrantKey, item: TodoItem): void {
+    const list = this.chart?.quadrants?.[quadrantKey];
+    if (!list) return;
+
+    const currentIndex = list.findIndex(i => i.id === item.id);
+    if (currentIndex > -1 && currentIndex < list.length - 1) {
+      moveItemInArray(list, currentIndex, list.length - 1);
+
+      this.reorder.emit({
+        urgentImportant: (this.chart.quadrants.urgentImportant ?? []).map((i) => i.id),
+        importantNotUrgent: (this.chart.quadrants.importantNotUrgent ?? []).map((i) => i.id),
+        urgentNotImportant: (this.chart.quadrants.urgentNotImportant ?? []).map((i) => i.id),
+        notUrgentNotImportant: (this.chart.quadrants.notUrgentNotImportant ?? []).map((i) => i.id),
+      });
+    }
+  }
 }

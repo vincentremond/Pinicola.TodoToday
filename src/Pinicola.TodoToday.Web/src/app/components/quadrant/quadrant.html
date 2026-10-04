@@ -33,7 +33,8 @@
         (updateStatus)="onUpdateStatus(item.id, $event)"
         (updateTitle)="onUpdateTitle(item.id, $event)"
         (toggleStarted)="onToggleStarted(item)"
-        (deleteItem)="onDeleteItem(item.id)" />
+        (deleteItem)="onDeleteItem(item.id)"
+        (moveToBottom)="onMoveItemToBottom(item)" />
     }
 
     @if (items.length === 0 && !isAdding && !searchQuery) {

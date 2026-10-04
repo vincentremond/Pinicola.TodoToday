@@ -16,7 +16,8 @@
         (updateItemStatus)="onUpdateItemStatus($event.itemId, $event.status)"
         (updateItemStarted)="onUpdateItemStarted($event.itemId, $event.isStarted)"
         (updateItemTitle)="onUpdateItemTitle($event.itemId, $event.title)"
-        (deleteItem)="onDeleteItem($event)" />
+        (deleteItem)="onDeleteItem($event)"
+        (moveItemToBottom)="onMoveItemToBottom(config.key, $event)" />
     }
   </div>
 </div>

@@ -154,7 +154,7 @@
   margin-left: auto;
 
   &.visible {
-    max-width: 120px;
+    max-width: 150px;
     opacity: 1;
   }
 }
@@ -209,5 +209,11 @@
     background: rgba(239, 68, 68, 0.15);
     border-color: rgba(239, 68, 68, 0.3);
     color: #ef4444;
+  }
+
+  &.move-bottom:hover {
+    background: rgba(167, 139, 250, 0.15);
+    border-color: rgba(167, 139, 250, 0.3);
+    color: var(--text-accent);
   }
 }

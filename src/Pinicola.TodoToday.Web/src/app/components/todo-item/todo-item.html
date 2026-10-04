@@ -1,4 +1,5 @@
-<div class="todo-card" [class]="statusClass" [class.is-started]="item.isStarted" (mouseenter)="showActions = true" (mouseleave)="showActions = false">
+<div class="todo-card" [class]="statusClass" [class.is-started]="item.isStarted" (mouseenter)="showActions = true"
+  (mouseleave)="showActions = false">
 
   <!-- Status badge -->
   @if (!isActive) {
@@ -11,7 +12,8 @@
     <!-- Check button on the left of title -->
     <button class="action-btn done check-btn" [class.active]="isDone" (click)="toggleStatus(TodoItemStatus.Done)"
       [attr.aria-label]="isDone ? 'Mark ' + item.title + ' as active' : 'Mark ' + item.title + ' as done'"
-      [attr.aria-pressed]="isDone" [title]="isDone ? 'Mark active' : 'Mark done'" [disabled]="isReadOnly" [class.disabled]="isReadOnly">
+      [attr.aria-pressed]="isDone" [title]="isDone ? 'Mark active' : 'Mark done'" [disabled]="isReadOnly"
+      [class.disabled]="isReadOnly">
       {{ statusIcon }}
     </button>
 
@@ -29,8 +31,8 @@
 
     <!-- Action buttons on the right -->
     @if (!isReadOnly) {
-      <div class="action-bar" [class.visible]="showActions || isDeleting">
-        @if (isDeleting) {
+    <div class="action-bar" [class.visible]="showActions || isDeleting">
+      @if (isDeleting) {
       <button class="action-btn done" (click)="confirmDelete()" id="btn-confirm-delete-item" title="Confirm delete"
         aria-label="Confirm delete task">
         {{ ACTION_ICONS.CONFIRM }}
@@ -58,6 +60,10 @@
       <button class="action-btn delete" (click)="startDelete()" id="btn-start-delete-item" title="Delete"
         [attr.aria-label]="'Delete task ' + item.title">
         {{ STATUS_ICONS.DELETED }}
+      </button>
+      <button class="action-btn move-bottom" (click)="moveToBottom.emit()" title="Move to bottom"
+        [attr.aria-label]="'Move task ' + item.title + ' to the bottom'">
+        {{ ACTION_ICONS.MOVE_TO_BOTTOM }}
       </button>
       }
     </div>

@@ -22,6 +22,7 @@ export class TodoItemComponent {
   @Output() updateTitle = new EventEmitter<string>();
   @Output() toggleStarted = new EventEmitter<void>();
   @Output() deleteItem = new EventEmitter<void>();
+  @Output() moveToBottom = new EventEmitter<void>();
 
   isEditing = false;
   isDeleting = false;
