@@ -22,13 +22,17 @@
 }
 
 .quadrant-header {
-  padding: 8px 14px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  padding: 0 14px;
   border-bottom: 1px solid var(--border-subtle);
   background: linear-gradient(
     135deg,
     rgba(var(--accent-rgb), 0.08) 0%,
     transparent 60%
   );
+  box-sizing: border-box;
 }
 
 .quadrant-title-row {
