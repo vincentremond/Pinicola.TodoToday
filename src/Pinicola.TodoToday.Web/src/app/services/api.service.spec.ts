@@ -36,7 +36,9 @@ describe('ApiService', () => {
         name: 'Work',
         createdAt: '2026-01-01T00:00:00Z',
         updatedAt: '2026-01-01T00:00:00Z',
+        isReadOnly: false,
         itemCount: 5,
+        activeItemCount: 2,
       },
     ];
 
@@ -55,6 +57,7 @@ describe('ApiService', () => {
       name: 'Work',
       createdAt: '2026-01-01T00:00:00Z',
       updatedAt: '2026-01-01T00:00:00Z',
+      isReadOnly: false,
       quadrants: {
         urgentImportant: [],
         importantNotUrgent: [],
@@ -78,6 +81,7 @@ describe('ApiService', () => {
       name: 'Personal',
       createdAt: '2026-01-01T00:00:00Z',
       updatedAt: '2026-01-01T00:00:00Z',
+      isReadOnly: false,
       quadrants: {
         urgentImportant: [],
         importantNotUrgent: [],
@@ -102,6 +106,7 @@ describe('ApiService', () => {
       name: 'Updated Work',
       createdAt: '2026-01-01T00:00:00Z',
       updatedAt: '2026-01-01T00:00:00Z',
+      isReadOnly: false,
       quadrants: {
         urgentImportant: [],
         importantNotUrgent: [],
@@ -207,6 +212,7 @@ describe('ApiService', () => {
       name: 'Work',
       createdAt: '2026-01-01T00:00:00Z',
       updatedAt: '2026-01-01T00:00:00Z',
+      isReadOnly: false,
       quadrants: {
         urgentImportant: [],
         importantNotUrgent: [],

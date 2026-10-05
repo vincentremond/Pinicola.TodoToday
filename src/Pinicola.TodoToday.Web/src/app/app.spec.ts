@@ -18,7 +18,9 @@ describe('App Component', () => {
       name: 'Work',
       createdAt: '2026-01-01T00:00:00Z',
       updatedAt: '2026-01-01T00:00:00Z',
+      isReadOnly: false,
       itemCount: 2,
+      activeItemCount: 1,
     },
   ];
 
@@ -27,6 +29,7 @@ describe('App Component', () => {
     name: 'Work',
     createdAt: '2026-01-01T00:00:00Z',
     updatedAt: '2026-01-01T00:00:00Z',
+    isReadOnly: false,
     quadrants: {
       urgentImportant: [],
       importantNotUrgent: [],

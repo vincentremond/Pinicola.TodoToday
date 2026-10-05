@@ -35,6 +35,7 @@ describe('EisenhowerBoard', () => {
     name: 'My Board',
     createdAt: '2026-01-01T00:00:00Z',
     updatedAt: '2026-01-01T00:00:00Z',
+    isReadOnly: false,
     quadrants: {
       urgentImportant: [mockItem1],
       importantNotUrgent: [mockItem2],

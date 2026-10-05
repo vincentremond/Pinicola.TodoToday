@@ -13,14 +13,18 @@ describe('ChartList', () => {
       name: 'Work Board',
       createdAt: '2026-01-01T00:00:00Z',
       updatedAt: '2026-01-01T00:00:00Z',
+      isReadOnly: false,
       itemCount: 10,
+      activeItemCount: 5,
     },
     {
       id: '2',
       name: 'Personal Board',
       createdAt: '2026-01-01T00:00:00Z',
       updatedAt: '2026-01-01T00:00:00Z',
+      isReadOnly: false,
       itemCount: 2,
+      activeItemCount: 1,
     },
   ];
 

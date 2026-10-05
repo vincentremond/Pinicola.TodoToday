@@ -86,7 +86,9 @@ describe('OpenAPI Schema Contract Verification', () => {
       name: 'Summary Chart',
       createdAt: '2026-01-01',
       updatedAt: '2026-01-01',
+      isReadOnly: false,
       itemCount: 5,
+      activeItemCount: 2,
     };
 
     expect(chartSummary.itemCount).toBe(5);

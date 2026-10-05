@@ -48,6 +48,7 @@ export interface ChartSummary {
   updatedAt: string;
   isReadOnly: boolean;
   itemCount: number;
+  activeItemCount: number;
 }
 
 export interface CreateChartRequest {
