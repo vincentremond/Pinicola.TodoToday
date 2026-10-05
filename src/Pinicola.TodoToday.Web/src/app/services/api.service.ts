@@ -39,7 +39,9 @@ export class ApiService {
           name: c.name ?? 'Untitled',
           createdAt: c.createdAt ?? '',
           updatedAt: c.updatedAt ?? '',
+          isReadOnly: c.isReadOnly ?? false,
           itemCount: c.itemCount ?? 0,
+          activeItemCount: c.activeItemCount ?? 0,
         }));
       })
     );
