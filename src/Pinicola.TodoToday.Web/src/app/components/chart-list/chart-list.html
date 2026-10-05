@@ -89,9 +89,11 @@
         }
         <span class="chart-name" [title]="chart.name">{{ chart.name }}</span>
         <div class="chart-actions">
+          @if (!chart.isReadOnly) {
           <button class="btn-icon btn-sm" (click)="startRename(chart, $event)" title="Rename">
             {{ ACTION_ICONS.RENAME }}
           </button>
+          }
           <button class="btn-icon btn-sm btn-danger" (click)="startDelete(chart, $event)" title="Delete">
             {{ ACTION_ICONS.DELETE }}
           </button>
