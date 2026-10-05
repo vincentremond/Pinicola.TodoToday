@@ -153,6 +153,7 @@
 
     .chart-actions {
       opacity: 1;
+      max-width: 60px;
     }
   }
 
@@ -191,10 +192,13 @@
   display: flex;
   gap: 2px;
   opacity: 0;
-  transition: opacity var(--transition-fast);
+  max-width: 0;
+  overflow: hidden;
+  transition: all var(--transition-fast);
 
   &.visible {
     opacity: 1;
+    max-width: 60px;
   }
 }
 

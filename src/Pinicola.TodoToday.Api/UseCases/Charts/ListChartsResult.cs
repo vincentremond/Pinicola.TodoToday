@@ -16,6 +16,7 @@ public record ListChartsResult(ImmutableList<ListChartsResult.ChartSummary> Char
         public required DateTimeOffset? UpdatedAt { get; init; }
         public required bool IsReadOnly { get; init; }
         public required int ItemCount { get; init; }
+        public required int ActiveItemCount { get; init; }
 
         public static ChartSummary FromChart(Chart chart)
         {
@@ -24,6 +25,11 @@ public record ListChartsResult(ImmutableList<ListChartsResult.ChartSummary> Char
                           + (q?.ImportantNotUrgent?.Count ?? 0)
                           + (q?.UrgentNotImportant?.Count ?? 0)
                           + (q?.NotUrgentNotImportant?.Count ?? 0);
+                          
+            var activeItemCount = (q?.UrgentImportant?.Count(i => i.Status == TodoItemStatus.Active) ?? 0)
+                                + (q?.ImportantNotUrgent?.Count(i => i.Status == TodoItemStatus.Active) ?? 0)
+                                + (q?.UrgentNotImportant?.Count(i => i.Status == TodoItemStatus.Active) ?? 0)
+                                + (q?.NotUrgentNotImportant?.Count(i => i.Status == TodoItemStatus.Active) ?? 0);
 
             return new ChartSummary
             {
@@ -33,6 +39,7 @@ public record ListChartsResult(ImmutableList<ListChartsResult.ChartSummary> Char
                 UpdatedAt = chart.UpdatedAt,
                 IsReadOnly = chart.IsReadOnly,
                 ItemCount = itemCount,
+                ActiveItemCount = activeItemCount,
             };
         }
     }

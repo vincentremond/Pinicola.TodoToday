@@ -465,6 +465,7 @@
       },
       "ChartSummary": {
         "required": [
+          "activeItemCount",
           "createdAt",
           "id",
           "isReadOnly",
@@ -495,6 +496,10 @@
             "type": "boolean"
           },
           "itemCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "activeItemCount": {
             "type": "integer",
             "format": "int32"
           }

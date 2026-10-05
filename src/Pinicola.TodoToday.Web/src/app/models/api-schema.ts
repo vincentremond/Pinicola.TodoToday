@@ -502,6 +502,8 @@ export interface components {
             isReadOnly: boolean;
             /** Format: int32 */
             itemCount: number;
+            /** Format: int32 */
+            activeItemCount: number;
         };
         CreateChartRequest: {
             name: string | null;

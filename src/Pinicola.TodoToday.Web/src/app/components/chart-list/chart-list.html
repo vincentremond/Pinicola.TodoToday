@@ -87,8 +87,7 @@
         <span class="chart-lock-icon" title="Read-only"
           style="margin-right: 4px; font-size: 0.9em; opacity: 0.7;">🔒︎</span>
         }
-        <span class="chart-name">{{ chart.name }}</span>
-        <span class="chart-count">{{ chart.itemCount }}</span>
+        <span class="chart-name" [title]="chart.name">{{ chart.name }}</span>
         <div class="chart-actions">
           <button class="btn-icon btn-sm" (click)="startRename(chart, $event)" title="Rename">
             {{ ACTION_ICONS.RENAME }}
@@ -97,6 +96,7 @@
             {{ ACTION_ICONS.DELETE }}
           </button>
         </div>
+        <span class="chart-count">{{ chart.activeItemCount }}/{{ chart.itemCount }}</span>
         }
       </div>
       }
