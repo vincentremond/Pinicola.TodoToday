@@ -8,10 +8,13 @@
   grid-template-columns: 240px 1fr;
   height: 100vh;
   overflow: hidden;
+  padding: 12px;
+  gap: 12px;
+  box-sizing: border-box;
 }
 
 .main-content {
-  height: 100vh;
+  height: 100%;
   overflow: hidden;
   background: var(--bg-primary);
 }

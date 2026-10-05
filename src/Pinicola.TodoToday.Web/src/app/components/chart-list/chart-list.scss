@@ -7,8 +7,10 @@
   display: flex;
   flex-direction: column;
   height: 100%;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
   background: var(--bg-secondary);
-  border-right: 1px solid var(--border-subtle);
+  border: 1px solid var(--border-subtle);
 }
 
 .sidebar-header {
