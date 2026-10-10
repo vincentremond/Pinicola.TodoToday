@@ -15,14 +15,14 @@ test.describe('Todo Today Web Application E2E', () => {
               name: 'Work Board',
               createdAt: '2026-01-01T00:00:00Z',
               updatedAt: '2026-01-01T00:00:00Z',
-              itemCount: 3,
+              isReadOnly: false, itemCount: 3,
             },
             {
               id: 'chart-2',
               name: 'Personal Board',
               createdAt: '2026-01-01T00:00:00Z',
               updatedAt: '2026-01-01T00:00:00Z',
-              itemCount: 1,
+              isReadOnly: false, itemCount: 1,
             },
           ]),
         });
@@ -42,7 +42,7 @@ test.describe('Todo Today Web Application E2E', () => {
           name: 'Work Board',
           createdAt: '2026-01-01T00:00:00Z',
           updatedAt: '2026-01-01T00:00:00Z',
-          quadrants: {
+          isReadOnly: false, quadrants: {
             urgentImportant: [
               {
                 id: 'item-1',
@@ -93,7 +93,7 @@ test.describe('Todo Today Web Application E2E', () => {
             name: payload.name,
             createdAt: '2026-01-01T00:00:00Z',
             updatedAt: '2026-01-01T00:00:00Z',
-            quadrants: {
+            isReadOnly: false, quadrants: {
               urgentImportant: [],
               importantNotUrgent: [],
               urgentNotImportant: [],
@@ -137,7 +137,7 @@ test.describe('Todo Today Web Application E2E', () => {
                 name: 'Personal Board',
                 createdAt: '2026-01-01T00:00:00Z',
                 updatedAt: '2026-01-01T00:00:00Z',
-                itemCount: 1,
+                isReadOnly: false, itemCount: 1,
               },
             ]
           : [
@@ -146,14 +146,14 @@ test.describe('Todo Today Web Application E2E', () => {
                 name: 'Work Board',
                 createdAt: '2026-01-01T00:00:00Z',
                 updatedAt: '2026-01-01T00:00:00Z',
-                itemCount: 3,
+                isReadOnly: false, itemCount: 3,
               },
               {
                 id: 'chart-2',
                 name: 'Personal Board',
                 createdAt: '2026-01-01T00:00:00Z',
                 updatedAt: '2026-01-01T00:00:00Z',
-                itemCount: 1,
+                isReadOnly: false, itemCount: 1,
               },
             ];
         await route.fulfill({
@@ -178,7 +178,7 @@ test.describe('Todo Today Web Application E2E', () => {
             name: 'Work Board',
             createdAt: '2026-01-01T00:00:00Z',
             updatedAt: '2026-01-01T00:00:00Z',
-            quadrants: {
+            isReadOnly: false, quadrants: {
               urgentImportant: [],
               importantNotUrgent: [],
               urgentNotImportant: [],
@@ -240,7 +240,7 @@ test.describe('Todo Today Web Application E2E', () => {
             name: 'Work Board',
             createdAt: '2026-01-01T00:00:00Z',
             updatedAt: '2026-01-01T00:00:00Z',
-            itemCount: itemAdded ? 1 : 0,
+            isReadOnly: false, itemCount: itemAdded ? 1 : 0,
           },
         ]),
       });
@@ -256,7 +256,7 @@ test.describe('Todo Today Web Application E2E', () => {
           name: 'Work Board',
           createdAt: '2026-01-01T00:00:00Z',
           updatedAt: '2026-01-01T00:00:00Z',
-          quadrants: {
+          isReadOnly: false, quadrants: {
             urgentImportant: itemAdded
               ? [
                   {
@@ -332,7 +332,7 @@ test.describe('Todo Today Web Application E2E', () => {
             name: 'Work Board',
             createdAt: '2026-01-01T00:00:00Z',
             updatedAt: '2026-01-01T00:00:00Z',
-            itemCount: 0,
+            isReadOnly: false, itemCount: 0,
           },
         ]),
       });
@@ -348,7 +348,7 @@ test.describe('Todo Today Web Application E2E', () => {
           name: 'Work Board',
           createdAt: '2026-01-01T00:00:00Z',
           updatedAt: '2026-01-01T00:00:00Z',
-          quadrants: {
+          isReadOnly: false, quadrants: {
             urgentImportant: [],
             importantNotUrgent: [],
             urgentNotImportant: [],
@@ -402,7 +402,7 @@ test.describe('Todo Today Web Application E2E', () => {
             name: 'Full Board',
             createdAt: '2026-01-01T00:00:00Z',
             updatedAt: '2026-01-01T00:00:00Z',
-            itemCount: 15,
+            isReadOnly: false, itemCount: 15,
           },
         ]),
       });
@@ -418,7 +418,7 @@ test.describe('Todo Today Web Application E2E', () => {
           name: 'Full Board',
           createdAt: '2026-01-01T00:00:00Z',
           updatedAt: '2026-01-01T00:00:00Z',
-          quadrants: {
+          isReadOnly: false, quadrants: {
             urgentImportant: manyItems,
             importantNotUrgent: [],
             urgentNotImportant: [],
@@ -450,7 +450,7 @@ test.describe('Todo Today Web Application E2E', () => {
             name: 'Layout Test Board',
             createdAt: '2026-01-01T00:00:00Z',
             updatedAt: '2026-01-01T00:00:00Z',
-            itemCount: 0,
+            isReadOnly: false, itemCount: 0,
           },
         ]),
       });
@@ -466,7 +466,7 @@ test.describe('Todo Today Web Application E2E', () => {
           name: 'Layout Test Board',
           createdAt: '2026-01-01T00:00:00Z',
           updatedAt: '2026-01-01T00:00:00Z',
-          quadrants: {
+          isReadOnly: false, quadrants: {
             urgentImportant: [],
             importantNotUrgent: [],
             urgentNotImportant: [],
@@ -505,7 +505,7 @@ test.describe('Todo Today Web Application E2E', () => {
             name: 'Status Icon Board',
             createdAt: '2026-01-01T00:00:00Z',
             updatedAt: '2026-01-01T00:00:00Z',
-            itemCount: 4,
+            isReadOnly: false, itemCount: 4,
           },
         ]),
       });
@@ -521,7 +521,7 @@ test.describe('Todo Today Web Application E2E', () => {
           name: 'Status Icon Board',
           createdAt: '2026-01-01T00:00:00Z',
           updatedAt: '2026-01-01T00:00:00Z',
-          quadrants: {
+          isReadOnly: false, quadrants: {
             urgentImportant: [
               {
                 id: 'item-1',
@@ -577,17 +577,17 @@ test.describe('Todo Today Web Application E2E', () => {
     await expect(todoCards.nth(0).locator('.check-btn')).toHaveText('');
     await expect(todoCards.nth(0).locator('.status-badge')).toHaveCount(0);
 
-    // Item 2 (Done): check-btn has '✓' and status badge has '✓'
-    await expect(todoCards.nth(1).locator('.check-btn')).toHaveText('✓');
-    await expect(todoCards.nth(1).locator('.status-badge')).toHaveText('✓');
+    // Item 2 (Done): check-btn has '\u{f012c}' and status badge has '\u{f012c}'
+    await expect(todoCards.nth(1).locator('.check-btn')).toHaveText(/\u{f012c}/u);
+    await expect(todoCards.nth(1).locator('.status-badge')).toHaveText(/\u{f012c}/u);
 
-    // Item 3 (Postponed): check-btn has '⏭' and status badge has '⏭'
-    await expect(todoCards.nth(2).locator('.check-btn')).toHaveText('⏭');
-    await expect(todoCards.nth(2).locator('.status-badge')).toHaveText('⏭');
+    // Item 3 (Postponed): check-btn has '\u{f04b2}' and status badge has '\u{f04b2}'
+    await expect(todoCards.nth(2).locator('.check-btn')).toHaveText(/\u{f04b2}/u);
+    await expect(todoCards.nth(2).locator('.status-badge')).toHaveText(/\u{f04b2}/u);
 
-    // Item 4 (Cancelled): check-btn has '⦸' and status badge has '⦸'
-    await expect(todoCards.nth(3).locator('.check-btn')).toHaveText('⦸');
-    await expect(todoCards.nth(3).locator('.status-badge')).toHaveText('⦸');
+    // Item 4 (Cancelled): check-btn has '\u{f0156}' and status badge has '\u{f0156}'
+    await expect(todoCards.nth(3).locator('.check-btn')).toHaveText(/\u{f0156}/u);
+    await expect(todoCards.nth(3).locator('.status-badge')).toHaveText(/\u{f0156}/u);
   });
 
   test('should enable scrollbar in quadrant when in vertical mode with many items', async ({ page }) => {
@@ -612,7 +612,7 @@ test.describe('Todo Today Web Application E2E', () => {
             name: 'Vertical Board',
             createdAt: '2026-01-01T00:00:00Z',
             updatedAt: '2026-01-01T00:00:00Z',
-            itemCount: 15,
+            isReadOnly: false, itemCount: 15,
           },
         ]),
       });
@@ -628,7 +628,7 @@ test.describe('Todo Today Web Application E2E', () => {
           name: 'Vertical Board',
           createdAt: '2026-01-01T00:00:00Z',
           updatedAt: '2026-01-01T00:00:00Z',
-          quadrants: {
+          isReadOnly: false, quadrants: {
             urgentImportant: manyItems,
             importantNotUrgent: [],
             urgentNotImportant: [],
@@ -679,7 +679,7 @@ test.describe('Todo Today Web Application E2E', () => {
             name: 'Postpone Test Board',
             createdAt: '2026-01-01T00:00:00Z',
             updatedAt: '2026-01-01T00:00:00Z',
-            itemCount: 2,
+            isReadOnly: false, itemCount: 2,
           },
         ]),
       });
@@ -695,7 +695,7 @@ test.describe('Todo Today Web Application E2E', () => {
           name: 'Postpone Test Board',
           createdAt: '2026-01-01T00:00:00Z',
           updatedAt: '2026-01-01T00:00:00Z',
-          quadrants: {
+          isReadOnly: false, quadrants: {
             urgentImportant: [
               {
                 id: 'item-1',
@@ -768,7 +768,7 @@ test.describe('Todo Today Web Application E2E', () => {
         status: 200,
         contentType: 'application/json',
         headers: { 'access-control-allow-origin': '*' },
-        body: JSON.stringify([{ id: 'chart-1', name: 'Filter Test Board', createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z', itemCount: 2 }])
+        body: JSON.stringify([{ id: 'chart-1', name: 'Filter Test Board', createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z', isReadOnly: false, itemCount: 2 }])
       });
     });
 
@@ -782,7 +782,7 @@ test.describe('Todo Today Web Application E2E', () => {
           name: 'Filter Test Board',
           createdAt: '2026-01-01T00:00:00Z',
           updatedAt: '2026-01-01T00:00:00Z',
-          quadrants: {
+          isReadOnly: false, quadrants: {
             urgentImportant: [
               { id: 'item-1', title: 'Active Task', description: '', status: 'Active', sortOrder: 0, createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z' },
               { id: 'item-2', title: 'Postponed Task', description: '', status: 'Postponed', sortOrder: 1, createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z' }
@@ -834,7 +834,7 @@ test.describe('Todo Today Web Application E2E', () => {
             name: 'Search Test Board',
             createdAt: '2026-01-01T00:00:00Z',
             updatedAt: '2026-01-01T00:00:00Z',
-            itemCount: 2,
+            isReadOnly: false, itemCount: 2,
           },
         ]),
       });
@@ -850,7 +850,7 @@ test.describe('Todo Today Web Application E2E', () => {
           name: 'Search Test Board',
           createdAt: '2026-01-01T00:00:00Z',
           updatedAt: '2026-01-01T00:00:00Z',
-          quadrants: {
+          isReadOnly: false, quadrants: {
             urgentImportant: [
               {
                 id: 'item-1',
@@ -916,7 +916,7 @@ test.describe('Todo Today Web Application E2E', () => {
             name: 'Unpostpone Test Board',
             createdAt: '2026-01-01T00:00:00Z',
             updatedAt: '2026-01-01T00:00:00Z',
-            itemCount: 1,
+            isReadOnly: false, itemCount: 1,
           },
         ]),
       });
@@ -932,7 +932,7 @@ test.describe('Todo Today Web Application E2E', () => {
           name: 'Unpostpone Test Board',
           createdAt: '2026-01-01T00:00:00Z',
           updatedAt: '2026-01-01T00:00:00Z',
-          quadrants: {
+          isReadOnly: false, quadrants: {
             urgentImportant: [
               {
                 id: 'item-1',
@@ -1001,7 +1001,7 @@ test.describe('Todo Today Web Application E2E', () => {
             name: 'Started Test Board',
             createdAt: '2026-01-01T00:00:00Z',
             updatedAt: '2026-01-01T00:00:00Z',
-            itemCount: 1,
+            isReadOnly: false, itemCount: 1,
           },
         ]),
       });
@@ -1017,7 +1017,7 @@ test.describe('Todo Today Web Application E2E', () => {
           name: 'Started Test Board',
           createdAt: '2026-01-01T00:00:00Z',
           updatedAt: '2026-01-01T00:00:00Z',
-          quadrants: {
+          isReadOnly: false, quadrants: {
             urgentImportant: [
               {
                 id: 'item-1',
@@ -1073,12 +1073,12 @@ test.describe('Todo Today Web Application E2E', () => {
     
     // Hover to show actions and click play
     await card.hover();
-    await expect(playBtn).toHaveText('▶');
+    await expect(playBtn).toHaveText(/\u{f040a}/u);
     await playBtn.click();
 
     // After click, it should have is-started and button changes to pause
     await expect(card).toHaveClass(/is-started/);
     await card.hover();
-    await expect(playBtn).toHaveText('⏸');
+    await expect(playBtn).toHaveText(/\u{f03e4}/u);
   });
 });

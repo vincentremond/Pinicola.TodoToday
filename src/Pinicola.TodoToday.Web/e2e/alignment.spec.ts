@@ -14,7 +14,7 @@ test.describe('Todo Today Layout Alignment', () => {
             name: 'Alignment Board',
             createdAt: '2026-01-01T00:00:00Z',
             updatedAt: '2026-01-01T00:00:00Z',
-            itemCount: 2,
+            isReadOnly: false, itemCount: 2,
           },
         ]),
       });
@@ -31,7 +31,7 @@ test.describe('Todo Today Layout Alignment', () => {
           name: 'Alignment Board',
           createdAt: '2026-01-01T00:00:00Z',
           updatedAt: '2026-01-01T00:00:00Z',
-          quadrants: {
+          isReadOnly: false, quadrants: {
             urgentImportant: [
               {
                 id: 'task-active',
@@ -94,7 +94,7 @@ test.describe('Todo Today Layout Alignment', () => {
             name: 'Alignment Board',
             createdAt: '2026-01-01T00:00:00Z',
             updatedAt: '2026-01-01T00:00:00Z',
-            itemCount: 0,
+            isReadOnly: false, itemCount: 0,
           },
         ]),
       });
@@ -111,7 +111,7 @@ test.describe('Todo Today Layout Alignment', () => {
           name: 'Alignment Board',
           createdAt: '2026-01-01T00:00:00Z',
           updatedAt: '2026-01-01T00:00:00Z',
-          quadrants: {
+          isReadOnly: false, quadrants: {
             urgentImportant: [],
             importantNotUrgent: [],
             urgentNotImportant: [],
@@ -163,7 +163,7 @@ test.describe('Todo Today Layout Alignment', () => {
             name: 'Alignment Board',
             createdAt: '2026-01-01T00:00:00Z',
             updatedAt: '2026-01-01T00:00:00Z',
-            itemCount: 0,
+            isReadOnly: false, itemCount: 0,
           },
         ]),
       });
@@ -180,7 +180,7 @@ test.describe('Todo Today Layout Alignment', () => {
           name: 'Alignment Board',
           createdAt: '2026-01-01T00:00:00Z',
           updatedAt: '2026-01-01T00:00:00Z',
-          quadrants: {
+          isReadOnly: false, quadrants: {
             urgentImportant: [],
             importantNotUrgent: [],
             urgentNotImportant: [],
@@ -225,7 +225,7 @@ test.describe('Todo Today Layout Alignment', () => {
       await route.fulfill({
         status: 200, contentType: 'application/json',
         headers: { 'access-control-allow-origin': '*' },
-        body: JSON.stringify([{ id: 'chart-alignment', name: 'Alignment Board', createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z', itemCount: 0 }]),
+        body: JSON.stringify([{ id: 'chart-alignment', name: 'Alignment Board', createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z', isReadOnly: false, itemCount: 0 }]),
       });
     });
     await page.route(/\/api\/charts\/chart-alignment$/, async (route) => {
@@ -234,7 +234,7 @@ test.describe('Todo Today Layout Alignment', () => {
         headers: { 'access-control-allow-origin': '*' },
         body: JSON.stringify({
           id: 'chart-alignment', name: 'Alignment Board', createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z',
-          quadrants: { urgentImportant: [], importantNotUrgent: [], urgentNotImportant: [], notUrgentNotImportant: [] },
+          isReadOnly: false, quadrants: { urgentImportant: [], importantNotUrgent: [], urgentNotImportant: [], notUrgentNotImportant: [] },
         }),
       });
     });
@@ -263,7 +263,7 @@ test.describe('Todo Today Layout Alignment', () => {
       await route.fulfill({
         status: 200, contentType: 'application/json',
         headers: { 'access-control-allow-origin': '*' },
-        body: JSON.stringify([{ id: 'chart-alignment', name: 'Alignment Board', createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z', itemCount: 0 }]),
+        body: JSON.stringify([{ id: 'chart-alignment', name: 'Alignment Board', createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z', isReadOnly: false, itemCount: 0 }]),
       });
     });
     await page.route(/\/api\/charts\/chart-alignment$/, async (route) => {
@@ -272,7 +272,7 @@ test.describe('Todo Today Layout Alignment', () => {
         headers: { 'access-control-allow-origin': '*' },
         body: JSON.stringify({
           id: 'chart-alignment', name: 'Alignment Board', createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z',
-          quadrants: { urgentImportant: [], importantNotUrgent: [], urgentNotImportant: [], notUrgentNotImportant: [] },
+          isReadOnly: false, quadrants: { urgentImportant: [], importantNotUrgent: [], urgentNotImportant: [], notUrgentNotImportant: [] },
         }),
       });
     });

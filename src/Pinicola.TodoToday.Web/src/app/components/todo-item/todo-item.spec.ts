@@ -3,6 +3,8 @@ import { TodoItemComponent } from './todo-item';
 import { TodoItem, TodoItemStatus } from '../../models/chart.model';
 import { vi, describe, beforeEach, it, expect } from 'vitest';
 
+import { STATUS_ICONS } from '../../constants/icons.constants';
+
 describe('TodoItemComponent', () => {
   let component: TodoItemComponent;
   let fixture: ComponentFixture<TodoItemComponent>;
@@ -39,7 +41,7 @@ describe('TodoItemComponent', () => {
 
     component.item.status = TodoItemStatus.Done;
     expect(component.statusClass).toBe('status-done');
-    expect(component.statusIcon).toBe('✓');
+    expect(component.statusIcon).toBe(STATUS_ICONS.DONE);
   });
 
   it('should start and confirm editing title', () => {

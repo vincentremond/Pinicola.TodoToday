@@ -14,7 +14,7 @@ test.describe('Todo Today Web Application Accessibility (a11y)', () => {
             name: 'Work Board',
             createdAt: '2026-01-01T00:00:00Z',
             updatedAt: '2026-01-01T00:00:00Z',
-            itemCount: 1,
+            isReadOnly: false, itemCount: 1,
           },
         ]),
       });
@@ -30,7 +30,7 @@ test.describe('Todo Today Web Application Accessibility (a11y)', () => {
           name: 'Work Board',
           createdAt: '2026-01-01T00:00:00Z',
           updatedAt: '2026-01-01T00:00:00Z',
-          quadrants: {
+          isReadOnly: false, quadrants: {
             urgentImportant: [
               {
                 id: 'item-1',
@@ -68,7 +68,7 @@ test.describe('Todo Today Web Application Accessibility (a11y)', () => {
             name: 'Work Board',
             createdAt: '2026-01-01T00:00:00Z',
             updatedAt: '2026-01-01T00:00:00Z',
-            itemCount: 0,
+            isReadOnly: false, itemCount: 0,
           },
         ]),
       });
@@ -84,7 +84,7 @@ test.describe('Todo Today Web Application Accessibility (a11y)', () => {
           name: 'Work Board',
           createdAt: '2026-01-01T00:00:00Z',
           updatedAt: '2026-01-01T00:00:00Z',
-          quadrants: {
+          isReadOnly: false, quadrants: {
             urgentImportant: [],
             importantNotUrgent: [],
             urgentNotImportant: [],
@@ -118,7 +118,7 @@ test.describe('Todo Today Web Application Accessibility (a11y)', () => {
             name: 'Status Test Board',
             createdAt: '2026-01-01T00:00:00Z',
             updatedAt: '2026-01-01T00:00:00Z',
-            itemCount: 4,
+            isReadOnly: false, itemCount: 4,
           },
         ]),
       });
@@ -134,7 +134,7 @@ test.describe('Todo Today Web Application Accessibility (a11y)', () => {
           name: 'Status Test Board',
           createdAt: '2026-01-01T00:00:00Z',
           updatedAt: '2026-01-01T00:00:00Z',
-          quadrants: {
+          isReadOnly: false, quadrants: {
             urgentImportant: [
               {
                 id: 'item-1',

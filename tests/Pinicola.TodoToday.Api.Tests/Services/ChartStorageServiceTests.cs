@@ -82,6 +82,7 @@ public class ChartStorageServiceTests
           "Name": "PascalCase Chart 1",
           "CreatedAt": "2026-01-01T00:00:00Z",
           "UpdatedAt": "2026-01-01T00:00:00Z",
+          "IsReadOnly": false,
           "Quadrants": {
             "UrgentImportant": [],
             "ImportantNotUrgent": [],
@@ -97,6 +98,7 @@ public class ChartStorageServiceTests
           "Name": "PascalCase Chart 2",
           "CreatedAt": "2026-01-01T00:00:00Z",
           "UpdatedAt": "2026-01-01T00:00:00Z",
+          "IsReadOnly": false,
           "Quadrants": {
             "UrgentImportant": [],
             "ImportantNotUrgent": [],

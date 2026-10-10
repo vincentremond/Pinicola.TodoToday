@@ -1,0 +1,8 @@
+{
+  "vitest.enable": true,
+  "vitest.workspaceConfig": "src/Pinicola.TodoToday.Web",
+  "vitest.include": [
+    "src/Pinicola.TodoToday.Web/**/*.spec.ts"
+  ],
+  "playwright.configPath": "src/Pinicola.TodoToday.Web/playwright.config.ts"
+}
