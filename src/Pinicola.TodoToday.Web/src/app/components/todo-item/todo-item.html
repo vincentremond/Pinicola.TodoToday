@@ -45,7 +45,7 @@
       <button class="action-btn play-btn" (click)="toggleStarted.emit()" [class.active]="item.isStarted"
         [attr.aria-label]="item.isStarted ? 'Pause task ' + item.title : 'Start task ' + item.title"
         [title]="item.isStarted ? 'Pause' : 'Start'">
-        {{ item.isStarted ? '󰏤' : '󰐊' }}
+        {{ item.isStarted ? ACTION_ICONS.PAUSE : ACTION_ICONS.PLAY }}
       </button>
       <button class="action-btn postponed" [class.active]="isPostponed" (click)="toggleStatus(TodoItemStatus.Postponed)"
         [attr.aria-label]="isPostponed ? 'Mark ' + item.title + ' as active' : 'Postpone task ' + item.title"
