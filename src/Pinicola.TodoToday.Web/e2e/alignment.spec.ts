@@ -256,4 +256,50 @@ test.describe('Todo Today Layout Alignment', () => {
     // Height should be exactly the same
     expect(sidebarBox?.height).toBe(quadrantBox?.height);
   });
+
+  test('quadrant footer height equals quadrant header height in both default and input mode', async ({ page }) => {
+    // Mock the API identically
+    await page.route(/\/api\/charts$/, async (route) => {
+      await route.fulfill({
+        status: 200, contentType: 'application/json',
+        headers: { 'access-control-allow-origin': '*' },
+        body: JSON.stringify([{ id: 'chart-alignment', name: 'Alignment Board', createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z', itemCount: 0 }]),
+      });
+    });
+    await page.route(/\/api\/charts\/chart-alignment$/, async (route) => {
+      await route.fulfill({
+        status: 200, contentType: 'application/json',
+        headers: { 'access-control-allow-origin': '*' },
+        body: JSON.stringify({
+          id: 'chart-alignment', name: 'Alignment Board', createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z',
+          quadrants: { urgentImportant: [], importantNotUrgent: [], urgentNotImportant: [], notUrgentNotImportant: [] },
+        }),
+      });
+    });
+
+    await page.goto('/');
+
+    const quadrantHeader = page.locator('.quadrant-header').first();
+    const quadrantFooter = page.locator('.quadrant-footer').first();
+    const btnAddItem = quadrantFooter.locator('.btn-add-item');
+
+    await expect(quadrantHeader).toBeVisible();
+    await expect(quadrantFooter).toBeVisible();
+
+    const headerBox = await quadrantHeader.boundingBox();
+    let footerBox = await quadrantFooter.boundingBox();
+
+    expect(headerBox).not.toBeNull();
+    expect(footerBox).not.toBeNull();
+    expect(footerBox?.height).toBe(headerBox?.height);
+
+    // Switch to input mode
+    await btnAddItem.click();
+    const addInput = quadrantFooter.locator('.add-input');
+    await expect(addInput).toBeVisible();
+
+    footerBox = await quadrantFooter.boundingBox();
+    expect(footerBox).not.toBeNull();
+    expect(footerBox?.height).toBe(headerBox?.height);
+  });
 });
