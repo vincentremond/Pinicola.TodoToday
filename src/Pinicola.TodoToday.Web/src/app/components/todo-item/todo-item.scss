@@ -50,6 +50,8 @@
   }
 
   &.status-cancelled {
+    border-left: 3px solid #ef4444;
+
     .todo-title {
       text-decoration: line-through;
       color: var(--text-muted);
