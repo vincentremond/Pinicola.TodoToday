@@ -94,7 +94,7 @@ export const QUADRANT_CONFIGS: QuadrantConfig[] = [
     key: QuadrantType.UrgentImportant,
     label: 'Do',
     subtitle: 'Urgent & Important',
-    icon: '🔥',
+    icon: '󰈸', // nf-md-fire
     accentColor: '#ef4444',
     accentColorRgb: '239, 68, 68',
   },
@@ -102,7 +102,7 @@ export const QUADRANT_CONFIGS: QuadrantConfig[] = [
     key: QuadrantType.ImportantNotUrgent,
     label: 'Schedule',
     subtitle: 'Important, Not Urgent',
-    icon: '📅',
+    icon: '󰃭', // nf-md-calendar_month
     accentColor: '#3b82f6',
     accentColorRgb: '59, 130, 246',
   },
@@ -110,7 +110,7 @@ export const QUADRANT_CONFIGS: QuadrantConfig[] = [
     key: QuadrantType.UrgentNotImportant,
     label: 'Delegate',
     subtitle: 'Urgent, Not Important',
-    icon: '📤',
+    icon: '󰅂', // nf-md-account_arrow_right
     accentColor: '#f59e0b',
     accentColorRgb: '245, 158, 11',
   },
@@ -118,7 +118,7 @@ export const QUADRANT_CONFIGS: QuadrantConfig[] = [
     key: QuadrantType.NotUrgentNotImportant,
     label: 'Eliminate',
     subtitle: 'Not Urgent, Not Important',
-    icon: '🗑️',
+    icon: '󰩹', // nf-md-delete
     accentColor: '#6b7280',
     accentColorRgb: '107, 114, 128',
   },
