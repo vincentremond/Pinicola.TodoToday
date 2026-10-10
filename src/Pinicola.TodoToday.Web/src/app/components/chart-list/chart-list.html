@@ -12,8 +12,8 @@
       <div class="section-actions">
         <button class="btn-icon btn-filter-active" id="btn-filter-active"
           (click)="filterActiveOnlyChange.emit(!filterActiveOnly)" [class.active]="filterActiveOnly"
-          [title]="filterActiveOnly ? 'Show all items' : 'Show active items only'" style="font-size: 1.2rem;">
-          <span>{{ filterActiveOnly ? '☑' : '☐' }}</span>
+          [title]="filterActiveOnly ? 'Show all items' : 'Show active items only'">
+          <span>{{ filterActiveOnly ? ACTION_ICONS.FILTER_ACTIVE : ACTION_ICONS.FILTER_ALL }}</span>
         </button>
         <button class="btn-icon btn-refresh" id="btn-refresh-charts" (click)="refreshCharts.emit()"
           title="Refresh chart list">
@@ -22,19 +22,9 @@
         <button class="btn-icon btn-toggle-layout" id="btn-toggle-layout" (click)="toggleLayoutMode.emit()"
           [title]="layoutMode === 'grid' ? 'Switch to vertical layout' : 'Switch to 2x2 grid layout'">
           @if (layoutMode === 'grid') {
-          <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
-            <rect x="1" y="1" width="2.5" height="14" rx="0.5" />
-            <rect x="5" y="1" width="2.5" height="14" rx="0.5" />
-            <rect x="9" y="1" width="2.5" height="14" rx="0.5" />
-            <rect x="13" y="1" width="2.5" height="14" rx="0.5" />
-          </svg>
+          <span>{{ ACTION_ICONS.VIEW_COLUMN }}</span>
           } @else {
-          <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
-            <rect x="1" y="1" width="6" height="6" rx="1" />
-            <rect x="9" y="1" width="6" height="6" rx="1" />
-            <rect x="1" y="9" width="6" height="6" rx="1" />
-            <rect x="9" y="9" width="6" height="6" rx="1" />
-          </svg>
+          <span>{{ ACTION_ICONS.VIEW_GRID }}</span>
           }
         </button>
         <button class="btn-icon btn-add" id="btn-new-chart" (click)="startCreate()" title="New chart"

@@ -8,6 +8,10 @@ export const ACTION_ICONS = {
   MOVE_TO_BOTTOM: '\u{f0045}', // nf-md-arrow_down
   PLAY: '\u{f040a}', // nf-md-play
   PAUSE: '\u{f03e4}', // nf-md-pause
+  VIEW_COLUMN: '\u{f056d}', // nf-md-view_column
+  VIEW_GRID: '\u{f0570}', // nf-md-view_grid
+  FILTER_ACTIVE: '\u{f0132}', // nf-md-checkbox_marked
+  FILTER_ALL: '\u{f0131}', // nf-md-checkbox_blank_outline
 } as const;
 
 export const STATUS_ICONS = {
