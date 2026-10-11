@@ -302,4 +302,103 @@ test.describe('Todo Today Layout Alignment', () => {
     expect(footerBox).not.toBeNull();
     expect(footerBox?.height).toBe(headerBox?.height);
   });
+
+  test('content fills 100% of vertical height when filtering for unfinished tasks', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+
+    await page.route(/\/api\/charts$/, async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        headers: { 'access-control-allow-origin': '*' },
+        body: JSON.stringify([
+          {
+            id: 'chart-height-test',
+            name: 'Height Test Chart',
+            createdAt: '2026-01-01T00:00:00Z',
+            updatedAt: '2026-01-01T00:00:00Z',
+            isReadOnly: false,
+            itemCount: 4,
+          },
+        ]),
+      });
+    });
+
+    await page.route(/\/api\/charts\/chart-height-test$/, async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        headers: { 'access-control-allow-origin': '*' },
+        body: JSON.stringify({
+          id: 'chart-height-test',
+          name: 'Height Test Chart',
+          createdAt: '2026-01-01T00:00:00Z',
+          updatedAt: '2026-01-01T00:00:00Z',
+          isReadOnly: false,
+          quadrants: {
+            urgentImportant: [
+              {
+                id: 't-1',
+                title: 'Only unfinished task',
+                description: '',
+                status: 'Active',
+                sortOrder: 0,
+                createdAt: '2026-01-01T00:00:00Z',
+                updatedAt: '2026-01-01T00:00:00Z',
+              },
+            ],
+            importantNotUrgent: [
+              {
+                id: 't-2',
+                title: 'Finished task',
+                description: '',
+                status: 'Done',
+                sortOrder: 0,
+                createdAt: '2026-01-01T00:00:00Z',
+                updatedAt: '2026-01-01T00:00:00Z',
+              },
+            ],
+            urgentNotImportant: [],
+            notUrgentNotImportant: [],
+          },
+        }),
+      });
+    });
+
+    await page.goto('/');
+
+    // Toggle filter to active only
+    const filterBtn = page.locator('#btn-filter-active');
+    await filterBtn.click();
+
+    const mainContent = page.locator('.main-content');
+    const sidebar = page.locator('#chart-sidebar');
+    const boardGrid = page.locator('.board-grid');
+
+    await expect(mainContent).toBeVisible();
+    await expect(sidebar).toBeVisible();
+
+    const mainBox = await mainContent.boundingBox();
+    const sidebarBox = await sidebar.boundingBox();
+    const gridBox = await boardGrid.boundingBox();
+
+    expect(mainBox).not.toBeNull();
+    expect(sidebarBox).not.toBeNull();
+    expect(gridBox).not.toBeNull();
+
+    // Height of main content should fill the container (800 viewport - 24 padding = 776)
+    expect(mainBox!.height).toBe(776);
+    // Main content bottom should align with sidebar bottom
+    expect(Math.round(mainBox!.y + mainBox!.height)).toBe(Math.round(sidebarBox!.y + sidebarBox!.height));
+    // Board grid height should fill main content
+    expect(gridBox!.height).toBe(776);
+
+    // The bottom quadrants should reach the bottom of the grid
+    const quadrants = page.locator('app-quadrant');
+    const quad3Box = await quadrants.nth(2).boundingBox();
+    const quad4Box = await quadrants.nth(3).boundingBox();
+
+    expect(Math.round(quad3Box!.y + quad3Box!.height)).toBe(Math.round(mainBox!.y + mainBox!.height));
+    expect(Math.round(quad4Box!.y + quad4Box!.height)).toBe(Math.round(mainBox!.y + mainBox!.height));
+  });
 });

@@ -6,6 +6,7 @@
 .app-layout {
   display: grid;
   grid-template-columns: 240px 1fr;
+  grid-template-rows: 100%;
   height: 100vh;
   overflow: hidden;
   padding: 12px;
@@ -14,9 +15,12 @@
 }
 
 .main-content {
+  display: flex;
+  flex-direction: column;
   height: 100%;
   overflow: hidden;
   background: var(--bg-primary);
+  position: relative;
 }
 
 // === States ===
