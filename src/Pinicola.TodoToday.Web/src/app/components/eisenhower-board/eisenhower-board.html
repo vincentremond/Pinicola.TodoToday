@@ -1,23 +1,43 @@
 <div class="board-container" cdkDropListGroup>
-  <div class="board-grid" [class.layout-vertical]="layoutMode === 'vertical'" [class.layout-grid]="layoutMode === 'grid'">
-    @for (config of quadrantConfigs; track config.key) {
-      <app-quadrant
-        [config]="config"
-        [items]="getItems(config.key)"
-        [connectedDropLists]="getConnectedLists(config.key)"
-        [isAdding]="activeAddingQuadrant === config.key"
-        [searchQuery]="searchQuery"
-        [filterActiveOnly]="filterActiveOnly"
-        [isReadOnly]="isReadOnly || chart.isReadOnly"
-        (isAddingChange)="onIsAddingChange(config.key, $event)"
-        (navigateTab)="onNavigateTab(config.key, $event)"
-        (dropped)="onDrop($event)"
-        (addItem)="onAddItem(config.key, $event)"
-        (updateItemStatus)="onUpdateItemStatus($event.itemId, $event.status)"
-        (updateItemStarted)="onUpdateItemStarted($event.itemId, $event.isStarted)"
-        (updateItemTitle)="onUpdateItemTitle($event.itemId, $event.title)"
-        (deleteItem)="onDeleteItem($event)"
-        (moveItemToBottom)="onMoveItemToBottom(config.key, $event)" />
-    }
-  </div>
+  @if (layoutMode === 'grid') {
+    <div class="board-grid layout-grid">
+      <div class="grid-column">
+        <ng-container *ngTemplateOutlet="quadrantTemplate; context: { $implicit: quadrantConfigs[0] }" />
+        <ng-container *ngTemplateOutlet="quadrantTemplate; context: { $implicit: quadrantConfigs[2] }" />
+      </div>
+      <div class="grid-column">
+        <ng-container *ngTemplateOutlet="quadrantTemplate; context: { $implicit: quadrantConfigs[1] }" />
+        <ng-container *ngTemplateOutlet="quadrantTemplate; context: { $implicit: quadrantConfigs[3] }" />
+      </div>
+    </div>
+  } @else {
+    <div class="board-grid layout-vertical">
+      @for (config of quadrantConfigs; track config.key) {
+        <ng-container *ngTemplateOutlet="quadrantTemplate; context: { $implicit: config }" />
+      }
+    </div>
+  }
 </div>
+
+<ng-template #quadrantTemplate let-config>
+  <app-quadrant
+    [config]="config"
+    [items]="getItems(config.key)"
+    [connectedDropLists]="getConnectedLists(config.key)"
+    [isAdding]="activeAddingQuadrant === config.key"
+    [searchQuery]="searchQuery"
+    [filterActiveOnly]="filterActiveOnly"
+    [isReadOnly]="isReadOnly || chart.isReadOnly"
+    [isFolded]="isFolded(config.key)"
+    [layoutMode]="layoutMode"
+    (toggleFold)="onToggleFold(config.key)"
+    (isAddingChange)="onIsAddingChange(config.key, $event)"
+    (navigateTab)="onNavigateTab(config.key, $event)"
+    (dropped)="onDrop($event)"
+    (addItem)="onAddItem(config.key, $event)"
+    (updateItemStatus)="onUpdateItemStatus($event.itemId, $event.status)"
+    (updateItemStarted)="onUpdateItemStarted($event.itemId, $event.isStarted)"
+    (updateItemTitle)="onUpdateItemTitle($event.itemId, $event.title)"
+    (deleteItem)="onDeleteItem($event)"
+    (moveItemToBottom)="onMoveItemToBottom(config.key, $event)" />
+</ng-template>

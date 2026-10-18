@@ -1,104 +1,140 @@
-<aside class="sidebar" id="chart-sidebar">
-  <div class="sidebar-header">
-    <h1 class="app-title">
-      <span class="app-icon">📋</span>
-      Todo Today
-    </h1>
+<aside class="sidebar" id="chart-sidebar" [class.is-folded]="isFolded">
+  <!-- Vertical Folded Strip (active when folded) -->
+  <div
+    class="sidebar-vertical-strip"
+    role="button"
+    tabindex="0"
+    id="sidebar-strip"
+    [attr.aria-expanded]="false"
+    aria-label="Unfold sidebar"
+    title="Click to unfold sidebar"
+    (click)="onToggleFold($event)"
+    (keydown.enter)="onToggleFold($event)"
+    (keydown.space)="onToggleFold($event)">
+    <span class="strip-icon">📋</span>
+    <span class="strip-label">Todo Today</span>
+    <span class="strip-count" [attr.aria-label]="charts.length + ' charts'">
+      {{ charts.length }}
+    </span>
+    <span class="strip-fold-icon" aria-hidden="true">›</span>
   </div>
 
-  <div class="chart-list-section">
-    <div class="section-header">
-      <h2 class="section-title">Charts</h2>
-      <div class="section-actions">
-        <button class="btn-icon btn-filter-active" id="btn-filter-active"
-          (click)="filterActiveOnlyChange.emit(!filterActiveOnly)" [class.active]="filterActiveOnly"
-          [title]="filterActiveOnly ? 'Show all items' : 'Show active items only'">
-          <span>{{ filterActiveOnly ? ACTION_ICONS.FILTER_ACTIVE : ACTION_ICONS.FILTER_ALL }}</span>
+  <!-- Standard Sidebar Content -->
+  <div class="sidebar-full-content">
+    <div
+      class="sidebar-header"
+      role="button"
+      tabindex="0"
+      id="sidebar-header"
+      [attr.aria-expanded]="!isFolded"
+      aria-label="Fold sidebar"
+      title="Click to fold sidebar"
+      (click)="onToggleFold($event)"
+      (keydown.enter)="onToggleFold($event)"
+      (keydown.space)="onToggleFold($event)">
+      <h1 class="app-title">
+        <span class="app-icon">📋</span>
+        Todo Today
+      </h1>
+      <span
+        class="fold-indicator"
+        id="btn-fold-sidebar"
+        [class.is-folded]="isFolded"
+        aria-hidden="true"></span>
+    </div>
+
+    <div class="chart-list-section">
+      <div class="section-header">
+        <h2 class="section-title">Charts</h2>
+        <div class="section-actions">
+          <button class="btn-icon btn-filter-active" id="btn-filter-active"
+            (click)="filterActiveOnlyChange.emit(!filterActiveOnly)" [class.active]="filterActiveOnly"
+            [title]="filterActiveOnly ? 'Show all items' : 'Show active items only'">
+            <span>{{ filterActiveOnly ? ACTION_ICONS.FILTER_ACTIVE : ACTION_ICONS.FILTER_ALL }}</span>
+          </button>
+          <button class="btn-icon btn-refresh" id="btn-refresh-charts" (click)="refreshCharts.emit()"
+            title="Refresh chart list">
+            <span>{{ ACTION_ICONS.REFRESH }}</span>
+          </button>
+          <button class="btn-icon btn-toggle-layout" id="btn-toggle-layout" (click)="toggleLayoutMode.emit()"
+            [title]="layoutMode === 'grid' ? 'Switch to vertical layout' : 'Switch to 2x2 grid layout'">
+            @if (layoutMode === 'grid') {
+            <span>{{ ACTION_ICONS.VIEW_COLUMN }}</span>
+            } @else {
+            <span>{{ ACTION_ICONS.VIEW_GRID }}</span>
+            }
+          </button>
+          <button class="btn-icon btn-add" id="btn-new-chart" (click)="startCreate()" title="New chart"
+            [disabled]="isCreating">
+            <span>{{ ACTION_ICONS.ADD }}</span>
+          </button>
+        </div>
+      </div>
+
+      @if (isCreating) {
+      <div class="new-chart-input">
+        <input type="text" [(ngModel)]="newChartName" (keydown)="onKeydownCreate($event)" placeholder="Chart name..."
+          aria-label="New chart name" autofocus id="input-new-chart" />
+        <button class="btn-icon btn-sm" (click)="confirmCreate()" id="btn-confirm-create" title="Create">
+          {{ ACTION_ICONS.CONFIRM }}
         </button>
-        <button class="btn-icon btn-refresh" id="btn-refresh-charts" (click)="refreshCharts.emit()"
-          title="Refresh chart list">
-          <span>{{ ACTION_ICONS.REFRESH }}</span>
+        <button class="btn-icon btn-sm btn-danger" (click)="cancelCreate()" id="btn-cancel-create" title="Cancel">
+          {{ ACTION_ICONS.CANCEL }}
         </button>
-        <button class="btn-icon btn-toggle-layout" id="btn-toggle-layout" (click)="toggleLayoutMode.emit()"
-          [title]="layoutMode === 'grid' ? 'Switch to vertical layout' : 'Switch to 2x2 grid layout'">
-          @if (layoutMode === 'grid') {
-          <span>{{ ACTION_ICONS.VIEW_COLUMN }}</span>
+      </div>
+      }
+
+      <nav class="chart-nav">
+        @for (chart of charts; track chart.id) {
+        <div class="chart-item" [class.active]="chart.id === activeChartId" (click)="selectChart.emit(chart.id)"
+          id="chart-item-{{ chart.id }}">
+
+          @if (deletingChartIdProgress === chart.id) {
+          <span class="chart-name deleting-indicator" [id]="'deleting-indicator-' + chart.id">Deleting...</span>
+          <span class="deleting-spinner">⏳</span>
+          } @else if (editingChartId === chart.id) {
+          <input type="text" class="rename-input" [(ngModel)]="editingName" (keydown)="onKeydownRename($event)"
+            (blur)="confirmRename()" aria-label="Rename chart" autofocus />
+          } @else if (deletingChartId === chart.id) {
+          <span class="chart-name delete-confirm-text">Delete?</span>
+          <div class="chart-actions visible">
+            <button class="btn-icon btn-sm" (click)="confirmDelete(chart.id, $event)"
+              id="btn-confirm-delete-{{ chart.id }}" title="Confirm delete">
+              {{ ACTION_ICONS.CONFIRM }}
+            </button>
+            <button class="btn-icon btn-sm btn-danger" (click)="cancelDelete($event)"
+              id="btn-cancel-delete-{{ chart.id }}" title="Cancel">
+              {{ ACTION_ICONS.CANCEL }}
+            </button>
+          </div>
           } @else {
-          <span>{{ ACTION_ICONS.VIEW_GRID }}</span>
+          @if (chart.isReadOnly) {
+          <span class="chart-lock-icon" title="Read-only"
+            style="margin-right: 4px; font-size: 0.9em; opacity: 0.7;">🔒︎</span>
           }
-        </button>
-        <button class="btn-icon btn-add" id="btn-new-chart" (click)="startCreate()" title="New chart"
-          [disabled]="isCreating">
-          <span>{{ ACTION_ICONS.ADD }}</span>
-        </button>
-      </div>
-    </div>
-
-
-
-    @if (isCreating) {
-    <div class="new-chart-input">
-      <input type="text" [(ngModel)]="newChartName" (keydown)="onKeydownCreate($event)" placeholder="Chart name..."
-        aria-label="New chart name" autofocus id="input-new-chart" />
-      <button class="btn-icon btn-sm" (click)="confirmCreate()" id="btn-confirm-create" title="Create">
-        {{ ACTION_ICONS.CONFIRM }}
-      </button>
-      <button class="btn-icon btn-sm btn-danger" (click)="cancelCreate()" id="btn-cancel-create" title="Cancel">
-        {{ ACTION_ICONS.CANCEL }}
-      </button>
-    </div>
-    }
-
-    <nav class="chart-nav">
-      @for (chart of charts; track chart.id) {
-      <div class="chart-item" [class.active]="chart.id === activeChartId" (click)="selectChart.emit(chart.id)"
-        id="chart-item-{{ chart.id }}">
-
-        @if (deletingChartIdProgress === chart.id) {
-        <span class="chart-name deleting-indicator" [id]="'deleting-indicator-' + chart.id">Deleting...</span>
-        <span class="deleting-spinner">⏳</span>
-        } @else if (editingChartId === chart.id) {
-        <input type="text" class="rename-input" [(ngModel)]="editingName" (keydown)="onKeydownRename($event)"
-          (blur)="confirmRename()" aria-label="Rename chart" autofocus />
-        } @else if (deletingChartId === chart.id) {
-        <span class="chart-name delete-confirm-text">Delete?</span>
-        <div class="chart-actions visible">
-          <button class="btn-icon btn-sm" (click)="confirmDelete(chart.id, $event)"
-            id="btn-confirm-delete-{{ chart.id }}" title="Confirm delete">
-            {{ ACTION_ICONS.CONFIRM }}
-          </button>
-          <button class="btn-icon btn-sm btn-danger" (click)="cancelDelete($event)"
-            id="btn-cancel-delete-{{ chart.id }}" title="Cancel">
-            {{ ACTION_ICONS.CANCEL }}
-          </button>
-        </div>
-        } @else {
-        @if (chart.isReadOnly) {
-        <span class="chart-lock-icon" title="Read-only"
-          style="margin-right: 4px; font-size: 0.9em; opacity: 0.7;">🔒︎</span>
-        }
-        <span class="chart-name" [title]="chart.name">{{ chart.name }}</span>
-        <div class="chart-actions">
-          @if (!chart.isReadOnly) {
-          <button class="btn-icon btn-sm" (click)="startRename(chart, $event)" title="Rename">
-            {{ ACTION_ICONS.RENAME }}
-          </button>
+          <span class="chart-name" [title]="chart.name">{{ chart.name }}</span>
+          <div class="chart-actions">
+            @if (!chart.isReadOnly) {
+            <button class="btn-icon btn-sm" (click)="startRename(chart, $event)" title="Rename">
+              {{ ACTION_ICONS.RENAME }}
+            </button>
+            }
+            <button class="btn-icon btn-sm btn-danger" (click)="startDelete(chart, $event)" title="Delete">
+              {{ ACTION_ICONS.DELETE }}
+            </button>
+          </div>
+          <span class="chart-count">{{ chart.itemCount - chart.activeItemCount }}/{{ chart.itemCount }}</span>
           }
-          <button class="btn-icon btn-sm btn-danger" (click)="startDelete(chart, $event)" title="Delete">
-            {{ ACTION_ICONS.DELETE }}
-          </button>
         </div>
-        <span class="chart-count">{{ chart.itemCount - chart.activeItemCount }}/{{ chart.itemCount }}</span>
         }
-      </div>
-      }
 
-      @if (charts.length === 0 && !isCreating) {
-      <div class="empty-state">
-        <p>No charts yet</p>
-        <p class="hint">Click + to create one</p>
-      </div>
-      }
-    </nav>
+        @if (charts.length === 0 && !isCreating) {
+        <div class="empty-state">
+          <p>No charts yet</p>
+          <p class="hint">Click + to create one</p>
+        </div>
+        }
+      </nav>
+    </div>
   </div>
 </aside>

@@ -896,6 +896,20 @@ test.describe('Todo Today Web Application E2E', () => {
     await expect(titles).toHaveCount(1);
     await expect(titles.nth(0)).toHaveText('Call John');
 
+    // Press Ctrl+F again while search is active -> should select all text
+    await page.keyboard.press('Control+f');
+    await expect.poll(async () => {
+      return await page.evaluate(() => {
+        const input = document.querySelector('.search-input') as HTMLInputElement;
+        return input.value.substring(input.selectionStart ?? 0, input.selectionEnd ?? 0);
+      });
+    }).toBe('john');
+
+    // Typing immediately replaces the selected text
+    await page.keyboard.type('groceries');
+    await expect(titles).toHaveCount(1);
+    await expect(titles.nth(0)).toHaveText('Buy groceries');
+
     // Press Escape to close search
     await page.keyboard.press('Escape');
     await expect(searchInput).not.toBeVisible();
@@ -1080,5 +1094,77 @@ test.describe('Todo Today Web Application E2E', () => {
     await expect(card).toHaveClass(/is-started/);
     await card.hover();
     await expect(playBtn).toHaveText(/\u{f03e4}/u);
+  });
+
+  test('header item-count starts at zero and increments when completing or postponing tasks', async ({ page }) => {
+    let task1Status = 'Active';
+    let task2Status = 'Active';
+
+    await page.route(/\/api\/charts$/, async (route) => {
+      await route.fulfill({
+        status: 200, contentType: 'application/json',
+        headers: { 'access-control-allow-origin': '*' },
+        body: JSON.stringify([{ id: 'chart-counter', name: 'Counter Board', createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z', isReadOnly: false, itemCount: 2 }]),
+      });
+    });
+
+    await page.route(/\/api\/charts\/chart-counter$/, async (route) => {
+      await route.fulfill({
+        status: 200, contentType: 'application/json',
+        headers: { 'access-control-allow-origin': '*' },
+        body: JSON.stringify({
+          id: 'chart-counter', name: 'Counter Board', createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z',
+          isReadOnly: false, quadrants: {
+            urgentImportant: [
+              { id: 'item-1', title: 'Task 1', description: '', status: task1Status, isStarted: false, sortOrder: 0, createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z' },
+              { id: 'item-2', title: 'Task 2', description: '', status: task2Status, isStarted: false, sortOrder: 1, createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z' },
+            ],
+            importantNotUrgent: [], urgentNotImportant: [], notUrgentNotImportant: [],
+          },
+        }),
+      });
+    });
+
+    await page.route(/\/api\/charts\/chart-counter\/items\/(item-1|item-2)$/, async (route) => {
+      if (route.request().method() === 'PUT') {
+        const body = route.request().postDataJSON();
+        if (route.request().url().includes('item-1')) {
+          task1Status = body.status ?? task1Status;
+        } else {
+          task2Status = body.status ?? task2Status;
+        }
+        await route.fulfill({
+          status: 200, contentType: 'application/json',
+          headers: { 'access-control-allow-origin': '*' },
+          body: JSON.stringify({ id: 'item', title: 'Task', description: '', status: body.status, isStarted: false, sortOrder: 0, createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z' }),
+        });
+      } else {
+        await route.continue();
+      }
+    });
+
+    await page.goto('/');
+
+    const doHeader = page.locator('#quadrant-header-urgentImportant');
+    const itemCount = doHeader.locator('.item-count');
+
+    // Initially with 2 active items, item-count starts at 0/2
+    await expect(itemCount).toHaveText('0/2');
+
+    // Click checkbox to complete Task 1 -> increments to 1/2
+    const task1CheckBtn = page.locator('.todo-card').nth(0).locator('.check-btn');
+    await task1CheckBtn.click();
+    await expect(itemCount).toHaveText('1/2');
+
+    // Click postpone on Task 2 -> increments to 2/2
+    const task2Card = page.locator('.todo-card').nth(1);
+    await task2Card.hover();
+    const postponeBtn = task2Card.locator('.action-btn.postponed');
+    await postponeBtn.click();
+    await expect(itemCount).toHaveText('2/2');
+
+    // Uncheck Task 1 -> decrements back to 1/2
+    await task1CheckBtn.click();
+    await expect(itemCount).toHaveText('1/2');
   });
 });

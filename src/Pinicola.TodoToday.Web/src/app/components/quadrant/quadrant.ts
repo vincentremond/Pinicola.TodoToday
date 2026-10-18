@@ -10,6 +10,11 @@ import { TodoItemComponent } from '../todo-item/todo-item';
   imports: [FormsModule, DragDropModule, TodoItemComponent],
   templateUrl: './quadrant.html',
   styleUrl: './quadrant.scss',
+  host: {
+    '[class.is-folded]': 'isFolded',
+    '[class.layout-vertical]': 'layoutMode === "vertical"',
+    '[class.layout-grid]': 'layoutMode === "grid"',
+  },
 })
 export class Quadrant implements OnChanges {
   @Input({ required: true }) config!: QuadrantConfig;
@@ -19,6 +24,8 @@ export class Quadrant implements OnChanges {
   @Input() searchQuery = '';
   @Input() filterActiveOnly = false;
   @Input() isReadOnly = false;
+  @Input() isFolded = false;
+  @Input() layoutMode: 'grid' | 'vertical' = 'grid';
   @Output() isAddingChange = new EventEmitter<boolean>();
   @Output() navigateTab = new EventEmitter<{ forward: boolean }>();
   @Output() dropped = new EventEmitter<CdkDragDrop<TodoItem[]>>();
@@ -28,6 +35,7 @@ export class Quadrant implements OnChanges {
   @Output() updateItemTitle = new EventEmitter<{ itemId: string; title: string }>();
   @Output() deleteItem = new EventEmitter<string>();
   @Output() moveItemToBottom = new EventEmitter<TodoItem>();
+  @Output() toggleFold = new EventEmitter<void>();
 
   @ViewChild('quadrantBody') quadrantBodyContainer?: ElementRef<HTMLDivElement>;
 
@@ -86,15 +94,26 @@ export class Quadrant implements OnChanges {
     ).length;
   }
 
+  get completedCount(): number {
+    return (this.items || []).filter(
+      (item) => (item.status || '').toString().toLowerCase() !== 'active'
+    ).length;
+  }
+
   get totalCount(): number {
     return this.items?.length ?? 0;
   }
 
   get itemCountDisplay(): string {
-    return `${this.activeCount}/${this.totalCount}`;
+    return `${this.completedCount}/${this.totalCount}`;
   }
 
-  startAdd(): void {
+  onToggleFold(): void {
+    this.toggleFold.emit();
+  }
+
+  startAdd(event?: Event): void {
+    event?.stopPropagation();
     this.isAdding = true;
     this.isAddingChange.emit(true);
     this.newItemTitle = '';

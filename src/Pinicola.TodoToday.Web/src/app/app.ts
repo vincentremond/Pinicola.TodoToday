@@ -26,6 +26,7 @@ export class App implements OnInit {
   loading = false;
   error: string | null = null;
   layoutMode: 'grid' | 'vertical' = (localStorage.getItem('todo_today_layout') as 'grid' | 'vertical') || 'grid';
+  isSidebarFolded: boolean = localStorage.getItem('todo_today_sidebar_folded') === 'true';
   
   searchQuery: string = '';
   isSearchVisible: boolean = false;
@@ -49,7 +50,19 @@ export class App implements OnInit {
     if (event.ctrlKey && event.key === 'f') {
       event.preventDefault();
       this.isSearchVisible = true;
-      setTimeout(() => this.searchInput?.nativeElement?.focus(), 0);
+      const input = this.searchInput?.nativeElement;
+      if (input) {
+        input.focus();
+        input.select();
+      } else {
+        setTimeout(() => {
+          const el = this.searchInput?.nativeElement;
+          if (el) {
+            el.focus();
+            el.select();
+          }
+        }, 0);
+      }
     } else if (event.key === 'Escape' && this.isSearchVisible) {
       this.closeSearch();
     }
@@ -64,6 +77,15 @@ export class App implements OnInit {
     this.layoutMode = this.layoutMode === 'grid' ? 'vertical' : 'grid';
     try {
       localStorage.setItem('todo_today_layout', this.layoutMode);
+    } catch {
+      // Ignore
+    }
+  }
+
+  toggleSidebarFold(): void {
+    this.isSidebarFolded = !this.isSidebarFolded;
+    try {
+      localStorage.setItem('todo_today_sidebar_folded', String(this.isSidebarFolded));
     } catch {
       // Ignore
     }

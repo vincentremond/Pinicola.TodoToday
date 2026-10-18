@@ -6,13 +6,15 @@
     [deletingChartIdProgress]="deletingChartIdProgress"
     [layoutMode]="layoutMode"
     [filterActiveOnly]="filterActiveOnly"
+    [isFolded]="isSidebarFolded"
     (filterActiveOnlyChange)="filterActiveOnly = $event"
     (selectChart)="selectChart($event)"
     (createChart)="createChart($event)"
     (renameChart)="renameChart($event)"
     (deleteChart)="deleteChart($event)"
     (refreshCharts)="loadCharts()"
-    (toggleLayoutMode)="toggleLayoutMode()" />
+    (toggleLayoutMode)="toggleLayoutMode()"
+    (toggleFold)="toggleSidebarFold()" />
 
   <!-- Main content -->
   <main class="main-content">

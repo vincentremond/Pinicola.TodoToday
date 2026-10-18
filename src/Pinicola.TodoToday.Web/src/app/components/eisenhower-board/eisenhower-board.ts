@@ -1,4 +1,5 @@
 import { Component, Input, Output, EventEmitter, computed, signal } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import {
   CdkDragDrop,
   DragDropModule,
@@ -10,6 +11,7 @@ import {
   TodoItem,
   TodoItemStatus,
   QuadrantKey,
+  QuadrantType,
   QuadrantConfig,
   QUADRANT_CONFIGS,
   ReorderRequest,
@@ -19,7 +21,7 @@ import { Quadrant } from '../quadrant/quadrant';
 @Component({
   selector: 'app-eisenhower-board',
   standalone: true,
-  imports: [DragDropModule, Quadrant],
+  imports: [DragDropModule, Quadrant, NgTemplateOutlet],
   templateUrl: './eisenhower-board.html',
   styleUrl: './eisenhower-board.scss',
 })
@@ -38,6 +40,22 @@ export class EisenhowerBoard {
 
   readonly quadrantConfigs = QUADRANT_CONFIGS;
   activeAddingQuadrant: QuadrantKey | null = null;
+
+  foldedQuadrants: Record<QuadrantKey, boolean> = {
+    [QuadrantType.UrgentImportant]: false,
+    [QuadrantType.ImportantNotUrgent]: false,
+    [QuadrantType.UrgentNotImportant]: false,
+    [QuadrantType.NotUrgentNotImportant]: false,
+  };
+
+  isFolded(key: QuadrantKey): boolean {
+    if (this.searchQuery) return false;
+    return !!this.foldedQuadrants[key];
+  }
+
+  onToggleFold(key: QuadrantKey): void {
+    this.foldedQuadrants[key] = !this.foldedQuadrants[key];
+  }
 
   getItems(key: QuadrantKey): TodoItem[] {
     return this.chart?.quadrants?.[key] ?? [];
@@ -65,7 +83,11 @@ export class EisenhowerBoard {
     const nextIndex =
       (currentIndex + delta + this.quadrantConfigs.length) %
       this.quadrantConfigs.length;
-    this.activeAddingQuadrant = this.quadrantConfigs[nextIndex].key;
+    const nextKey = this.quadrantConfigs[nextIndex].key;
+    if (this.isFolded(nextKey)) {
+      this.foldedQuadrants[nextKey] = false;
+    }
+    this.activeAddingQuadrant = nextKey;
   }
 
   onDrop(event: CdkDragDrop<TodoItem[]>): void {

@@ -1,25 +1,144 @@
 :host {
   display: block;
   height: 100%;
+  width: 240px;
+  flex: 0 0 240px;
+  min-width: 44px;
+  overflow: hidden;
+  transition: flex var(--transition-medium), width var(--transition-medium);
+
+  &.is-folded {
+    flex: 0 0 44px;
+    width: 44px;
+  }
 }
 
 .sidebar {
   display: flex;
   flex-direction: column;
   height: 100%;
+  width: 100%;
   border-radius: var(--radius-lg);
   overflow: hidden;
   background: var(--bg-secondary);
   border: 1px solid var(--border-subtle);
+  position: relative;
+  transition: border-color var(--transition-medium);
+
+  &:hover {
+    border-color: rgba(255, 255, 255, 0.15);
+  }
+
+  &.is-folded {
+    .sidebar-full-content {
+      opacity: 0;
+      pointer-events: none;
+      visibility: hidden;
+    }
+
+    .sidebar-vertical-strip {
+      opacity: 1;
+      pointer-events: auto;
+      visibility: visible;
+    }
+  }
+}
+
+.sidebar-full-content {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  width: 100%;
+  min-width: 200px;
+  transition: opacity var(--transition-fast);
+}
+
+.sidebar-vertical-strip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 12px 4px;
+  background: var(--bg-secondary);
+  cursor: pointer;
+  user-select: none;
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+  transition: opacity var(--transition-fast), background var(--transition-fast);
+
+  &:hover {
+    background: var(--bg-card-hover);
+
+    .strip-fold-icon {
+      color: var(--text-primary);
+      transform: translateX(2px);
+    }
+  }
+
+  .strip-icon {
+    font-size: 1.15rem;
+    line-height: 1;
+    margin-top: 2px;
+    margin-bottom: 16px;
+  }
+
+  .strip-label {
+    writing-mode: vertical-rl;
+    font-size: var(--font-size-md);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    margin: 0;
+    color: var(--text-primary);
+  }
+
+  .strip-count {
+    margin-top: auto;
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    background: var(--bg-input);
+    padding: 2px 4px;
+    border-radius: 6px;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .strip-fold-icon {
+    margin-top: 8px;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    transition: transform var(--transition-fast), color var(--transition-fast);
+  }
 }
 
 .sidebar-header {
   height: 38px;
   display: flex;
   align-items: center;
-  padding: 0 16px;
+  justify-content: space-between;
+  padding: 0 10px 0 16px;
   border-bottom: 1px solid var(--border-subtle);
   box-sizing: border-box;
+  cursor: pointer;
+  user-select: none;
+  transition: background var(--transition-fast);
+
+  &:hover {
+    background: var(--bg-card-hover);
+
+    .fold-indicator {
+      color: var(--text-primary);
+    }
+  }
 }
 
 .app-title {
@@ -30,10 +149,48 @@
   font-weight: 700;
   color: var(--text-primary);
   letter-spacing: -0.02em;
+  margin: 0;
+  white-space: nowrap;
 }
 
 .app-icon {
-  font-size: 1.4rem;
+  font-size: 1.25rem;
+}
+
+.btn-fold-sidebar {
+  width: 24px;
+  height: 24px;
+  color: var(--text-muted);
+  flex-shrink: 0;
+
+  &:hover {
+    color: var(--text-primary);
+  }
+}
+
+.fold-indicator {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  color: var(--text-muted);
+  transition: transform var(--transition-fast), color var(--transition-fast);
+
+  &::after {
+    content: '';
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-left: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg);
+    transition: transform var(--transition-fast);
+  }
+
+  &.is-folded::after {
+    transform: rotate(-135deg);
+  }
 }
 
 .chart-list-section {

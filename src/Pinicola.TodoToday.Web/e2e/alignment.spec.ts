@@ -194,8 +194,8 @@ test.describe('Todo Today Layout Alignment', () => {
 
     const sidebar = page.locator('.sidebar');
     const firstQuadrant = page.locator('.quadrant').first();
-    // In a 2x2 grid, the second quadrant is to the right of the first
-    const secondQuadrant = page.locator('.quadrant').nth(1);
+    // In a 2x2 grid, the second column's first quadrant is to the right of the first
+    const secondQuadrant = page.locator('.grid-column').nth(1).locator('.quadrant').first();
 
     await expect(sidebar).toBeVisible();
     await expect(firstQuadrant).toBeVisible();
@@ -393,12 +393,220 @@ test.describe('Todo Today Layout Alignment', () => {
     // Board grid height should fill main content
     expect(gridBox!.height).toBe(776);
 
-    // The bottom quadrants should reach the bottom of the grid
-    const quadrants = page.locator('app-quadrant');
-    const quad3Box = await quadrants.nth(2).boundingBox();
-    const quad4Box = await quadrants.nth(3).boundingBox();
+    // The bottom quadrants of both columns should reach the bottom of the grid
+    const bottomQuad1 = page.locator('.grid-column').first().locator('app-quadrant').last();
+    const bottomQuad2 = page.locator('.grid-column').last().locator('app-quadrant').last();
+    const b1Box = await bottomQuad1.boundingBox();
+    const b2Box = await bottomQuad2.boundingBox();
 
-    expect(Math.round(quad3Box!.y + quad3Box!.height)).toBe(Math.round(mainBox!.y + mainBox!.height));
-    expect(Math.round(quad4Box!.y + quad4Box!.height)).toBe(Math.round(mainBox!.y + mainBox!.height));
+    expect(Math.round(b1Box!.y + b1Box!.height)).toBe(Math.round(mainBox!.y + mainBox!.height));
+    expect(Math.round(b2Box!.y + b2Box!.height)).toBe(Math.round(mainBox!.y + mainBox!.height));
+  });
+
+  test('quadrants in 2x2 grid layout can be folded by clicking header, letting sibling expand', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+
+    await page.route(/\/api\/charts$/, async (route) => {
+      await route.fulfill({
+        status: 200, contentType: 'application/json',
+        headers: { 'access-control-allow-origin': '*' },
+        body: JSON.stringify([{ id: 'chart-fold', name: 'Fold Board', createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z', isReadOnly: false, itemCount: 0 }]),
+      });
+    });
+    await page.route(/\/api\/charts\/chart-fold$/, async (route) => {
+      await route.fulfill({
+        status: 200, contentType: 'application/json',
+        headers: { 'access-control-allow-origin': '*' },
+        body: JSON.stringify({
+          id: 'chart-fold', name: 'Fold Board', createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z',
+          isReadOnly: false, quadrants: { urgentImportant: [], importantNotUrgent: [], urgentNotImportant: [], notUrgentNotImportant: [] },
+        }),
+      });
+    });
+
+    await page.goto('/');
+
+    const doHeader = page.locator('#quadrant-header-urgentImportant');
+    const doQuadrant = page.locator('.grid-column').first().locator('app-quadrant').first();
+    const delegateQuadrant = page.locator('.grid-column').first().locator('app-quadrant').last();
+    const scheduleQuadrant = page.locator('.grid-column').last().locator('app-quadrant').first();
+
+    await expect(doHeader).toBeVisible();
+
+    // Initially both Do and Delegate are roughly equal in height (around 380px)
+    const initialDoBox = await doQuadrant.boundingBox();
+    const initialDelegateBox = await delegateQuadrant.boundingBox();
+    const initialScheduleBox = await scheduleQuadrant.boundingBox();
+
+    expect(Math.abs(initialDoBox!.height - initialDelegateBox!.height)).toBeLessThan(5);
+
+    // Click Do header to fold it
+    await doHeader.click();
+
+    // Do should collapse to 38px
+    await expect(async () => {
+      const foldedDoBox = await doQuadrant.boundingBox();
+      expect(foldedDoBox!.height).toBe(38);
+    }).toPass();
+
+    // Delegate should expand to fill the remaining column height (> 700px)
+    await expect(async () => {
+      const expandedDelegateBox = await delegateQuadrant.boundingBox();
+      expect(expandedDelegateBox!.height).toBeGreaterThan(700);
+    }).toPass();
+
+    // Sibling column (Schedule) should remain unaffected (~380px)
+    const currentScheduleBox = await scheduleQuadrant.boundingBox();
+    expect(Math.abs(currentScheduleBox!.height - initialScheduleBox!.height)).toBeLessThan(5);
+
+    // Click Do header again to unfold
+    await doHeader.click();
+
+    // Do should restore to roughly equal height
+    await expect(async () => {
+      const restoredDoBox = await doQuadrant.boundingBox();
+      expect(Math.abs(restoredDoBox!.height - initialDoBox!.height)).toBeLessThan(5);
+    }).toPass();
+  });
+
+  test('quadrants in vertical layout fold vertically into slim strip when clicking header', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+
+    await page.route(/\/api\/charts$/, async (route) => {
+      await route.fulfill({
+        status: 200, contentType: 'application/json',
+        headers: { 'access-control-allow-origin': '*' },
+        body: JSON.stringify([{ id: 'chart-fold', name: 'Fold Board', createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z', isReadOnly: false, itemCount: 0 }]),
+      });
+    });
+    await page.route(/\/api\/charts\/chart-fold$/, async (route) => {
+      await route.fulfill({
+        status: 200, contentType: 'application/json',
+        headers: { 'access-control-allow-origin': '*' },
+        body: JSON.stringify({
+          id: 'chart-fold', name: 'Fold Board', createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z',
+          isReadOnly: false, quadrants: { urgentImportant: [], importantNotUrgent: [], urgentNotImportant: [], notUrgentNotImportant: [] },
+        }),
+      });
+    });
+
+    await page.goto('/');
+
+    // Switch to vertical layout
+    const toggleLayoutBtn = page.locator('#btn-toggle-layout');
+    await toggleLayoutBtn.click();
+
+    const doHeader = page.locator('#quadrant-header-urgentImportant');
+    const scheduleHeader = page.locator('#quadrant-header-importantNotUrgent');
+    await expect(doHeader).toBeVisible();
+
+    const initialScheduleBox = await scheduleHeader.boundingBox();
+
+    // Click Do header to fold
+    await doHeader.click();
+
+    // Do should now show vertical strip (#quadrant-strip-urgentImportant)
+    const doStrip = page.locator('#quadrant-strip-urgentImportant');
+    await expect(doStrip).toBeVisible();
+
+    await expect(async () => {
+      const stripBox = await doStrip.boundingBox();
+      expect(stripBox!.width).toBeLessThanOrEqual(44);
+      expect(stripBox!.width).toBeGreaterThanOrEqual(40);
+      // Height of vertical strip should span full height
+      expect(stripBox!.height).toBeGreaterThan(700);
+
+      // Strip label should be vertically aligned to the top (under icon), not in the middle
+      const labelBox = await doStrip.locator('.strip-label').boundingBox();
+      expect(labelBox!.y - stripBox!.y).toBeLessThan(80);
+
+      // Strip count should also be on top, right after the label, and rotated
+      const countBox = await doStrip.locator('.strip-count').boundingBox();
+      expect(countBox!.y).toBeGreaterThan(labelBox!.y);
+      expect(countBox!.y - stripBox!.y).toBeLessThan(160);
+      const writingMode = await doStrip.locator('.strip-count').evaluate((el) => getComputedStyle(el).writingMode);
+      expect(writingMode).toBe('vertical-rl');
+    }).toPass();
+
+    // Remaining columns should have expanded horizontally (Schedule width increases)
+    await expect(async () => {
+      const expandedScheduleBox = await scheduleHeader.boundingBox();
+      expect(expandedScheduleBox!.width).toBeGreaterThan(initialScheduleBox!.width);
+    }).toPass();
+
+    // Clicking the vertical strip should unfold it
+    await doStrip.click();
+    await expect(doHeader).toBeVisible();
+
+    await expect(async () => {
+      const restoredDoBox = await doHeader.boundingBox();
+      expect(restoredDoBox!.width).toBeGreaterThan(150);
+    }).toPass();
+  });
+
+  test('left sidebar can be folded by clicking header, collapsing into slim vertical strip', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+
+    await page.route(/\/api\/charts$/, async (route) => {
+      await route.fulfill({
+        status: 200, contentType: 'application/json',
+        headers: { 'access-control-allow-origin': '*' },
+        body: JSON.stringify([{ id: 'chart-sidebar-fold', name: 'Fold Board', createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z', isReadOnly: false, itemCount: 0 }]),
+      });
+    });
+    await page.route(/\/api\/charts\/chart-sidebar-fold$/, async (route) => {
+      await route.fulfill({
+        status: 200, contentType: 'application/json',
+        headers: { 'access-control-allow-origin': '*' },
+        body: JSON.stringify({
+          id: 'chart-sidebar-fold', name: 'Fold Board', createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z',
+          isReadOnly: false, quadrants: { urgentImportant: [], importantNotUrgent: [], urgentNotImportant: [], notUrgentNotImportant: [] },
+        }),
+      });
+    });
+
+    await page.goto('/');
+
+    const sidebar = page.locator('#chart-sidebar');
+    const sidebarHeader = page.locator('#sidebar-header');
+    const firstQuadrant = page.locator('.quadrant').first();
+
+    await expect(sidebarHeader).toBeVisible();
+    const initialSidebarBox = await sidebar.boundingBox();
+    expect(initialSidebarBox!.width).toBe(240);
+
+    const initialQuadrantBox = await firstQuadrant.boundingBox();
+
+    // Click sidebar header to fold
+    await sidebarHeader.click();
+
+    // Sidebar should collapse to ~44px
+    const sidebarStrip = page.locator('#sidebar-strip');
+    await expect(sidebarStrip).toBeVisible();
+
+    await expect(async () => {
+      const foldedBox = await sidebar.boundingBox();
+      expect(foldedBox!.width).toBeLessThanOrEqual(44);
+      expect(foldedBox!.width).toBeGreaterThanOrEqual(40);
+
+      // Strip label should be top aligned
+      const labelBox = await sidebarStrip.locator('.strip-label').boundingBox();
+      expect(labelBox!.y - foldedBox!.y).toBeLessThan(80);
+    }).toPass();
+
+    // Main content / quadrants should expand horizontally
+    await expect(async () => {
+      const expandedQuadrantBox = await firstQuadrant.boundingBox();
+      expect(expandedQuadrantBox!.width).toBeGreaterThan(initialQuadrantBox!.width);
+    }).toPass();
+
+    // Click strip to unfold
+    await sidebarStrip.click();
+    await expect(sidebarHeader).toBeVisible();
+
+    await expect(async () => {
+      const restoredBox = await sidebar.boundingBox();
+      expect(restoredBox!.width).toBe(240);
+    }).toPass();
   });
 });

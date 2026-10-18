@@ -10,6 +10,9 @@ import { ACTION_ICONS } from '../../constants/icons.constants';
   imports: [FormsModule],
   templateUrl: './chart-list.html',
   styleUrl: './chart-list.scss',
+  host: {
+    '[class.is-folded]': 'isFolded',
+  },
 })
 export class ChartList {
   readonly ACTION_ICONS = ACTION_ICONS;
@@ -18,6 +21,7 @@ export class ChartList {
   @Input() deletingChartIdProgress: string | null = null;
   @Input() layoutMode: 'grid' | 'vertical' = 'grid';
   @Input() filterActiveOnly = false;
+  @Input() isFolded = false;
   
   @Output() filterActiveOnlyChange = new EventEmitter<boolean>();
   @Output() selectChart = new EventEmitter<string>();
@@ -26,6 +30,12 @@ export class ChartList {
   @Output() deleteChart = new EventEmitter<string>();
   @Output() refreshCharts = new EventEmitter<void>();
   @Output() toggleLayoutMode = new EventEmitter<void>();
+  @Output() toggleFold = new EventEmitter<void>();
+
+  onToggleFold(event?: Event): void {
+    event?.stopPropagation();
+    this.toggleFold.emit();
+  }
 
   newChartName = '';
   isCreating = false;

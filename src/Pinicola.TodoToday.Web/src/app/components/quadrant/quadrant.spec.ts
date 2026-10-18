@@ -47,11 +47,12 @@ describe('QuadrantComponent', () => {
     expect(component.dropListId).toBe('quadrant-urgentImportant');
   });
 
-  it('should calculate activeCount, totalCount, and itemCountDisplay correctly', () => {
+  it('should calculate activeCount, completedCount, totalCount, and itemCountDisplay correctly', () => {
     expect(component.activeCount).toBe(1);
+    expect(component.completedCount).toBe(0);
     expect(component.totalCount).toBe(1);
     expect(component.itemCountDisplay).not.toBe('1/10');
-    expect(component.itemCountDisplay).toBe('1/1');
+    expect(component.itemCountDisplay).toBe('0/1');
 
     component.items = [
       { id: '1', title: 'A', description: '', status: TodoItemStatus.Active, isStarted: false, sortOrder: 0, createdAt: '', updatedAt: '' },
@@ -59,8 +60,9 @@ describe('QuadrantComponent', () => {
       { id: '3', title: 'C', description: '', status: TodoItemStatus.Postponed, isStarted: false, sortOrder: 2, createdAt: '', updatedAt: '' },
     ];
     expect(component.activeCount).toBe(1);
+    expect(component.completedCount).toBe(2);
     expect(component.totalCount).toBe(3);
-    expect(component.itemCountDisplay).toBe('1/3');
+    expect(component.itemCountDisplay).toBe('2/3');
   });
   describe('filteredItems', () => {
     const testItems: TodoItem[] = [
