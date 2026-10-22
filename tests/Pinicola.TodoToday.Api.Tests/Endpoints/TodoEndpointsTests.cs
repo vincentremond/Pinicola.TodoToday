@@ -130,7 +130,7 @@ public class TodoEndpointsTests
         // Act
         var updateResponse = await _client.PutAsJsonAsync(
             $"/api/charts/{chart.Id}/items/{item!.Id}",
-            new { Status = "Done" });
+            new { Status = "done" });
         updateResponse.EnsureSuccessStatusCode();
         var updated = await updateResponse.Content.ReadFromJsonAsync<TodoItem>();
 

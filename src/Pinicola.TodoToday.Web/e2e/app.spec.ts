@@ -48,7 +48,7 @@ test.describe('Todo Today Web Application E2E', () => {
                 id: 'item-1',
                 title: 'Urgent Work Task',
                 description: '',
-                status: 'Active',
+                status: 'active',
                 sortOrder: 0,
                 createdAt: '2026-01-01T00:00:00Z',
                 updatedAt: '2026-01-01T00:00:00Z',
@@ -263,7 +263,7 @@ test.describe('Todo Today Web Application E2E', () => {
                     id: 'item-new',
                     title: 'New Quadrant Task',
                     description: '',
-                    status: 'Active',
+                    status: 'active',
                     sortOrder: 0,
                     createdAt: '2026-01-01T00:00:00Z',
                     updatedAt: '2026-01-01T00:00:00Z',
@@ -291,7 +291,7 @@ test.describe('Todo Today Web Application E2E', () => {
           body: JSON.stringify({
             id: 'item-new',
             title: payload.title,
-            status: 'Active',
+            status: 'active',
             sortOrder: 0,
             createdAt: '2026-01-01T00:00:00Z',
             updatedAt: '2026-01-01T00:00:00Z',
@@ -385,7 +385,7 @@ test.describe('Todo Today Web Application E2E', () => {
       id: `item-${i + 1}`,
       title: `Task #${i + 1} - A long descriptive title to fill quadrant height`,
       description: '',
-      status: 'Active',
+      status: 'active',
       sortOrder: i,
       createdAt: '2026-01-01T00:00:00Z',
       updatedAt: '2026-01-01T00:00:00Z',
@@ -527,7 +527,7 @@ test.describe('Todo Today Web Application E2E', () => {
                 id: 'item-1',
                 title: 'Active Task Item',
                 description: '',
-                status: 'Active',
+                status: 'active',
                 sortOrder: 0,
                 createdAt: '2026-01-01T00:00:00Z',
                 updatedAt: '2026-01-01T00:00:00Z',
@@ -536,7 +536,7 @@ test.describe('Todo Today Web Application E2E', () => {
                 id: 'item-2',
                 title: 'Done Task Item',
                 description: '',
-                status: 'Done',
+                status: 'done',
                 sortOrder: 1,
                 createdAt: '2026-01-01T00:00:00Z',
                 updatedAt: '2026-01-01T00:00:00Z',
@@ -545,7 +545,7 @@ test.describe('Todo Today Web Application E2E', () => {
                 id: 'item-3',
                 title: 'Postponed Task Item',
                 description: '',
-                status: 'Postponed',
+                status: 'postponed',
                 sortOrder: 2,
                 createdAt: '2026-01-01T00:00:00Z',
                 updatedAt: '2026-01-01T00:00:00Z',
@@ -554,7 +554,7 @@ test.describe('Todo Today Web Application E2E', () => {
                 id: 'item-4',
                 title: 'Cancelled Task Item',
                 description: '',
-                status: 'Cancelled',
+                status: 'cancelled',
                 sortOrder: 3,
                 createdAt: '2026-01-01T00:00:00Z',
                 updatedAt: '2026-01-01T00:00:00Z',
@@ -595,7 +595,7 @@ test.describe('Todo Today Web Application E2E', () => {
       id: `vertical-item-${i + 1}`,
       title: `Vertical Task #${i + 1} - Long task description to test vertical column scrollbar`,
       description: '',
-      status: 'Active',
+      status: 'active',
       sortOrder: i,
       createdAt: '2026-01-01T00:00:00Z',
       updatedAt: '2026-01-01T00:00:00Z',
@@ -666,7 +666,7 @@ test.describe('Todo Today Web Application E2E', () => {
   });
 
   test('should preserve task position when marked as postponed', async ({ page }) => {
-    let item1Status = 'Active';
+    let item1Status = 'active';
 
     await page.route(/\/api\/charts$/, async (route) => {
       await route.fulfill({
@@ -710,7 +710,7 @@ test.describe('Todo Today Web Application E2E', () => {
                 id: 'item-2',
                 title: 'Second Task',
                 description: '',
-                status: 'Active',
+                status: 'active',
                 sortOrder: 1,
                 createdAt: '2026-01-01T00:00:00Z',
                 updatedAt: '2026-01-01T00:00:00Z',
@@ -726,7 +726,7 @@ test.describe('Todo Today Web Application E2E', () => {
 
     await page.route(/\/api\/charts\/chart-1\/items\/item-1$/, async (route) => {
       if (route.request().method() === 'PUT') {
-        item1Status = 'Postponed';
+        item1Status = 'postponed';
         await route.fulfill({
           status: 200,
           contentType: 'application/json',
@@ -735,7 +735,7 @@ test.describe('Todo Today Web Application E2E', () => {
             id: 'item-1',
             title: 'First Task',
             description: '',
-            status: 'Postponed',
+            status: 'postponed',
             sortOrder: 0,
             createdAt: '2026-01-01T00:00:00Z',
             updatedAt: '2026-01-01T00:00:00Z',
@@ -784,8 +784,8 @@ test.describe('Todo Today Web Application E2E', () => {
           updatedAt: '2026-01-01T00:00:00Z',
           isReadOnly: false, quadrants: {
             urgentImportant: [
-              { id: 'item-1', title: 'Active Task', description: '', status: 'Active', sortOrder: 0, createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z' },
-              { id: 'item-2', title: 'Postponed Task', description: '', status: 'Postponed', sortOrder: 1, createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z' }
+              { id: 'item-1', title: 'Active Task', description: '', status: 'active', sortOrder: 0, createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z' },
+              { id: 'item-2', title: 'Postponed Task', description: '', status: 'postponed', sortOrder: 1, createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z' }
             ],
             importantNotUrgent: [],
             urgentNotImportant: [],
@@ -856,7 +856,7 @@ test.describe('Todo Today Web Application E2E', () => {
                 id: 'item-1',
                 title: 'Buy groceries',
                 description: '',
-                status: 'Active',
+                status: 'active',
                 sortOrder: 0,
                 createdAt: '2026-01-01T00:00:00Z',
                 updatedAt: '2026-01-01T00:00:00Z',
@@ -865,7 +865,7 @@ test.describe('Todo Today Web Application E2E', () => {
                 id: 'item-2',
                 title: 'Call John',
                 description: '',
-                status: 'Active',
+                status: 'active',
                 sortOrder: 1,
                 createdAt: '2026-01-01T00:00:00Z',
                 updatedAt: '2026-01-01T00:00:00Z',
@@ -917,7 +917,7 @@ test.describe('Todo Today Web Application E2E', () => {
   });
 
   test('should un-postpone task back to active when clicking postpone on an already postponed task', async ({ page }) => {
-    let itemStatus = 'Postponed';
+    let itemStatus = 'postponed';
 
     await page.route(/\/api\/charts$/, async (route) => {
       await route.fulfill({
@@ -969,8 +969,8 @@ test.describe('Todo Today Web Application E2E', () => {
     await page.route(/\/api\/charts\/chart-1\/items\/item-1$/, async (route) => {
       if (route.request().method() === 'PUT') {
         const payload = route.request().postDataJSON();
-        expect(payload.status).toBe('Active'); // Revert to Active
-        itemStatus = 'Active';
+        expect(payload.status).toBe('active'); // Revert to Active
+        itemStatus = 'active';
         await route.fulfill({
           status: 200,
           contentType: 'application/json',
@@ -979,7 +979,7 @@ test.describe('Todo Today Web Application E2E', () => {
             id: 'item-1',
             title: 'Postponed Task Item',
             description: '',
-            status: 'Active',
+            status: 'active',
             sortOrder: 0,
             createdAt: '2026-01-01T00:00:00Z',
             updatedAt: '2026-01-01T00:00:00Z',
@@ -1037,7 +1037,7 @@ test.describe('Todo Today Web Application E2E', () => {
                 id: 'item-1',
                 title: 'Started Task Item',
                 description: '',
-                status: 'Active',
+                status: 'active',
                 isStarted: itemIsStarted,
                 sortOrder: 0,
                 createdAt: '2026-01-01T00:00:00Z',
@@ -1065,7 +1065,7 @@ test.describe('Todo Today Web Application E2E', () => {
             id: 'item-1',
             title: 'Started Task Item',
             description: '',
-            status: 'Active',
+            status: 'active',
             isStarted: itemIsStarted,
             sortOrder: 0,
             createdAt: '2026-01-01T00:00:00Z',

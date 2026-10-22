@@ -703,10 +703,10 @@
       },
       "TodoItemStatus": {
         "enum": [
-          "Active",
-          "Postponed",
-          "Cancelled",
-          "Done"
+          "active",
+          "postponed",
+          "cancelled",
+          "done"
         ],
         "type": "string"
       },

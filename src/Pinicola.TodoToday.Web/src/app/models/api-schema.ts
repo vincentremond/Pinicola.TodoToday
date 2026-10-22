@@ -548,7 +548,7 @@ export interface components {
             isStarted: boolean;
         };
         /** @enum {string} */
-        TodoItemStatus: "Active" | "Postponed" | "Cancelled" | "Done";
+        TodoItemStatus: "active" | "postponed" | "cancelled" | "done";
         UpdateChartRequest: {
             name: string | null;
         };

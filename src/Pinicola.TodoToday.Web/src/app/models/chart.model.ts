@@ -1,8 +1,8 @@
 export enum TodoItemStatus {
-  Active = 'Active',
-  Done = 'Done',
-  Cancelled = 'Cancelled',
-  Postponed = 'Postponed',
+  Active = 'active',
+  Done = 'done',
+  Cancelled = 'cancelled',
+  Postponed = 'postponed',
 }
 
 export enum QuadrantType {

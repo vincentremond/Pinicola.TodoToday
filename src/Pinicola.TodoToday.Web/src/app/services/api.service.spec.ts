@@ -191,7 +191,7 @@ describe('ApiService', () => {
     expect(req.request.method).toBe('PUT');
     expect(req.request.body).toEqual({
       title: 'Updated Task',
-      status: 'Done',
+      status: TodoItemStatus.Done,
     });
     req.flush(mockItem);
   });

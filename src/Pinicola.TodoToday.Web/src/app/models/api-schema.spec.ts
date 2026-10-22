@@ -34,7 +34,7 @@ describe('OpenAPI Schema Contract Verification', () => {
       TodoItemStatus.Postponed,
     ];
 
-    const validApiStatuses: ApiTodoItemStatus[] = ['Active', 'Done', 'Cancelled', 'Postponed'];
+    const validApiStatuses: ApiTodoItemStatus[] = ['active', 'done', 'cancelled', 'postponed'];
 
     expect(frontendStatuses).toEqual(validApiStatuses);
   });
