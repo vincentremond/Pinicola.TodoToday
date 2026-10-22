@@ -6,13 +6,23 @@ using Pinicola.TodoToday.Api.Services;
 using Pinicola.TodoToday.Api.UseCases;
 using Serilog;
 
-Log.Logger = new LoggerConfiguration()
-    .WriteTo.Console()
-    .CreateLogger();
-
 var filteredArgs = args.Where(a => a != "--generate-openapi").ToArray();
 var builder = WebApplication.CreateBuilder(filteredArgs);
 builder.AddServiceDefaults();
+
+var logPath = builder.Configuration["Serilog:FilePath"]
+    ?? Path.Combine(builder.Environment.ContentRootPath, "logs", "api-.log");
+
+Log.Logger = new LoggerConfiguration()
+    .ReadFrom.Configuration(builder.Configuration)
+    .Enrich.FromLogContext()
+    .WriteTo.Console()
+    .WriteTo.File(
+        path: logPath,
+        rollingInterval: RollingInterval.Day,
+        retainedFileCountLimit: 7,
+        shared: true)
+    .CreateLogger();
 
 builder.Host.UseSerilog();
 
@@ -71,23 +81,30 @@ app.MapGet("/", () => Results.Redirect("/swagger"));
 app.MapChartEndpoints();
 app.MapTodoEndpoints();
 
-if (args.Contains("--generate-openapi"))
+try
 {
-    await app.StartAsync();
-    var swaggerProvider = app.Services.GetRequiredService<Swashbuckle.AspNetCore.Swagger.ISwaggerProvider>();
-    var swaggerDoc = swaggerProvider.GetSwagger("v1", null, null);
-    using var writer = new StringWriter();
-    var jsonWriter = new Microsoft.OpenApi.OpenApiJsonWriter(writer);
-    swaggerDoc.SerializeAsV3(jsonWriter);
-    var json = writer.ToString();
-    var outputPath = Path.GetFullPath(Path.Combine(builder.Environment.ContentRootPath, "..", "openapi.json"));
-    File.WriteAllText(outputPath, json);
-    Console.WriteLine($"[OpenAPI] Published openapi definition to {outputPath}");
-    await app.StopAsync();
-    return;
-}
+    if (args.Contains("--generate-openapi"))
+    {
+        await app.StartAsync();
+        var swaggerProvider = app.Services.GetRequiredService<Swashbuckle.AspNetCore.Swagger.ISwaggerProvider>();
+        var swaggerDoc = swaggerProvider.GetSwagger("v1", null, null);
+        using var writer = new StringWriter();
+        var jsonWriter = new Microsoft.OpenApi.OpenApiJsonWriter(writer);
+        swaggerDoc.SerializeAsV3(jsonWriter);
+        var json = writer.ToString();
+        var outputPath = Path.GetFullPath(Path.Combine(builder.Environment.ContentRootPath, "..", "openapi.json"));
+        File.WriteAllText(outputPath, json);
+        Console.WriteLine($"[OpenAPI] Published openapi definition to {outputPath}");
+        await app.StopAsync();
+        return;
+    }
 
-app.Run();
+    app.Run();
+}
+finally
+{
+    Log.CloseAndFlush();
+}
 
 // Make Program accessible for integration tests
 namespace Pinicola.TodoToday.Api
