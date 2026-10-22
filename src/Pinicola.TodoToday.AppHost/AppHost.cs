@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using Microsoft.Extensions.Hosting;
 using Serilog;
 
@@ -38,17 +37,6 @@ var app = builder.Build();
 try
 {
     await app.StartAsync();
-
-    // Automatically open the web app in the default browser when double-clicked
-    try
-    {
-        Process.Start(new ProcessStartInfo("http://localhost:4300") { UseShellExecute = true });
-    }
-    catch (Exception ex)
-    {
-        Log.Error(ex, "An error occurred while opening the web app");
-    }
-
     await app.WaitForShutdownAsync();
 }
 catch (Exception ex)
