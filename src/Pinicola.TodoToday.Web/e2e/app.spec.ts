@@ -1084,7 +1084,7 @@ test.describe('Todo Today Web Application E2E', () => {
 
     // Initially not started
     await expect(card).not.toHaveClass(/is-started/);
-    
+
     // Hover to show actions and click play
     await card.hover();
     await expect(playBtn).toHaveText(/\u{f040a}/u);

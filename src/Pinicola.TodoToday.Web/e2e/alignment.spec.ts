@@ -207,7 +207,7 @@ test.describe('Todo Today Layout Alignment', () => {
 
     // The gap between Q1 and Q2
     const quadrantGap = q2Box!.x - (q1Box!.x + q1Box!.width);
-    
+
     // Left margin of the sidebar (from screen edge)
     const sidebarLeftMargin = sidebarBox!.x;
 

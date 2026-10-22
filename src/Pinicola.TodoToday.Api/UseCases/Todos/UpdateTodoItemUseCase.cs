@@ -41,7 +41,7 @@ public class UpdateTodoItemUseCase(IChartStorageService storage) : IUpdateTodoIt
         var now = DateTimeOffset.UtcNow;
         var newStatus = request.Status ?? item.Status;
         var newIsStarted = request.IsStarted ?? item.IsStarted;
-        
+
         if (newStatus == TodoItemStatus.Done)
         {
             newIsStarted = false;

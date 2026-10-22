@@ -1,4 +1,11 @@
-import { Component, OnInit, ChangeDetectorRef, HostListener, ViewChild, ElementRef } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  ChangeDetectorRef,
+  HostListener,
+  ViewChild,
+  ElementRef,
+} from '@angular/core';
 import { Location } from '@angular/common';
 import { ApiService } from './services/api.service';
 import {
@@ -25,9 +32,10 @@ export class App implements OnInit {
   activeChart: Chart | null = null;
   loading = false;
   error: string | null = null;
-  layoutMode: 'grid' | 'vertical' = (localStorage.getItem('todo_today_layout') as 'grid' | 'vertical') || 'grid';
+  layoutMode: 'grid' | 'vertical' =
+    (localStorage.getItem('todo_today_layout') as 'grid' | 'vertical') || 'grid';
   isSidebarFolded: boolean = localStorage.getItem('todo_today_sidebar_folded') === 'true';
-  
+
   searchQuery: string = '';
   isSearchVisible: boolean = false;
   filterActiveOnly: boolean = false;
@@ -40,7 +48,9 @@ export class App implements OnInit {
       ...(this.activeChart.quadrants.urgentNotImportant || []),
       ...(this.activeChart.quadrants.notUrgentNotImportant || []),
     ];
-    return items.length > 0 && items.every((i) => (i.status || '').toString().toLowerCase() !== 'active');
+    return (
+      items.length > 0 && items.every((i) => (i.status || '').toString().toLowerCase() !== 'active')
+    );
   }
 
   @ViewChild('searchInput') searchInput?: ElementRef<HTMLInputElement>;
@@ -94,7 +104,7 @@ export class App implements OnInit {
   constructor(
     private api: ApiService,
     private location: Location,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
   ) {}
 
   ngOnInit(): void {
@@ -117,7 +127,7 @@ export class App implements OnInit {
 
   private getChartIdFromUrl(): string | null {
     const path = this.location.path();
-    const match = path.match(/\/chart\/([^\/]+)/);
+    const match = path.match(/\/chart\/([^/]+)/);
     return match ? match[1] : null;
   }
 
@@ -127,8 +137,7 @@ export class App implements OnInit {
     this.api.listCharts().subscribe({
       next: (charts) => {
         this.charts = charts || [];
-        const initialExists =
-          initialChartId && this.charts.some((c) => c.id === initialChartId);
+        const initialExists = initialChartId && this.charts.some((c) => c.id === initialChartId);
         if (initialExists) {
           this.fetchChart(initialChartId!, false);
         } else if (this.charts.length > 0) {
@@ -161,8 +170,6 @@ export class App implements OnInit {
   selectChart(id: string): void {
     this.fetchChart(id, true);
   }
-
-
 
   createChart(name: string): void {
     this.api.createChart({ name }).subscribe({
@@ -305,7 +312,12 @@ export class App implements OnInit {
     }
   }
 
-  private fetchChart(id: string, updateUrl: boolean, showLoadingSpinner = true, onFetched?: () => void): void {
+  private fetchChart(
+    id: string,
+    updateUrl: boolean,
+    showLoadingSpinner = true,
+    onFetched?: () => void,
+  ): void {
     if (showLoadingSpinner) {
       this.loading = true;
     }

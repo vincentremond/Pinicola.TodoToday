@@ -2,12 +2,20 @@
   @if (layoutMode === 'grid') {
     <div class="board-grid layout-grid">
       <div class="grid-column">
-        <ng-container *ngTemplateOutlet="quadrantTemplate; context: { $implicit: quadrantConfigs[0] }" />
-        <ng-container *ngTemplateOutlet="quadrantTemplate; context: { $implicit: quadrantConfigs[2] }" />
+        <ng-container
+          *ngTemplateOutlet="quadrantTemplate; context: { $implicit: quadrantConfigs[0] }"
+        />
+        <ng-container
+          *ngTemplateOutlet="quadrantTemplate; context: { $implicit: quadrantConfigs[2] }"
+        />
       </div>
       <div class="grid-column">
-        <ng-container *ngTemplateOutlet="quadrantTemplate; context: { $implicit: quadrantConfigs[1] }" />
-        <ng-container *ngTemplateOutlet="quadrantTemplate; context: { $implicit: quadrantConfigs[3] }" />
+        <ng-container
+          *ngTemplateOutlet="quadrantTemplate; context: { $implicit: quadrantConfigs[1] }"
+        />
+        <ng-container
+          *ngTemplateOutlet="quadrantTemplate; context: { $implicit: quadrantConfigs[3] }"
+        />
       </div>
     </div>
   } @else {
@@ -39,5 +47,6 @@
     (updateItemStarted)="onUpdateItemStarted($event.itemId, $event.isStarted)"
     (updateItemTitle)="onUpdateItemTitle($event.itemId, $event.title)"
     (deleteItem)="onDeleteItem($event)"
-    (moveItemToBottom)="onMoveItemToBottom(config.key, $event)" />
+    (moveItemToBottom)="onMoveItemToBottom(config.key, $event)"
+  />
 </ng-template>

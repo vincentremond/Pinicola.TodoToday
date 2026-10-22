@@ -17,13 +17,13 @@ export class NetworkStatusService {
   private readonly logsSignal = signal<NetworkRequestLog[]>([]);
 
   readonly logs = computed(() => this.logsSignal());
-  readonly pendingCount = computed(() =>
-    this.logsSignal().filter((r) => r.status === 'pending').length
+  readonly pendingCount = computed(
+    () => this.logsSignal().filter((r) => r.status === 'pending').length,
   );
   readonly latestLog = computed(() => this.logsSignal()[0] || null);
 
   startRequest(id: string, method: string, url: string): void {
-    const shortUrl = url.replace(/^https?:\/\/[^\/]+/, '');
+    const shortUrl = url.replace(/^https?:\/\/[^/]+/, '');
     const newLog: NetworkRequestLog = {
       id,
       method,
@@ -49,7 +49,7 @@ export class NetworkStatusService {
           };
         }
         return log;
-      })
+      }),
     );
   }
 
@@ -66,7 +66,7 @@ export class NetworkStatusService {
           };
         }
         return log;
-      })
+      }),
     );
   }
 

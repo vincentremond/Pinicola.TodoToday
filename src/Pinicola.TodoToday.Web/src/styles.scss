@@ -31,7 +31,8 @@
   --shadow-glow: 0 0 20px rgba(167, 139, 250, 0.15);
 
   // Typography
-  --font-family: 'Inter', 'Symbols Nerd Font', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-family:
+    'Inter', 'Symbols Nerd Font', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-size-xs: 0.7rem;
   --font-size-sm: 0.8rem;
   --font-size-md: 0.9rem;
@@ -51,17 +52,23 @@
 
 // === Reset & Base ===
 
-*, *::before, *::after {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
 }
 
-button, input, textarea, select {
+button,
+input,
+textarea,
+select {
   font-family: inherit;
 }
 
-html, body {
+html,
+body {
   height: 100%;
   overflow: hidden;
 }

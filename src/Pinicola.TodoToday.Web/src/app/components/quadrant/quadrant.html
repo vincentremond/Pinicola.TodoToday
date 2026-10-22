@@ -3,8 +3,8 @@
   [style.--accent]="config.accentColor"
   [style.--accent-rgb]="config.accentColorRgb"
   [class.folded-vertical]="isFolded && layoutMode === 'vertical'"
-  [class.folded-grid]="isFolded && layoutMode === 'grid'">
-
+  [class.folded-grid]="isFolded && layoutMode === 'grid'"
+>
   <!-- Vertical Folded Strip (active when folded in vertical layout) -->
   <div
     class="quadrant-vertical-strip"
@@ -16,10 +16,15 @@
     [title]="'Click to unfold ' + config.label"
     (click)="onToggleFold()"
     (keydown.enter)="onToggleFold()"
-    (keydown.space)="onToggleFold()">
+    (keydown.space)="onToggleFold()"
+  >
     <span class="strip-icon" [style.color]="config.accentColor">{{ config.icon }}</span>
     <span class="strip-label" [style.color]="config.accentColor">{{ config.label }}</span>
-    <span class="strip-count" [attr.aria-label]="completedCount + ' completed out of ' + totalCount + ' total tasks'">{{ itemCountDisplay }}</span>
+    <span
+      class="strip-count"
+      [attr.aria-label]="completedCount + ' completed out of ' + totalCount + ' total tasks'"
+      >{{ itemCountDisplay }}</span
+    >
   </div>
 
   <!-- Standard Quadrant Content -->
@@ -35,14 +40,19 @@
       [title]="(isFolded ? 'Click to unfold ' : 'Click to fold ') + config.label"
       (click)="onToggleFold()"
       (keydown.enter)="onToggleFold()"
-      (keydown.space)="onToggleFold()">
+      (keydown.space)="onToggleFold()"
+    >
       <div class="quadrant-title-row">
         <span class="quadrant-icon">{{ config.icon }}</span>
         <div class="quadrant-titles">
           <h2 class="quadrant-label">{{ config.label }}</h2>
           <span class="quadrant-subtitle">{{ config.subtitle }}</span>
         </div>
-        <span class="item-count" [attr.aria-label]="completedCount + ' completed out of ' + totalCount + ' total tasks'">{{ itemCountDisplay }}</span>
+        <span
+          class="item-count"
+          [attr.aria-label]="completedCount + ' completed out of ' + totalCount + ' total tasks'"
+          >{{ itemCountDisplay }}</span
+        >
         <span class="fold-indicator" [class.is-folded]="isFolded" aria-hidden="true"></span>
       </div>
     </div>
@@ -56,8 +66,8 @@
       [cdkDropListData]="filteredItems"
       [cdkDropListConnectedTo]="connectedDropLists"
       [cdkDropListDisabled]="!!searchQuery || filterActiveOnly || isReadOnly || isFolded"
-      (cdkDropListDropped)="onDrop($event)">
-
+      (cdkDropListDropped)="onDrop($event)"
+    >
       @for (item of filteredItems; track item.id) {
         <app-todo-item
           cdkDrag
@@ -70,7 +80,8 @@
           (updateTitle)="onUpdateTitle(item.id, $event)"
           (toggleStarted)="onToggleStarted(item)"
           (deleteItem)="onDeleteItem(item.id)"
-          (moveToBottom)="onMoveItemToBottom(item)" />
+          (moveToBottom)="onMoveItemToBottom(item)"
+        />
       }
 
       @if (items.length === 0 && !isAdding && !searchQuery) {
@@ -99,12 +110,14 @@
             (keydown)="onKeydown($event)"
             (blur)="confirmAdd()"
             placeholder="What needs to be done?"
-            [attr.aria-label]="'New item title for ' + config.label" />
+            [attr.aria-label]="'New item title for ' + config.label"
+          />
         } @else {
           <button
             class="btn-add-item"
             [id]="'btn-add-item-' + config.key"
-            (click)="startAdd($event)">
+            (click)="startAdd($event)"
+          >
             <span class="plus">+</span> Add item
           </button>
         }

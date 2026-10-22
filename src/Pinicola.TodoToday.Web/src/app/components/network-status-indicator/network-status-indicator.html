@@ -7,8 +7,8 @@
     [class.is-open]="isDrawerOpen"
     [class.is-folded]="isFolded"
     (click)="toggleDrawer()"
-    [title]="isFolded ? 'Click to expand network indicator' : 'Click to view API request history'">
-    
+    [title]="isFolded ? 'Click to expand network indicator' : 'Click to view API request history'"
+  >
     <!-- Status Icon/Dot (Always visible) -->
     @if (networkStatus.pendingCount() > 0) {
       <span class="indicator-dot pending-pulse"></span>
@@ -53,7 +53,8 @@
       class="btn-fold-toggle"
       id="btn-fold-indicator"
       (click)="toggleFold($event)"
-      [title]="isFolded ? 'Expand network indicator' : 'Fold network indicator'">
+      [title]="isFolded ? 'Expand network indicator' : 'Fold network indicator'"
+    >
       {{ isFolded ? '‹' : '›' }}
     </span>
   </button>
@@ -68,8 +69,12 @@
           <span class="log-count">({{ networkStatus.logs().length }})</span>
         </div>
         <div class="header-actions">
-          <button type="button" class="btn-clear" (click)="clearLogs($event)" title="Clear history">Clear</button>
-          <button type="button" class="btn-close" (click)="closeDrawer()" title="Close drawer">✕</button>
+          <button type="button" class="btn-clear" (click)="clearLogs($event)" title="Clear history">
+            Clear
+          </button>
+          <button type="button" class="btn-close" (click)="closeDrawer()" title="Close drawer">
+            ✕
+          </button>
         </div>
       </div>
 
@@ -81,7 +86,9 @@
             @for (log of networkStatus.logs(); track log.id) {
               <div class="log-item" [class]="getStatusClass(log.status, log.statusCode)">
                 <div class="log-header">
-                  <span class="log-method" [class]="getMethodClass(log.method)">{{ log.method }}</span>
+                  <span class="log-method" [class]="getMethodClass(log.method)">{{
+                    log.method
+                  }}</span>
                   <span class="log-url" [title]="log.url">{{ log.shortUrl }}</span>
                   <span class="log-status-badge">
                     @if (log.status === 'pending') {
@@ -94,7 +101,7 @@
                   </span>
                 </div>
                 <div class="log-details">
-                  <span class="log-time">{{ log.timestamp | date:'HH:mm:ss.SSS' }}</span>
+                  <span class="log-time">{{ log.timestamp | date: 'HH:mm:ss.SSS' }}</span>
                   @if (log.durationMs !== undefined) {
                     <span class="log-duration">{{ log.durationMs }} ms</span>
                   }

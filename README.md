@@ -54,6 +54,31 @@ npm test
 
 ---
 
+## Linting & Pre-commit
+
+The repository uses [`pre-commit`](https://pre-commit.com/) to automatically lint all sources and run unit tests prior to commits.
+
+Install the git hook (if setting up on a new machine):
+
+```bash
+pre-commit install
+```
+
+Run all checks manually:
+
+```bash
+pre-commit run --all-files
+```
+
+Individual checks:
+- **Backend linting**: `dotnet format --verify-no-changes Pinicola.TodoToday.slnx`
+- **Frontend linting (ESLint + Prettier)**: `npm --prefix src/Pinicola.TodoToday.Web run lint`
+- **Frontend type-check**: `npm --prefix src/Pinicola.TodoToday.Web run typecheck`
+- **Backend tests**: `dotnet test Pinicola.TodoToday.slnx`
+- **Frontend tests**: `npm --prefix src/Pinicola.TodoToday.Web test`
+
+---
+
 ## TODO
 
 - [x] Moq strict with helper methods

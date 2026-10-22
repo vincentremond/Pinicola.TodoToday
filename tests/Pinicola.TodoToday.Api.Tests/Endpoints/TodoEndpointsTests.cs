@@ -196,4 +196,3 @@ public class TodoEndpointsTests
         result.Quadrants.ImportantNotUrgent[0].Title.Should().Be("Task 1");
     }
 }
-

@@ -17,7 +17,9 @@ app-chart-list {
   width: 240px;
   min-width: 44px;
   height: 100%;
-  transition: flex var(--transition-medium), width var(--transition-medium);
+  transition:
+    flex var(--transition-medium),
+    width var(--transition-medium);
 
   &.is-folded {
     flex: 0 0 44px;
@@ -76,7 +78,9 @@ app-chart-list {
 }
 
 @keyframes spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .welcome-state {

@@ -93,9 +93,7 @@ describe('App Component', () => {
   });
 
   it('should handle error when loading charts fails', () => {
-    apiServiceMock.listCharts?.mockReturnValue(
-      throwError(() => new Error('API down'))
-    );
+    apiServiceMock.listCharts?.mockReturnValue(throwError(() => new Error('API down')));
     fixture.detectChanges();
 
     expect(component.error).toBe('Failed to load charts. Is the API running?');
@@ -114,9 +112,7 @@ describe('App Component', () => {
   });
 
   it('should rename active chart', () => {
-    apiServiceMock.updateChart?.mockReturnValue(
-      of({ ...mockChart, name: 'Renamed' })
-    );
+    apiServiceMock.updateChart?.mockReturnValue(of({ ...mockChart, name: 'Renamed' }));
     fixture.detectChanges();
 
     component.renameChart({ id: '1', name: 'Renamed' });
@@ -210,27 +206,27 @@ describe('App Component', () => {
 
   it('should toggle search visibility on Ctrl+F and focus input', async () => {
     fixture.detectChanges();
-    
+
     expect(component.isSearchVisible).toBe(false);
 
     const event = new KeyboardEvent('keydown', { key: 'f', ctrlKey: true });
     vi.spyOn(event, 'preventDefault');
-    
+
     component.handleKeyboardEvent(event);
     expect(event.preventDefault).toHaveBeenCalled();
     expect(component.isSearchVisible).toBe(true);
 
     // Give setTimeout time to run for focus
-    await new Promise(r => setTimeout(r, 10));
+    await new Promise((r) => setTimeout(r, 10));
   });
 
   it('should close search and clear query on Escape', () => {
     component.isSearchVisible = true;
     component.searchQuery = 'test';
-    
+
     const event = new KeyboardEvent('keydown', { key: 'Escape' });
     component.handleKeyboardEvent(event);
-    
+
     expect(component.isSearchVisible).toBe(false);
     expect(component.searchQuery).toBe('');
   });

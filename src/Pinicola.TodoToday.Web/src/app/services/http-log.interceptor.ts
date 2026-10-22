@@ -19,6 +19,6 @@ export const httpLogInterceptor: HttpInterceptorFn = (req, next) => {
       error: (err: HttpErrorResponse) => {
         networkStatus.failRequest(requestId, err.status);
       },
-    })
+    }),
   );
 };

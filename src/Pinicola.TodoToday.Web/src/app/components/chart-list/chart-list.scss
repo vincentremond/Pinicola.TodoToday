@@ -5,7 +5,9 @@
   flex: 0 0 240px;
   min-width: 44px;
   overflow: hidden;
-  transition: flex var(--transition-medium), width var(--transition-medium);
+  transition:
+    flex var(--transition-medium),
+    width var(--transition-medium);
 
   &.is-folded {
     flex: 0 0 44px;
@@ -72,7 +74,9 @@
   opacity: 0;
   pointer-events: none;
   visibility: hidden;
-  transition: opacity var(--transition-fast), background var(--transition-fast);
+  transition:
+    opacity var(--transition-fast),
+    background var(--transition-fast);
 
   &:hover {
     background: var(--bg-card-hover);
@@ -116,7 +120,9 @@
     margin-top: 8px;
     font-size: 0.85rem;
     color: var(--text-muted);
-    transition: transform var(--transition-fast), color var(--transition-fast);
+    transition:
+      transform var(--transition-fast),
+      color var(--transition-fast);
   }
 }
 
@@ -175,7 +181,9 @@
   width: 16px;
   height: 16px;
   color: var(--text-muted);
-  transition: transform var(--transition-fast), color var(--transition-fast);
+  transition:
+    transform var(--transition-fast),
+    color var(--transition-fast);
 
   &::after {
     content: '';

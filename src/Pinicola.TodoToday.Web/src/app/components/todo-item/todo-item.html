@@ -1,72 +1,135 @@
-<div class="todo-card" [class]="statusClass" [class.is-started]="item.isStarted" (mouseenter)="showActions = true"
-  (mouseleave)="showActions = false">
-
+<div
+  class="todo-card"
+  [class]="statusClass"
+  [class.is-started]="item.isStarted"
+  (mouseenter)="showActions = true"
+  (mouseleave)="showActions = false"
+>
   <!-- Status badge -->
   @if (!isActive) {
-  <div class="status-badge" [class]="statusClass" role="status" [attr.aria-label]="'Status: ' + item.status">
-    {{ statusIcon }}
-  </div>
+    <div
+      class="status-badge"
+      [class]="statusClass"
+      role="status"
+      [attr.aria-label]="'Status: ' + item.status"
+    >
+      {{ statusIcon }}
+    </div>
   }
 
   <div class="todo-main-row">
     <!-- Check button on the left of title -->
-    <button class="action-btn done check-btn" [class.active]="isDone" (click)="toggleStatus(TodoItemStatus.Done)"
-      [attr.aria-label]="isDone ? 'Mark ' + item.title + ' as active' : 'Mark ' + item.title + ' as done'"
-      [attr.aria-pressed]="isDone" [title]="isDone ? 'Mark active' : 'Mark done'" [disabled]="isReadOnly"
-      [class.disabled]="isReadOnly">
+    <button
+      class="action-btn done check-btn"
+      [class.active]="isDone"
+      (click)="toggleStatus(TodoItemStatus.Done)"
+      [attr.aria-label]="
+        isDone ? 'Mark ' + item.title + ' as active' : 'Mark ' + item.title + ' as done'
+      "
+      [attr.aria-pressed]="isDone"
+      [title]="isDone ? 'Mark active' : 'Mark done'"
+      [disabled]="isReadOnly"
+      [class.disabled]="isReadOnly"
+    >
       {{ statusIcon }}
     </button>
 
     <!-- Title -->
     <div class="todo-title-wrapper">
       @if (isEditing && !isReadOnly) {
-      <input type="text" class="edit-input" [(ngModel)]="editTitle" (keydown)="onKeydown($event)" (blur)="confirmEdit()"
-        aria-label="Edit item title" autofocus />
+        <input
+          type="text"
+          class="edit-input"
+          [(ngModel)]="editTitle"
+          (keydown)="onKeydown($event)"
+          (blur)="confirmEdit()"
+          aria-label="Edit item title"
+          autofocus
+        />
       } @else {
-      <div class="todo-title" (dblclick)="!isReadOnly && startEdit()">
-        {{ item.title }}
-      </div>
+        <div class="todo-title" (dblclick)="!isReadOnly && startEdit()">
+          {{ item.title }}
+        </div>
       }
     </div>
 
     <!-- Action buttons on the right -->
     @if (!isReadOnly) {
-    <div class="action-bar" [class.visible]="showActions || isDeleting">
-      @if (isDeleting) {
-      <button class="action-btn done" (click)="confirmDelete()" id="btn-confirm-delete-item" title="Confirm delete"
-        aria-label="Confirm delete task">
-        {{ ACTION_ICONS.CONFIRM }}
-      </button>
-      <button class="action-btn cancelled" (click)="cancelDelete()" id="btn-cancel-delete-item" title="Cancel"
-        aria-label="Cancel delete task">
-        {{ ACTION_ICONS.CANCEL }}
-      </button>
-      } @else {
-      <button class="action-btn play-btn" (click)="toggleStarted.emit()" [class.active]="item.isStarted"
-        [attr.aria-label]="item.isStarted ? 'Pause task ' + item.title : 'Start task ' + item.title"
-        [title]="item.isStarted ? 'Pause' : 'Start'">
-        {{ item.isStarted ? ACTION_ICONS.PAUSE : ACTION_ICONS.PLAY }}
-      </button>
-      <button class="action-btn postponed" [class.active]="isPostponed" (click)="toggleStatus(TodoItemStatus.Postponed)"
-        [attr.aria-label]="isPostponed ? 'Mark ' + item.title + ' as active' : 'Postpone task ' + item.title"
-        [attr.aria-pressed]="isPostponed" title="Postpone">
-        {{ STATUS_ICONS.POSTPONED }}
-      </button>
-      <button class="action-btn cancelled" [class.active]="isCancelled" (click)="toggleStatus(TodoItemStatus.Cancelled)"
-        [attr.aria-label]="isCancelled ? 'Mark ' + item.title + ' as active' : 'Cancel task ' + item.title"
-        [attr.aria-pressed]="isCancelled" title="Cancel">
-        {{ STATUS_ICONS.CANCELLED }}
-      </button>
-      <button class="action-btn delete" (click)="startDelete()" id="btn-start-delete-item" title="Delete"
-        [attr.aria-label]="'Delete task ' + item.title">
-        {{ STATUS_ICONS.DELETED }}
-      </button>
-      <button class="action-btn move-bottom" (click)="moveToBottom.emit()" title="Move to bottom"
-        [attr.aria-label]="'Move task ' + item.title + ' to the bottom'">
-        {{ ACTION_ICONS.MOVE_TO_BOTTOM }}
-      </button>
-      }
-    </div>
+      <div class="action-bar" [class.visible]="showActions || isDeleting">
+        @if (isDeleting) {
+          <button
+            class="action-btn done"
+            (click)="confirmDelete()"
+            id="btn-confirm-delete-item"
+            title="Confirm delete"
+            aria-label="Confirm delete task"
+          >
+            {{ ACTION_ICONS.CONFIRM }}
+          </button>
+          <button
+            class="action-btn cancelled"
+            (click)="cancelDelete()"
+            id="btn-cancel-delete-item"
+            title="Cancel"
+            aria-label="Cancel delete task"
+          >
+            {{ ACTION_ICONS.CANCEL }}
+          </button>
+        } @else {
+          <button
+            class="action-btn play-btn"
+            (click)="toggleStarted.emit()"
+            [class.active]="item.isStarted"
+            [attr.aria-label]="
+              item.isStarted ? 'Pause task ' + item.title : 'Start task ' + item.title
+            "
+            [title]="item.isStarted ? 'Pause' : 'Start'"
+          >
+            {{ item.isStarted ? ACTION_ICONS.PAUSE : ACTION_ICONS.PLAY }}
+          </button>
+          <button
+            class="action-btn postponed"
+            [class.active]="isPostponed"
+            (click)="toggleStatus(TodoItemStatus.Postponed)"
+            [attr.aria-label]="
+              isPostponed ? 'Mark ' + item.title + ' as active' : 'Postpone task ' + item.title
+            "
+            [attr.aria-pressed]="isPostponed"
+            title="Postpone"
+          >
+            {{ STATUS_ICONS.POSTPONED }}
+          </button>
+          <button
+            class="action-btn cancelled"
+            [class.active]="isCancelled"
+            (click)="toggleStatus(TodoItemStatus.Cancelled)"
+            [attr.aria-label]="
+              isCancelled ? 'Mark ' + item.title + ' as active' : 'Cancel task ' + item.title
+            "
+            [attr.aria-pressed]="isCancelled"
+            title="Cancel"
+          >
+            {{ STATUS_ICONS.CANCELLED }}
+          </button>
+          <button
+            class="action-btn delete"
+            (click)="startDelete()"
+            id="btn-start-delete-item"
+            title="Delete"
+            [attr.aria-label]="'Delete task ' + item.title"
+          >
+            {{ STATUS_ICONS.DELETED }}
+          </button>
+          <button
+            class="action-btn move-bottom"
+            (click)="moveToBottom.emit()"
+            title="Move to bottom"
+            [attr.aria-label]="'Move task ' + item.title + ' to the bottom'"
+          >
+            {{ ACTION_ICONS.MOVE_TO_BOTTOM }}
+          </button>
+        }
+      </div>
     }
   </div>
 </div>

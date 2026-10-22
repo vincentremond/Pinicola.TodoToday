@@ -32,11 +32,15 @@ export class TodoItemComponent {
   get statusIcon(): string {
     const status = (this.item?.status || '').toString().toLowerCase();
     switch (status) {
-      case 'done': return STATUS_ICONS.DONE;
-      case 'cancelled': return STATUS_ICONS.CANCELLED;
-      case 'postponed': return STATUS_ICONS.POSTPONED;
+      case 'done':
+        return STATUS_ICONS.DONE;
+      case 'cancelled':
+        return STATUS_ICONS.CANCELLED;
+      case 'postponed':
+        return STATUS_ICONS.POSTPONED;
       case 'active':
-      default: return '';
+      default:
+        return '';
     }
   }
 

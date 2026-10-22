@@ -1,4 +1,13 @@
-import { Component, ElementRef, EventEmitter, Input, OnChanges, Output, SimpleChanges, ViewChild } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  EventEmitter,
+  Input,
+  OnChanges,
+  Output,
+  SimpleChanges,
+  ViewChild,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CdkDragDrop, DragDropModule } from '@angular/cdk/drag-drop';
 import { TodoItem, TodoItemStatus, QuadrantConfig } from '../../models/chart.model';
@@ -80,23 +89,23 @@ export class Quadrant implements OnChanges {
     const results = this.items || [];
     if (this.searchQuery) {
       const lowerQuery = this.searchQuery.toLowerCase();
-      return results.filter(item => item.title.toLowerCase().includes(lowerQuery));
+      return results.filter((item) => item.title.toLowerCase().includes(lowerQuery));
     }
     if (this.filterActiveOnly) {
-      return results.filter(item => (item.status || '').toString().toLowerCase() === 'active');
+      return results.filter((item) => (item.status || '').toString().toLowerCase() === 'active');
     }
     return results;
   }
 
   get activeCount(): number {
     return (this.items || []).filter(
-      (item) => (item.status || '').toString().toLowerCase() === 'active'
+      (item) => (item.status || '').toString().toLowerCase() === 'active',
     ).length;
   }
 
   get completedCount(): number {
     return (this.items || []).filter(
-      (item) => (item.status || '').toString().toLowerCase() !== 'active'
+      (item) => (item.status || '').toString().toLowerCase() !== 'active',
     ).length;
   }
 

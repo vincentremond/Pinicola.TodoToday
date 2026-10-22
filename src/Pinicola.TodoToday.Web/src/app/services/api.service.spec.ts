@@ -1,12 +1,16 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
-import {
-  provideHttpClientTesting,
-  HttpTestingController,
-} from '@angular/common/http/testing';
+import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
 import { ApiService } from './api.service';
-import { Chart, ChartSummary, TodoItem, ReorderRequest, TodoItemStatus, QuadrantType } from '../models/chart.model';
-import { vi, describe, beforeEach, afterEach, it, expect } from 'vitest';
+import {
+  Chart,
+  ChartSummary,
+  TodoItem,
+  ReorderRequest,
+  TodoItemStatus,
+  QuadrantType,
+} from '../models/chart.model';
+import { describe, beforeEach, afterEach, it, expect } from 'vitest';
 
 describe('ApiService', () => {
   let service: ApiService;
@@ -183,9 +187,7 @@ describe('ApiService', () => {
         expect(item).toEqual(mockItem);
       });
 
-    const req = httpMock.expectOne(
-      `${baseUrl}/charts/chart-1/items/item-1`
-    );
+    const req = httpMock.expectOne(`${baseUrl}/charts/chart-1/items/item-1`);
     expect(req.request.method).toBe('PUT');
     expect(req.request.body).toEqual({
       title: 'Updated Task',
@@ -199,9 +201,7 @@ describe('ApiService', () => {
       expect(res).toBeNull();
     });
 
-    const req = httpMock.expectOne(
-      `${baseUrl}/charts/chart-1/items/item-1`
-    );
+    const req = httpMock.expectOne(`${baseUrl}/charts/chart-1/items/item-1`);
     expect(req.request.method).toBe('DELETE');
     req.flush(null);
   });

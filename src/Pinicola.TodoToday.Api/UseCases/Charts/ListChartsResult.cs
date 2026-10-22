@@ -25,7 +25,7 @@ public record ListChartsResult(ImmutableList<ListChartsResult.ChartSummary> Char
                           + (q?.ImportantNotUrgent?.Count ?? 0)
                           + (q?.UrgentNotImportant?.Count ?? 0)
                           + (q?.NotUrgentNotImportant?.Count ?? 0);
-                          
+
             var activeItemCount = (q?.UrgentImportant?.Count(i => i.Status == TodoItemStatus.Active) ?? 0)
                                 + (q?.ImportantNotUrgent?.Count(i => i.Status == TodoItemStatus.Active) ?? 0)
                                 + (q?.UrgentNotImportant?.Count(i => i.Status == TodoItemStatus.Active) ?? 0)

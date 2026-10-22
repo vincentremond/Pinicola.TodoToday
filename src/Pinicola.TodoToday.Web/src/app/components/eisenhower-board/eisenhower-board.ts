@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, computed, signal } from '@angular/core';
+import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import {
   CdkDragDrop,
@@ -12,7 +12,6 @@ import {
   TodoItemStatus,
   QuadrantKey,
   QuadrantType,
-  QuadrantConfig,
   QUADRANT_CONFIGS,
   ReorderRequest,
 } from '../../models/chart.model';
@@ -62,9 +61,7 @@ export class EisenhowerBoard {
   }
 
   getConnectedLists(key: QuadrantKey): string[] {
-    return this.quadrantConfigs
-      .filter((c) => c.key !== key)
-      .map((c) => `quadrant-${c.key}`);
+    return this.quadrantConfigs.filter((c) => c.key !== key).map((c) => `quadrant-${c.key}`);
   }
 
   onIsAddingChange(key: QuadrantKey, isAdding: boolean): void {
@@ -81,8 +78,7 @@ export class EisenhowerBoard {
 
     const delta = event.forward ? 1 : -1;
     const nextIndex =
-      (currentIndex + delta + this.quadrantConfigs.length) %
-      this.quadrantConfigs.length;
+      (currentIndex + delta + this.quadrantConfigs.length) % this.quadrantConfigs.length;
     const nextKey = this.quadrantConfigs[nextIndex].key;
     if (this.isFolded(nextKey)) {
       this.foldedQuadrants[nextKey] = false;
@@ -98,7 +94,7 @@ export class EisenhowerBoard {
         event.previousContainer.data,
         event.container.data,
         event.previousIndex,
-        event.currentIndex
+        event.currentIndex,
       );
     }
 
@@ -136,7 +132,7 @@ export class EisenhowerBoard {
     const list = this.chart?.quadrants?.[quadrantKey];
     if (!list) return;
 
-    const currentIndex = list.findIndex(i => i.id === item.id);
+    const currentIndex = list.findIndex((i) => i.id === item.id);
     if (currentIndex > -1 && currentIndex < list.length - 1) {
       moveItemInArray(list, currentIndex, list.length - 1);
 

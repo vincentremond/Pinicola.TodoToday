@@ -22,7 +22,7 @@ export class ChartList {
   @Input() layoutMode: 'grid' | 'vertical' = 'grid';
   @Input() filterActiveOnly = false;
   @Input() isFolded = false;
-  
+
   @Output() filterActiveOnlyChange = new EventEmitter<boolean>();
   @Output() selectChart = new EventEmitter<string>();
   @Output() createChart = new EventEmitter<string>();

@@ -1,14 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { components } from './api-schema';
-import {
-  QuadrantType,
-  TodoItemStatus,
-  CreateChartRequest,
-  CreateTodoItemRequest,
-  UpdateTodoItemRequest,
-  MoveTodoItemRequest,
-  ReorderRequest,
-} from './chart.model';
+import { QuadrantType, TodoItemStatus } from './chart.model';
 
 describe('OpenAPI Schema Contract Verification', () => {
   it('should match QuadrantType values with OpenAPI QuadrantType schema enum', () => {
@@ -42,12 +34,7 @@ describe('OpenAPI Schema Contract Verification', () => {
       TodoItemStatus.Postponed,
     ];
 
-    const validApiStatuses: ApiTodoItemStatus[] = [
-      'Active',
-      'Done',
-      'Cancelled',
-      'Postponed',
-    ];
+    const validApiStatuses: ApiTodoItemStatus[] = ['Active', 'Done', 'Cancelled', 'Postponed'];
 
     expect(frontendStatuses).toEqual(validApiStatuses);
   });
