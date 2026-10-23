@@ -1,0 +1,111 @@
+# Agent Guidelines & Repository Context
+
+## Project Overview
+
+**Pinicola.TodoToday** is an Eisenhower Matrix TODO application with multi-chart support, quadrant drag-and-drop management, and file-based JSON storage.
+
+### Tech Stack
+- **Backend**: .NET 11 (`net11.0`, C# 15) ASP.NET Core Minimal API (`src/Pinicola.TodoToday.Api`)
+- **Orchestration**: .NET Aspire 13 (`src/Pinicola.TodoToday.AppHost`)
+- **Frontend**: Angular 22 (`src/Pinicola.TodoToday.Web`) with Angular CDK drag-and-drop
+- **Backend Testing**: NUnit 5, Moq (Strict), AwesomeAssertions (`tests/Pinicola.TodoToday.Api.Tests`, `tests/Pinicola.TodoToday.TestUtils`)
+- **Frontend Testing & Quality**: Vitest (`npm test`), Playwright (`npm run e2e`), ESLint, Prettier
+- **Contract / Schema**: OpenAPI schema in `src/openapi.json` generated to TypeScript types in `src/Pinicola.TodoToday.Web/src/app/models/api-schema.ts`
+
+---
+
+## Essential Commands
+
+### Build & Restore
+```pwsh
+# Quick build
+./build.ps1
+
+# Or standard dotnet build
+dotnet build Pinicola.TodoToday.slnx
+```
+
+### Running Tests
+```pwsh
+# Backend tests (all)
+dotnet test Pinicola.TodoToday.slnx
+
+# Frontend tests (single run via Vitest)
+npm --prefix src/Pinicola.TodoToday.Web test
+```
+
+### Formatting, Linting & Type Checking
+```pwsh
+# Backend format verification
+dotnet format --verify-no-changes Pinicola.TodoToday.slnx
+
+# Backend format auto-fix
+dotnet format Pinicola.TodoToday.slnx
+
+# Frontend typecheck
+npm --prefix src/Pinicola.TodoToday.Web run typecheck
+
+# Frontend linting (ESLint + Prettier)
+npm --prefix src/Pinicola.TodoToday.Web run lint
+
+# Frontend lint auto-fix
+npm --prefix src/Pinicola.TodoToday.Web run lint:fix
+
+# Run all pre-commit hooks locally
+pre-commit run --all-files
+```
+
+### OpenAPI / API Client Generation
+When modifying backend endpoints or models, update or regenerate the OpenAPI schema and TypeScript definitions:
+```pwsh
+npm --prefix src/Pinicola.TodoToday.Web run generate:api
+```
+
+---
+
+## Architectural Patterns & Conventions
+
+### Backend (.NET API)
+1. **Central Package Management (CPM)**:
+   - All package versions are declared in `Directory.Packages.props`.
+   - Do NOT add `<PackageReference ... Version="..." />` directly in `.csproj` files; omit the `Version` attribute.
+2. **Use Cases Pattern**:
+   - Application business logic is encapsulated in `src/Pinicola.TodoToday.Api/UseCases/`.
+   - Each use case defines an interface (e.g. `IUseCase<TRequest, TResponse>`) and is registered in dependency injection via `builder.Services.AddUseCases()`.
+3. **Endpoints**:
+   - Minimal API route groups live in `src/Pinicola.TodoToday.Api/Endpoints/`.
+   - Route handlers delegate to use cases rather than embedding business logic.
+4. **Storage & Models**:
+   - `IChartStorageService` / `ChartStorageService` handles persisting Eisenhower matrix data to JSON on disk.
+
+### Backend Testing Standards
+1. **Strict Mocks**:
+   - Always use strict mocks to avoid silent unconfigured method calls.
+   - Use `Pinicola.TodoToday.TestUtils.StrictMock.For<T>()` rather than `new Mock<T>()`.
+   - Explicitly setup and verify expected invocations.
+2. **Assertions**:
+   - Use `AwesomeAssertions` (`result.Should().Be(...)`, `.Should().NotBeNull()`).
+3. **Test Structure & Naming**:
+   - NUnit test fixtures: `[TestFixture]`, `[SetUp]`, `[TearDown]`, `[Test]`.
+   - Test method naming: `<MethodUnderTest>_<Scenario>_<ExpectedOutcome>` (e.g., `ExecuteAsync_CreatesAndSavesNewChart`).
+   - Follow Arrange / Act / Assert structure with comments.
+
+### Frontend (Angular)
+1. **Component Architecture**:
+   - Angular standalone components, signals, and Angular CDK for quadrant drag-and-drop.
+2. **Type Safety**:
+   - Use types from `src/app/models/api-schema.ts` for all API request and response contracts.
+3. **Formatting**:
+   - Follow Prettier and ESLint rules. Run `npm --prefix src/Pinicola.TodoToday.Web run lint` to verify.
+
+---
+
+## Strict Rules for AI Agents
+
+1. **NO AUTO COMMITS / PUSHES**:
+   - NEVER execute `git commit`, `git add`, `git push`, or modifying git history automatically unless explicitly instructed by the user (see `.agents/rules/no-auto-commit.md`).
+2. **VERIFY CHANGES**:
+   - Always run the relevant tests (`dotnet test Pinicola.TodoToday.slnx` or `npm test`) and lint checks before declaring a task complete.
+3. **MINIMAL IMPACT & PRESERVE FORMATTING**:
+   - Respect `.editorconfig` and Prettier formatting rules.
+   - Do not introduce unnecessary dependencies or remove existing comments/documentation without reason.
