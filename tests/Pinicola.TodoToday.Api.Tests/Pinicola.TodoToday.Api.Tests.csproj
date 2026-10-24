@@ -24,6 +24,8 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\Pinicola.TodoToday.Api\Pinicola.TodoToday.Api.csproj" />
+    <ProjectReference Include="..\..\src\Pinicola.TodoToday.Domain\Pinicola.TodoToday.Domain.csproj" />
+    <ProjectReference Include="..\..\src\Pinicola.TodoToday.Infrastructure\Pinicola.TodoToday.Infrastructure.csproj" />
     <ProjectReference Include="..\Pinicola.TodoToday.TestUtils\Pinicola.TodoToday.TestUtils.csproj" />
   </ItemGroup>
 </Project>

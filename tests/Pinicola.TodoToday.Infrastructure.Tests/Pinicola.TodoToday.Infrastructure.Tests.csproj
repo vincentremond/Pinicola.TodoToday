@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <LangVersion>15</LangVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="AwesomeAssertions" />
+    <PackageReference Include="coverlet.collector" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="NUnit" />
+    <PackageReference Include="NUnit.Analyzers" />
+    <PackageReference Include="NUnit3TestAdapter" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="AwesomeAssertions" />
+    <Using Include="Moq" />
+    <Using Include="NUnit.Framework" />
+    <Using Include="Pinicola.TodoToday.TestUtils" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Pinicola.TodoToday.Domain\Pinicola.TodoToday.Domain.csproj" />
+    <ProjectReference Include="..\..\src\Pinicola.TodoToday.Infrastructure\Pinicola.TodoToday.Infrastructure.csproj" />
+    <ProjectReference Include="..\Pinicola.TodoToday.TestUtils\Pinicola.TodoToday.TestUtils.csproj" />
+  </ItemGroup>
+</Project>

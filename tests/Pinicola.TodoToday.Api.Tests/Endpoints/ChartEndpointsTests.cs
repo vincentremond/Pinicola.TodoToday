@@ -2,8 +2,10 @@ using System.Net;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Pinicola.TodoToday.Api.Models;
-using Pinicola.TodoToday.Api.Services;
-using Pinicola.TodoToday.Api.UseCases.Charts;
+using Pinicola.TodoToday.Domain.Services;
+using Pinicola.TodoToday.Domain.UseCases.Charts;
+using Pinicola.TodoToday.Infrastructure.Services;
+using Pinicola.TodoToday.Infrastructure.Upgraders;
 
 namespace Pinicola.TodoToday.Api.Tests.Endpoints;
 
@@ -34,8 +36,8 @@ public class ChartEndpointsTests
                                 services.Remove(descriptor);
                             }
 
-                            services.AddSingleton<IChartStorageService>(
-                                new ChartStorageService(_testDir)
+                            services.AddSingleton<IChartStorageService>(sp =>
+                                new ChartStorageService(_testDir, sp.GetRequiredService<IChartDocumentMigrationPipeline>())
                             );
                         }
                     );

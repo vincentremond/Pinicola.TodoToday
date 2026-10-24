@@ -1,7 +1,7 @@
 using System.Collections.Immutable;
-using Pinicola.TodoToday.Api.Models;
-using Pinicola.TodoToday.Api.Services;
-using Pinicola.TodoToday.Api.UseCases.Todos;
+using Pinicola.TodoToday.Domain.Models;
+using Pinicola.TodoToday.Domain.Services;
+using Pinicola.TodoToday.Domain.UseCases.Todos;
 
 namespace Pinicola.TodoToday.Api.Tests.UseCases.Todos;
 

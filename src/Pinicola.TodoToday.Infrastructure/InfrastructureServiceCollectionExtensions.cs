@@ -1,0 +1,17 @@
+using Microsoft.Extensions.DependencyInjection;
+using Pinicola.TodoToday.Domain.Services;
+using Pinicola.TodoToday.Infrastructure.Services;
+using Pinicola.TodoToday.Infrastructure.Upgraders;
+
+namespace Pinicola.TodoToday.Infrastructure;
+
+public static class InfrastructureServiceCollectionExtensions
+{
+    public static IServiceCollection AddInfrastructure(this IServiceCollection services)
+    {
+        services.AddSingleton<V1ToV2ChartDocumentUpgrader>();
+        services.AddSingleton<IChartDocumentMigrationPipeline, ChartDocumentMigrationPipeline>();
+        services.AddSingleton<IChartStorageService, ChartStorageService>();
+        return services;
+    }
+}

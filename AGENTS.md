@@ -65,18 +65,24 @@ npm --prefix src/Pinicola.TodoToday.Web run generate:api
 
 ## Architectural Patterns & Conventions
 
-### Backend (.NET API)
-1. **Central Package Management (CPM)**:
+### Architecture & Project Layering
+1. **`src/Pinicola.TodoToday.Domain`**:
+   - Pure domain models (`Chart`, `Quadrants`, `TodoItem`, `QuadrantType`, `TodoItemStatus`).
+   - Domain storage abstractions (`IChartStorageService`).
+   - Use cases business logic (`UseCases/Charts/`, `UseCases/Todos/`, registered via `builder.Services.AddUseCases()`).
+2. **`src/Pinicola.TodoToday.Infrastructure`**:
+   - `ChartStorageService` implementation of `IChartStorageService` with auto-upgrade of outdated documents.
+   - Versioned JSON models (`Documents/V1/`, `Documents/V2/`).
+   - Upgraders & migration pipeline (`Upgraders/V1ToV2ChartDocumentUpgrader`, `ChartDocumentMigrationPipeline`).
+   - Bidirectional entity-document mapping (`Mappers/ChartDocumentMapper`).
+   - Registered via `builder.Services.AddInfrastructure()`.
+3. **`src/Pinicola.TodoToday.Api`**:
+   - Minimal API route groups live in `src/Pinicola.TodoToday.Api/Endpoints/`.
+   - Route handlers delegate to use cases.
+   - Swagger / OpenAPI generation via Swashbuckle.
+4. **Central Package Management (CPM)**:
    - All package versions are declared in `Directory.Packages.props`.
    - Do NOT add `<PackageReference ... Version="..." />` directly in `.csproj` files; omit the `Version` attribute.
-2. **Use Cases Pattern**:
-   - Application business logic is encapsulated in `src/Pinicola.TodoToday.Api/UseCases/`.
-   - Each use case defines an interface (e.g. `IUseCase<TRequest, TResponse>`) and is registered in dependency injection via `builder.Services.AddUseCases()`.
-3. **Endpoints**:
-   - Minimal API route groups live in `src/Pinicola.TodoToday.Api/Endpoints/`.
-   - Route handlers delegate to use cases rather than embedding business logic.
-4. **Storage & Models**:
-   - `IChartStorageService` / `ChartStorageService` handles persisting Eisenhower matrix data to JSON on disk.
 
 ### Backend Testing Standards
 1. **Strict Mocks**:

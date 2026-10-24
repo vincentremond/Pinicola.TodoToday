@@ -1,5 +1,6 @@
-using Pinicola.TodoToday.Api.Models;
-using Pinicola.TodoToday.Api.UseCases.Charts;
+using Pinicola.TodoToday.Api.Mappers;
+using Pinicola.TodoToday.Domain.UseCases.Charts;
+using ApiModels = Pinicola.TodoToday.Api.Models;
 
 namespace Pinicola.TodoToday.Api.Endpoints;
 
@@ -13,14 +14,14 @@ public static class ChartEndpoints
             .Produces<ListChartsResult>(StatusCodes.Status200OK);
 
         group.MapGet("/{id:guid}", GetChart)
-            .Produces<Chart>(StatusCodes.Status200OK)
+            .Produces<ApiModels.Chart>(StatusCodes.Status200OK)
             .Produces(StatusCodes.Status404NotFound);
 
         group.MapPost("/", CreateChart)
-            .Produces<Chart>(StatusCodes.Status201Created);
+            .Produces<ApiModels.Chart>(StatusCodes.Status201Created);
 
         group.MapPut("/{id:guid}", UpdateChart)
-            .Produces<Chart>(StatusCodes.Status200OK)
+            .Produces<ApiModels.Chart>(StatusCodes.Status200OK)
             .Produces(StatusCodes.Status404NotFound);
 
         group.MapDelete("/{id:guid}", DeleteChart)
@@ -28,7 +29,7 @@ public static class ChartEndpoints
             .Produces(StatusCodes.Status404NotFound);
 
         group.MapPost("/{id:guid}/rollover", RolloverChart)
-            .Produces<Chart>(StatusCodes.Status200OK)
+            .Produces<ApiModels.Chart>(StatusCodes.Status200OK)
             .Produces(StatusCodes.Status404NotFound);
     }
 
@@ -42,26 +43,26 @@ public static class ChartEndpoints
     {
         return await useCase.ExecuteAsync(id, ct) switch
         {
-            GetChartResult.Success s => Results.Ok(s.Chart),
+            GetChartResult.Success s => Results.Ok(s.Chart.ToApi()),
             GetChartResult.NotFound => Results.NotFound(),
             null => Results.InternalServerError(),
         };
     }
 
-    private static async Task<IResult> CreateChart(CreateChartRequest request, ICreateChartUseCase useCase, CancellationToken ct)
+    private static async Task<IResult> CreateChart(ApiModels.CreateChartRequest request, ICreateChartUseCase useCase, CancellationToken ct)
     {
-        var chart = await useCase.ExecuteAsync(request, ct);
-        return Results.Created($"/api/charts/{chart.Id}", chart);
+        var chart = await useCase.ExecuteAsync(request.ToDomain(), ct);
+        return Results.Created($"/api/charts/{chart.Id}", chart.ToApi());
     }
 
-    private static async Task<IResult> UpdateChart(Guid id, UpdateChartRequest request, IUpdateChartUseCase useCase, CancellationToken ct)
+    private static async Task<IResult> UpdateChart(Guid id, ApiModels.UpdateChartRequest request, IUpdateChartUseCase useCase, CancellationToken ct)
     {
-        var result = await useCase.ExecuteAsync(id, request, ct);
+        var result = await useCase.ExecuteAsync(id, request.ToDomain(), ct);
         return result switch
         {
-            UpdateChartResult.Success s => Results.Ok(s.Chart),
+            UpdateChartResult.Success s => Results.Ok(s.Chart.ToApi()),
             UpdateChartResult.NotFound => Results.NotFound(),
-            UpdateChartResult.ChartIsReadOnly => Results.UnprocessableEntity("?Chart is read-only"),
+            UpdateChartResult.ChartIsReadOnly => Results.UnprocessableEntity("Chart is read-only"),
             null => Results.InternalServerError(),
         };
     }
@@ -82,7 +83,7 @@ public static class ChartEndpoints
         var result = await useCase.ExecuteAsync(id, ct);
         return result switch
         {
-            RolloverChartResult.Success s => Results.Ok(s.NewChart),
+            RolloverChartResult.Success s => Results.Ok(s.NewChart.ToApi()),
             RolloverChartResult.NotFound => Results.NotFound(),
             null => Results.InternalServerError(),
         };

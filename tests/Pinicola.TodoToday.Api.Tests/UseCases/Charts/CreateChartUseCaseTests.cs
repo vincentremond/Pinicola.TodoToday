@@ -1,6 +1,6 @@
-using Pinicola.TodoToday.Api.Models;
-using Pinicola.TodoToday.Api.Services;
-using Pinicola.TodoToday.Api.UseCases.Charts;
+using Pinicola.TodoToday.Domain.Models;
+using Pinicola.TodoToday.Domain.Services;
+using Pinicola.TodoToday.Domain.UseCases.Charts;
 
 namespace Pinicola.TodoToday.Api.Tests.UseCases.Charts;
 

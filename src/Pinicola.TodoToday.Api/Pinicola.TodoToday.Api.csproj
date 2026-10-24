@@ -23,6 +23,10 @@
   <ItemGroup>
     <Content Include="..\Pinicola.TodoToday.Web\public\favicon.ico" Link="favicon.ico" />
   </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Pinicola.TodoToday.Domain\Pinicola.TodoToday.Domain.csproj" />
+    <ProjectReference Include="..\Pinicola.TodoToday.Infrastructure\Pinicola.TodoToday.Infrastructure.csproj" />
+  </ItemGroup>
   <Target Name="PublishOpenApiOnBuild" AfterTargets="Build">
     <Exec Command="dotnet &quot;$(TargetDir)$(TargetName).dll&quot; --generate-openapi" ConsoleToMSBuild="true" />
   </Target>

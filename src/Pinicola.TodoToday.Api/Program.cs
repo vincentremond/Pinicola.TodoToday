@@ -2,8 +2,8 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Pinicola.TodoToday.Api.Endpoints;
 using Pinicola.TodoToday.Api.Extensions;
-using Pinicola.TodoToday.Api.Services;
-using Pinicola.TodoToday.Api.UseCases;
+using Pinicola.TodoToday.Domain.UseCases;
+using Pinicola.TodoToday.Infrastructure;
 using Serilog;
 
 var filteredArgs = args.Where(a => a != "--generate-openapi").ToArray();
@@ -34,7 +34,7 @@ builder.Services.ConfigureHttpJsonOptions(options =>
 });
 
 // Register services & use cases
-builder.Services.AddSingleton<IChartStorageService, ChartStorageService>();
+builder.Services.AddInfrastructure();
 builder.Services.AddUseCases();
 
 // Swagger / OpenAPI
