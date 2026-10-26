@@ -1477,4 +1477,128 @@ test.describe('Todo Today Web Application E2E', () => {
     expect(taskQuadrants['item-2']).toBe('importantNotUrgent');
     expect(taskQuadrants['item-3']).toBe('notUrgentNotImportant');
   });
+
+  test('should sort tasks in a quadrant by confronting pairs with left and right arrow keys', async ({ page }) => {
+    let currentOrder = ['task-c', 'task-a', 'task-b'];
+    const taskMap: Record<string, string> = {
+      'task-c': 'Low Priority Task C',
+      'task-a': 'Top Priority Task A',
+      'task-b': 'Middle Priority Task B',
+    };
+
+    const buildSortChartResponse = () => ({
+      id: 'chart-sort',
+      name: 'Sort Board',
+      createdAt: '2026-01-01T00:00:00Z',
+      updatedAt: '2026-01-01T00:00:00Z',
+      isReadOnly: false,
+      quadrants: {
+        urgentImportant: currentOrder.map((id, idx) => ({
+          id,
+          title: taskMap[id],
+          description: '',
+          status: 'active',
+          isStarted: false,
+          sortOrder: idx,
+          createdAt: '2026-01-01T00:00:00Z',
+          updatedAt: '2026-01-01T00:00:00Z',
+        })),
+        importantNotUrgent: [],
+        urgentNotImportant: [],
+        notUrgentNotImportant: [],
+      },
+    });
+
+    await page.route(/\/api\/charts$/, async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        headers: { 'access-control-allow-origin': '*' },
+        body: JSON.stringify([
+          {
+            id: 'chart-sort',
+            name: 'Sort Board',
+            createdAt: '2026-01-01T00:00:00Z',
+            updatedAt: '2026-01-01T00:00:00Z',
+            isReadOnly: false,
+            itemCount: 3,
+            activeItemCount: 3,
+          },
+        ]),
+      });
+    });
+
+    await page.route(/\/api\/charts\/chart-sort$/, async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        headers: { 'access-control-allow-origin': '*' },
+        body: JSON.stringify(buildSortChartResponse()),
+      });
+    });
+
+    await page.route(/\/api\/charts\/chart-sort\/reorder$/, async (route) => {
+      if (route.request().method() === 'PUT') {
+        const body = route.request().postDataJSON();
+        currentOrder = body.urgentImportant;
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          headers: { 'access-control-allow-origin': '*' },
+          body: JSON.stringify(buildSortChartResponse()),
+        });
+      } else {
+        await route.continue();
+      }
+    });
+
+    await page.goto('/');
+
+    // Click Sort Review button in sidebar
+    const sortBtn = page.locator('#btn-review-sort');
+    await expect(sortBtn).toBeEnabled();
+    await sortBtn.click();
+
+    const modal = page.locator('#task-review-modal');
+    await expect(modal).toBeVisible();
+    await expect(page.locator('#review-modal-title')).toHaveText('Quadrant Sort');
+
+    const leftTitle = page.locator('#sort-left-title');
+    const rightTitle = page.locator('#sort-right-title');
+
+    // Comparison 1: Task C vs Task A -> press ArrowRight (Task A is more important)
+    await expect(leftTitle).toHaveText('Low Priority Task C');
+    await expect(rightTitle).toHaveText('Top Priority Task A');
+    await page.keyboard.press('ArrowRight');
+
+    // Comparison 2: Task A vs Task B -> press ArrowLeft (Task A is more important)
+    await expect(leftTitle).toHaveText('Top Priority Task A');
+    await expect(rightTitle).toHaveText('Middle Priority Task B');
+    await page.keyboard.press('ArrowLeft');
+
+    // Comparison 3: Task C vs Task B -> press ArrowRight (Task B is more important)
+    await expect(leftTitle).toHaveText('Low Priority Task C');
+    await expect(rightTitle).toHaveText('Middle Priority Task B');
+    await page.keyboard.press('ArrowRight');
+
+    // Sort Summary screen should appear with ranked tasks
+    const summary = page.locator('#review-summary');
+    await expect(summary).toBeVisible();
+    await expect(page.locator('#stat-sort-comparisons')).toHaveText('3');
+
+    const sortedTitles = page.locator('.sorted-task-title');
+    await expect(sortedTitles).toHaveCount(3);
+    await expect(sortedTitles.nth(0)).toHaveText('Top Priority Task A');
+    await expect(sortedTitles.nth(1)).toHaveText('Middle Priority Task B');
+    await expect(sortedTitles.nth(2)).toHaveText('Low Priority Task C');
+
+    // Close modal and verify board order updated
+    await page.click('#btn-finish-review');
+    await expect(modal).not.toBeVisible();
+
+    const boardTitles = page.locator('.todo-title');
+    await expect(boardTitles.nth(0)).toHaveText('Top Priority Task A');
+    await expect(boardTitles.nth(1)).toHaveText('Middle Priority Task B');
+    await expect(boardTitles.nth(2)).toHaveText('Low Priority Task C');
+  });
 });

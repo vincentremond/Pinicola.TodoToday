@@ -355,4 +355,66 @@ describe('App Component', () => {
     });
     expect(component.activeChart).toEqual(updatedChart);
   });
+
+  it('should start sort review and persist sorted quadrant items while preserving non-active items', () => {
+    const active1: TodoItem = {
+      id: 'a-1',
+      title: 'Task 1',
+      description: '',
+      status: TodoItemStatus.Active,
+      isStarted: false,
+      sortOrder: 0,
+      createdAt: '2026-01-01T00:00:00Z',
+      updatedAt: '2026-01-01T00:00:00Z',
+    };
+    const active2: TodoItem = {
+      id: 'a-2',
+      title: 'Task 2',
+      description: '',
+      status: TodoItemStatus.Active,
+      isStarted: false,
+      sortOrder: 1,
+      createdAt: '2026-01-01T00:00:00Z',
+      updatedAt: '2026-01-01T00:00:00Z',
+    };
+    const done1: TodoItem = {
+      id: 'd-1',
+      title: 'Done Task',
+      description: '',
+      status: TodoItemStatus.Done,
+      isStarted: false,
+      sortOrder: 2,
+      createdAt: '2026-01-01T00:00:00Z',
+      updatedAt: '2026-01-01T00:00:00Z',
+    };
+    const chartWithItems: Chart = {
+      ...mockChart,
+      quadrants: {
+        urgentImportant: [active1, active2, done1],
+        importantNotUrgent: [],
+        urgentNotImportant: [],
+        notUrgentNotImportant: [],
+      },
+    };
+    apiServiceMock.getChart?.mockReturnValue(of(chartWithItems));
+    apiServiceMock.reorderItems?.mockReturnValue(of(chartWithItems));
+    fixture.detectChanges();
+
+    component.startReview('sort', QuadrantType.UrgentImportant);
+    expect(component.isReviewOpen).toBe(true);
+    expect(component.reviewMode).toBe('sort');
+    expect(component.initialSortQuadrant).toBe(QuadrantType.UrgentImportant);
+
+    component.onQuadrantSorted({
+      quadrant: QuadrantType.UrgentImportant,
+      sortedItemIds: ['a-2', 'a-1'],
+    });
+
+    expect(apiServiceMock.reorderItems).toHaveBeenCalledWith('1', {
+      urgentImportant: ['a-2', 'a-1', 'd-1'],
+      importantNotUrgent: [],
+      urgentNotImportant: [],
+      notUrgentNotImportant: [],
+    });
+  });
 });

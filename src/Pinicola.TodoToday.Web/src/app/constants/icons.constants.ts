@@ -14,6 +14,7 @@ export const ACTION_ICONS = {
   FILTER_ALL: '\u{f0131}', // nf-md-checkbox_blank_outline
   REVIEW: '\u{f0e08}', // nf-md-cards_outline
   REVIEW_QUADRANTS: '\u{f01a8}', // nf-md-compass_outline
+  REVIEW_SORT: '\u{f04ba}', // nf-md-sort
 } as const;
 
 export const STATUS_ICONS = {

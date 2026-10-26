@@ -34,6 +34,7 @@ export class ChartList {
   @Output() toggleFold = new EventEmitter<void>();
   @Output() startReview = new EventEmitter<void>();
   @Output() startQuadrantReview = new EventEmitter<void>();
+  @Output() startSortReview = new EventEmitter<void>();
 
   onToggleFold(event?: Event): void {
     event?.stopPropagation();

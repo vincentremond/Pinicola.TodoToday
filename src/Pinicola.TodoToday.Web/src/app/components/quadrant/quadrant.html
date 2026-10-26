@@ -120,6 +120,17 @@
           >
             <span class="plus">+</span> Add item
           </button>
+          @if (activeCount >= 2) {
+            <button
+              class="btn-sort-quadrant"
+              [id]="'btn-sort-quadrant-' + config.key"
+              (click)="onSortQuadrant($event)"
+              [title]="'Sort ' + config.label + ' tasks'"
+              [attr.aria-label]="'Sort ' + config.label + ' tasks'"
+            >
+              <span>{{ ACTION_ICONS.REVIEW_SORT }}</span>
+            </button>
+          }
         }
       </div>
     }

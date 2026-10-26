@@ -189,4 +189,17 @@ describe('ChartList', () => {
     quadrantReviewBtn.click();
     expect(quadrantReviewSpy).toHaveBeenCalled();
   });
+
+  it('should emit startSortReview when sort review button is clicked and enabled', () => {
+    const sortReviewSpy = vi.spyOn(component.startSortReview, 'emit');
+    fixture.componentRef.setInput('canReview', true);
+    fixture.detectChanges();
+
+    const sortReviewBtn: HTMLButtonElement =
+      fixture.nativeElement.querySelector('#btn-review-sort');
+    expect(sortReviewBtn).not.toBeNull();
+    expect(sortReviewBtn.disabled).toBe(false);
+    sortReviewBtn.click();
+    expect(sortReviewSpy).toHaveBeenCalled();
+  });
 });

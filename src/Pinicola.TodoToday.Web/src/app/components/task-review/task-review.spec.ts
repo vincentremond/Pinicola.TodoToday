@@ -47,7 +47,10 @@ describe('TaskReview Component', () => {
 
     fixture = TestBed.createComponent(TaskReview);
     component = fixture.componentInstance;
-    component.items = [...mockQueue];
+    component.items = mockQueue.map((entry) => ({
+      ...entry,
+      item: { ...entry.item },
+    }));
     component.chartName = 'Work Board';
     fixture.detectChanges();
   });
@@ -277,5 +280,79 @@ describe('TaskReview Component', () => {
     expect(component.quadrantStats.importantNotUrgent).toBe(1);
     expect(component.quadrantStats.urgentNotImportant).toBe(1);
     expect(component.quadrantStats.notUrgentNotImportant).toBe(1);
+  });
+
+  it('should sort tasks in a quadrant using merge sort with ArrowLeft and ArrowRight keys', () => {
+    const sortSpy = vi.spyOn(component.quadrantSorted, 'emit');
+
+    component.items = [
+      {
+        item: { ...mockQueue[0].item, id: 'task-c', title: 'Task C (Low)' },
+        quadrantKey: QuadrantType.UrgentImportant,
+        quadrantConfig: QUADRANT_CONFIGS[0],
+      },
+      {
+        item: { ...mockQueue[0].item, id: 'task-a', title: 'Task A (High)' },
+        quadrantKey: QuadrantType.UrgentImportant,
+        quadrantConfig: QUADRANT_CONFIGS[0],
+      },
+      {
+        item: { ...mockQueue[0].item, id: 'task-b', title: 'Task B (Medium)' },
+        quadrantKey: QuadrantType.UrgentImportant,
+        quadrantConfig: QUADRANT_CONFIGS[0],
+      },
+    ];
+
+    component.setMode('sort');
+    fixture.detectChanges();
+
+    expect(component.mode).toBe('sort');
+    expect(component.selectedSortQuadrant).toBe(QuadrantType.UrgentImportant);
+    expect(component.isFinished).toBe(false);
+
+    // Comparison 1: Task C (left) vs Task A (right) -> Choose Right (Task A is more important)
+    expect(component.sortLeftTask?.id).toBe('task-c');
+    expect(component.sortRightTask?.id).toBe('task-a');
+
+    component.onKeydown(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
+    fixture.detectChanges();
+    expect(component.animatingSortChoice).toBe('right');
+
+    vi.advanceTimersByTime(component.animationDurationMs);
+    fixture.detectChanges();
+
+    // Comparison 2: Merge [task-a, task-c] with [task-b]
+    // First compares task-a (left) vs task-b (right) -> Choose Left (Task A is more important)
+    expect(component.sortLeftTask?.id).toBe('task-a');
+    expect(component.sortRightTask?.id).toBe('task-b');
+
+    component.onKeydown(new KeyboardEvent('keydown', { key: 'ArrowLeft' }));
+    vi.advanceTimersByTime(component.animationDurationMs);
+    fixture.detectChanges();
+
+    // Comparison 3: Next compares task-c (left) vs task-b (right) -> Choose Right (Task B is more important)
+    expect(component.sortLeftTask?.id).toBe('task-c');
+    expect(component.sortRightTask?.id).toBe('task-b');
+
+    component.onKeydown(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
+    vi.advanceTimersByTime(component.animationDurationMs);
+    fixture.detectChanges();
+
+    expect(component.isFinished).toBe(true);
+    expect(component.sortComparisonsMade).toBe(3);
+    expect(component.sortedQuadrantItems.map((i) => i.id)).toEqual(['task-a', 'task-b', 'task-c']);
+    expect(sortSpy).toHaveBeenCalledWith({
+      quadrant: QuadrantType.UrgentImportant,
+      sortedItemIds: ['task-a', 'task-b', 'task-c'],
+    });
+  });
+
+  it('should immediately finish sort when selected quadrant has fewer than 2 tasks', () => {
+    component.setMode('sort');
+    fixture.detectChanges();
+
+    // Mock queue has only 1 task in UrgentImportant and 1 in ImportantNotUrgent
+    expect(component.isFinished).toBe(true);
+    expect(component.sortedQuadrantItems.length).toBe(1);
   });
 });

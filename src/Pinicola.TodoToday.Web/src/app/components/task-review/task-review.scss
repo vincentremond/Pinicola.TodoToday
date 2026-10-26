@@ -566,6 +566,14 @@
     border: 2px solid #9ca3af;
     background: rgba(31, 41, 55, 0.85);
   }
+
+  &.stamp-sort-winner {
+    color: #4ade80;
+    border: 2px solid #22c55e;
+    background: rgba(20, 83, 45, 0.88);
+    font-size: var(--font-size-md);
+    white-space: nowrap;
+  }
 }
 
 @keyframes stampPop {
@@ -633,6 +641,258 @@
   font-size: var(--font-size-xs);
   color: var(--text-muted);
   text-align: center;
+}
+
+// === Sort Mode: Quadrant Selector & Duel Stage ===
+
+.sort-quadrant-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 24px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: rgba(255, 255, 255, 0.02);
+  flex-wrap: wrap;
+}
+
+.sort-quadrant-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+
+  .q-pill-icon {
+    color: var(--q-color, var(--text-accent));
+  }
+
+  .q-pill-count {
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--text-primary);
+    font-size: 0.7rem;
+  }
+
+  .q-pill-sorted {
+    color: #4ade80;
+    font-weight: 700;
+  }
+
+  &:hover:not(.active) {
+    border-color: rgba(var(--q-rgb, 167, 139, 250), 0.5);
+    color: var(--text-primary);
+  }
+
+  &.active {
+    background: rgba(var(--q-rgb, 167, 139, 250), 0.18);
+    border-color: var(--q-color, var(--text-accent));
+    color: var(--text-primary);
+    box-shadow: 0 0 12px rgba(var(--q-rgb, 167, 139, 250), 0.2);
+  }
+}
+
+.sort-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 24px;
+  gap: 24px;
+  min-height: 380px;
+}
+
+.sort-prompt {
+  text-align: center;
+
+  .sort-prompt-title {
+    font-size: var(--font-size-lg);
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 0 0 4px;
+  }
+
+  .sort-prompt-subtitle {
+    font-size: var(--font-size-xs);
+    color: var(--text-secondary);
+    margin: 0;
+  }
+}
+
+.sort-duel-row {
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: 16px;
+  width: 100%;
+}
+
+.sort-vs-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--bg-input);
+  border: 1px solid var(--border-medium);
+  color: var(--text-accent);
+  font-size: var(--font-size-xs);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  flex-shrink: 0;
+}
+
+.sort-choice-card {
+  flex: 1;
+  min-width: 0;
+  min-height: 210px;
+  background: linear-gradient(
+    145deg,
+    rgba(var(--q-rgb, 167, 139, 250), 0.1) 0%,
+    rgba(30, 30, 44, 0.95) 45%
+  );
+  border: 1px solid rgba(var(--q-rgb, 167, 139, 250), 0.35);
+  border-top: 3px solid var(--q-color, var(--text-accent));
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  box-shadow: var(--shadow-lg);
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+  text-align: left;
+  font-family: var(--font-family);
+  transition:
+    transform var(--transition-fast),
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast),
+    opacity var(--transition-fast);
+
+  .key-hint {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 26px;
+    height: 26px;
+    padding: 0 6px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    font-size: var(--font-size-sm);
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .sort-card-action-hint {
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-align: center;
+  }
+
+  &:hover:not(:disabled) {
+    transform: translateY(-3px);
+    border-color: var(--q-color, var(--text-accent));
+    box-shadow: 0 8px 24px rgba(var(--q-rgb, 167, 139, 250), 0.25);
+
+    .sort-card-action-hint {
+      color: var(--text-primary);
+    }
+  }
+
+  &:disabled {
+    cursor: default;
+  }
+
+  &.animating-winner {
+    transform: scale(1.04);
+    border-color: #22c55e;
+    box-shadow: 0 0 28px rgba(34, 197, 94, 0.4);
+  }
+
+  &.animating-loser {
+    transform: scale(0.95);
+    opacity: 0.4;
+  }
+}
+
+.sorted-task-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  max-width: 480px;
+  max-height: 240px;
+  overflow-y: auto;
+  margin-bottom: 16px;
+  text-align: left;
+}
+
+.sorted-task-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+
+  .sorted-rank {
+    font-size: var(--font-size-xs);
+    font-weight: 800;
+    color: var(--text-accent);
+    background: rgba(167, 139, 250, 0.16);
+    border: 1px solid rgba(167, 139, 250, 0.35);
+    border-radius: 6px;
+    padding: 2px 8px;
+    flex-shrink: 0;
+  }
+
+  .sorted-task-title {
+    font-size: var(--font-size-sm);
+    font-weight: 500;
+    color: var(--text-primary);
+    word-break: break-word;
+  }
+}
+
+.summary-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.btn-next-quadrant-sort {
+  padding: 10px 20px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-medium);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font-size: var(--font-size-md);
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+
+  &:hover {
+    border-color: var(--border-accent);
+    background: var(--bg-card-hover);
+    transform: translateY(-1px);
+  }
 }
 
 // === Summary View ===
@@ -747,7 +1007,8 @@
 }
 
 @media (max-width: 640px) {
-  .stage-middle-row {
+  .stage-middle-row,
+  .sort-duel-row {
     flex-direction: column;
   }
 

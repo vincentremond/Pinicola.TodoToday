@@ -71,6 +71,16 @@
             <span>{{ ACTION_ICONS.REVIEW_QUADRANTS }}</span>
           </button>
           <button
+            class="btn-icon btn-review-sort"
+            id="btn-review-sort"
+            (click)="startSortReview.emit()"
+            [disabled]="!canReview"
+            title="Sort tasks in quadrants"
+            aria-label="Sort tasks in quadrants"
+          >
+            <span>{{ ACTION_ICONS.REVIEW_SORT }}</span>
+          </button>
+          <button
             class="btn-icon btn-filter-active"
             id="btn-filter-active"
             (click)="filterActiveOnlyChange.emit(!filterActiveOnly)"

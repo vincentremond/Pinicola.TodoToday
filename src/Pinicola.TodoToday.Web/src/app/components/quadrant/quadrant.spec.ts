@@ -240,4 +240,10 @@ describe('QuadrantComponent', () => {
     component.onDeleteItem('item-1');
     expect(deleteSpy).toHaveBeenCalledWith('item-1');
   });
+
+  it('should emit sortQuadrant when sort button is clicked', () => {
+    const sortSpy = vi.spyOn(component.sortQuadrant, 'emit');
+    component.onSortQuadrant(new Event('click'));
+    expect(sortSpy).toHaveBeenCalled();
+  });
 });

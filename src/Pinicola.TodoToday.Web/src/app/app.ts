@@ -22,6 +22,7 @@ import { EisenhowerBoard } from './components/eisenhower-board/eisenhower-board'
 import { NetworkStatusIndicator } from './components/network-status-indicator/network-status-indicator';
 import {
   QuadrantReviewDecisionEvent,
+  QuadrantSortCompletedEvent,
   ReviewDecision,
   ReviewMode,
   ReviewQueueItem,
@@ -50,6 +51,7 @@ export class App implements OnInit {
 
   isReviewOpen: boolean = false;
   reviewMode: ReviewMode = 'status';
+  initialSortQuadrant: QuadrantKey | null = null;
   reviewItems: ReviewQueueItem[] = [];
 
   get canReviewActiveChart(): boolean {
@@ -98,19 +100,21 @@ export class App implements OnInit {
     }
   }
 
-  startReview(mode: ReviewMode = 'status'): void {
+  startReview(mode: ReviewMode = 'status', quadrant: QuadrantKey | null = null): void {
     if (!this.activeChart || this.activeChart.isReadOnly) {
       return;
     }
     this.reviewItems = this.collectActiveReviewItems(this.activeChart);
     if (this.reviewItems.length > 0) {
       this.reviewMode = mode;
+      this.initialSortQuadrant = quadrant;
       this.isReviewOpen = true;
     }
   }
 
   closeReview(): void {
     this.isReviewOpen = false;
+    this.initialSortQuadrant = null;
   }
 
   onReviewDecision(event: {
@@ -130,6 +134,34 @@ export class App implements OnInit {
         targetQuadrant: event.toQuadrant,
       });
     }
+  }
+
+  onQuadrantSorted(event: QuadrantSortCompletedEvent): void {
+    if (!this.activeChart?.quadrants) return;
+
+    const currentQuadrantItems = this.activeChart.quadrants[event.quadrant] ?? [];
+    const sortedSet = new Set(event.sortedItemIds);
+    const remainingIds = currentQuadrantItems.filter((i) => !sortedSet.has(i.id)).map((i) => i.id);
+    const newQuadrantOrder = [...event.sortedItemIds, ...remainingIds];
+
+    this.reorderItems({
+      urgentImportant:
+        event.quadrant === 'urgentImportant'
+          ? newQuadrantOrder
+          : (this.activeChart.quadrants.urgentImportant ?? []).map((i) => i.id),
+      importantNotUrgent:
+        event.quadrant === 'importantNotUrgent'
+          ? newQuadrantOrder
+          : (this.activeChart.quadrants.importantNotUrgent ?? []).map((i) => i.id),
+      urgentNotImportant:
+        event.quadrant === 'urgentNotImportant'
+          ? newQuadrantOrder
+          : (this.activeChart.quadrants.urgentNotImportant ?? []).map((i) => i.id),
+      notUrgentNotImportant:
+        event.quadrant === 'notUrgentNotImportant'
+          ? newQuadrantOrder
+          : (this.activeChart.quadrants.notUrgentNotImportant ?? []).map((i) => i.id),
+    });
   }
 
   private collectActiveReviewItems(chart: Chart): ReviewQueueItem[] {

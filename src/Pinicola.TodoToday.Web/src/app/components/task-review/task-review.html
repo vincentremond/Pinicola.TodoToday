@@ -10,11 +10,21 @@
     <div class="review-header">
       <div class="review-title-group">
         <span class="review-icon" aria-hidden="true">{{
-          mode === 'quadrant' ? ACTION_ICONS.REVIEW_QUADRANTS : ACTION_ICONS.REVIEW
+          mode === 'sort'
+            ? ACTION_ICONS.REVIEW_SORT
+            : mode === 'quadrant'
+              ? ACTION_ICONS.REVIEW_QUADRANTS
+              : ACTION_ICONS.REVIEW
         }}</span>
         <div>
           <h2 id="review-modal-title" class="review-title">
-            {{ mode === 'quadrant' ? 'Quadrant Review' : 'Board Review' }}
+            {{
+              mode === 'sort'
+                ? 'Quadrant Sort'
+                : mode === 'quadrant'
+                  ? 'Quadrant Review'
+                  : 'Board Review'
+            }}
           </h2>
           @if (chartName) {
             <span class="review-subtitle">{{ chartName }}</span>
@@ -46,11 +56,26 @@
           <span aria-hidden="true">{{ ACTION_ICONS.REVIEW_QUADRANTS }}</span>
           <span>Quadrant</span>
         </button>
+        <button
+          type="button"
+          class="mode-switch-btn"
+          id="btn-review-mode-sort"
+          [class.active]="mode === 'sort'"
+          [attr.aria-pressed]="mode === 'sort'"
+          (click)="setMode('sort')"
+        >
+          <span aria-hidden="true">{{ ACTION_ICONS.REVIEW_SORT }}</span>
+          <span>Sort</span>
+        </button>
       </div>
 
       @if (!isFinished) {
         <div class="review-progress-badge" id="review-progress-counter">
-          Task {{ currentIndex + 1 }} of {{ items.length }}
+          @if (mode === 'sort') {
+            Comparison {{ sortComparisonsMade + 1 }}
+          } @else {
+            Task {{ currentIndex + 1 }} of {{ items.length }}
+          }
         </div>
       }
 
@@ -70,7 +95,175 @@
       <div class="review-progress-fill" [style.width.%]="progressPercent"></div>
     </div>
 
-    @if (!isFinished && currentEntry; as entry) {
+    <!-- Quadrant Selector Bar in Sort Mode -->
+    @if (mode === 'sort') {
+      <div class="sort-quadrant-bar" role="group" aria-label="Select quadrant to sort">
+        @for (q of QUADRANT_CONFIGS; track q.key) {
+          <button
+            type="button"
+            class="sort-quadrant-pill"
+            [id]="'btn-sort-select-' + q.key"
+            [class.active]="selectedSortQuadrant === q.key"
+            [attr.aria-pressed]="selectedSortQuadrant === q.key"
+            [style.--q-color]="q.accentColor"
+            [style.--q-rgb]="q.accentColorRgb"
+            (click)="selectSortQuadrant(q.key)"
+          >
+            <span class="q-pill-icon" aria-hidden="true">{{ q.icon }}</span>
+            <span class="q-pill-label">{{ q.label }}</span>
+            <span class="q-pill-count">{{ getQuadrantItems(q.key).length }}</span>
+            @if (sortedQuadrants.has(q.key)) {
+              <span class="q-pill-sorted" title="Sorted">{{ ACTION_ICONS.CONFIRM }}</span>
+            }
+          </button>
+        }
+      </div>
+    }
+
+    @if (mode === 'sort') {
+      @if (!isFinished && sortLeftTask && sortRightTask) {
+        <div class="sort-stage">
+          <div class="sort-prompt">
+            <h3 class="sort-prompt-title">Which task is more important?</h3>
+            <p class="sort-prompt-subtitle">
+              Use ← Left or Right → arrow keys to choose the higher priority task in
+              <strong>{{ selectedSortQuadrantConfig.label }}</strong>
+            </p>
+          </div>
+
+          <div class="sort-duel-row">
+            <!-- Left Task Option -->
+            <button
+              type="button"
+              class="sort-choice-card sort-card-left"
+              id="btn-sort-choose-left"
+              [class.animating-winner]="animatingSortChoice === 'left'"
+              [class.animating-loser]="animatingSortChoice === 'right'"
+              [disabled]="isAnimating"
+              [style.--q-color]="selectedSortQuadrantConfig.accentColor"
+              [style.--q-rgb]="selectedSortQuadrantConfig.accentColorRgb"
+              (click)="makeSortDecision('left')"
+              aria-label="Choose left task as more important (Left Arrow)"
+            >
+              @if (animatingSortChoice === 'left') {
+                <div class="decision-stamp stamp-sort-winner">
+                  <span>★ MORE IMPORTANT</span>
+                </div>
+              }
+
+              <div class="card-header-row">
+                <span class="key-hint">←</span>
+                <div class="card-quadrant-badge">
+                  <span class="q-icon" aria-hidden="true">{{
+                    selectedSortQuadrantConfig.icon
+                  }}</span>
+                  <span class="q-label">{{ selectedSortQuadrantConfig.label }}</span>
+                </div>
+                @if (sortLeftTask.isStarted) {
+                  <span class="started-pill">In Progress</span>
+                }
+              </div>
+
+              <div class="card-task-title" id="sort-left-title">
+                {{ sortLeftTask.title }}
+              </div>
+
+              <div class="sort-card-action-hint">← Choose Left</div>
+            </button>
+
+            <div class="sort-vs-badge" aria-hidden="true">VS</div>
+
+            <!-- Right Task Option -->
+            <button
+              type="button"
+              class="sort-choice-card sort-card-right"
+              id="btn-sort-choose-right"
+              [class.animating-winner]="animatingSortChoice === 'right'"
+              [class.animating-loser]="animatingSortChoice === 'left'"
+              [disabled]="isAnimating"
+              [style.--q-color]="selectedSortQuadrantConfig.accentColor"
+              [style.--q-rgb]="selectedSortQuadrantConfig.accentColorRgb"
+              (click)="makeSortDecision('right')"
+              aria-label="Choose right task as more important (Right Arrow)"
+            >
+              @if (animatingSortChoice === 'right') {
+                <div class="decision-stamp stamp-sort-winner">
+                  <span>★ MORE IMPORTANT</span>
+                </div>
+              }
+
+              <div class="card-header-row">
+                <div class="card-quadrant-badge">
+                  <span class="q-icon" aria-hidden="true">{{
+                    selectedSortQuadrantConfig.icon
+                  }}</span>
+                  <span class="q-label">{{ selectedSortQuadrantConfig.label }}</span>
+                </div>
+                @if (sortRightTask.isStarted) {
+                  <span class="started-pill">In Progress</span>
+                }
+                <span class="key-hint">→</span>
+              </div>
+
+              <div class="card-task-title" id="sort-right-title">
+                {{ sortRightTask.title }}
+              </div>
+
+              <div class="sort-card-action-hint">Choose Right →</div>
+            </button>
+          </div>
+        </div>
+      } @else {
+        <!-- Sort Summary / Finished State -->
+        <div class="review-summary" id="review-summary">
+          @if (sortedQuadrantItems.length < 2) {
+            <div class="summary-icon">📋</div>
+            <h3 class="summary-title">Not Enough Tasks to Sort</h3>
+            <p class="summary-text">
+              The <strong>{{ selectedSortQuadrantConfig.label }}</strong> quadrant needs at least 2
+              active tasks to compare and sort.
+            </p>
+          } @else {
+            <div class="summary-icon">🏆</div>
+            <h3 class="summary-title">{{ selectedSortQuadrantConfig.label }} Quadrant Sorted!</h3>
+            <p class="summary-text">
+              Sorted {{ sortedQuadrantItems.length }} tasks in
+              <strong id="stat-sort-comparisons">{{ sortComparisonsMade }}</strong> comparisons.
+            </p>
+
+            <div class="sorted-task-list" id="sorted-task-list">
+              @for (task of sortedQuadrantItems; track task.id; let idx = $index) {
+                <div class="sorted-task-item">
+                  <span class="sorted-rank">#{{ idx + 1 }}</span>
+                  <span class="sorted-task-title">{{ task.title }}</span>
+                </div>
+              }
+            </div>
+          }
+
+          <div class="summary-actions">
+            @if (nextSortableQuadrant; as nextQ) {
+              <button
+                type="button"
+                class="btn-next-quadrant-sort"
+                id="btn-sort-next-quadrant"
+                (click)="selectSortQuadrant(nextQ.key)"
+              >
+                Sort Next: {{ nextQ.label }} →
+              </button>
+            }
+            <button
+              type="button"
+              class="btn-done-review"
+              id="btn-finish-review"
+              (click)="onClose()"
+            >
+              Back to Board
+            </button>
+          </div>
+        </div>
+      }
+    } @else if (!isFinished && currentEntry; as entry) {
       <!-- Review Stage with Directional Controls -->
       <div class="review-stage">
         <!-- Top Action -->

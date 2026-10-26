@@ -36,6 +36,7 @@ export class EisenhowerBoard {
   @Output() updateItemTitle = new EventEmitter<{ itemId: string; title: string }>();
   @Output() deleteItem = new EventEmitter<string>();
   @Output() reorder = new EventEmitter<ReorderRequest>();
+  @Output() sortQuadrant = new EventEmitter<QuadrantKey>();
 
   readonly quadrantConfigs = QUADRANT_CONFIGS;
   activeAddingQuadrant: QuadrantKey | null = null;
@@ -126,6 +127,10 @@ export class EisenhowerBoard {
 
   onDeleteItem(itemId: string): void {
     this.deleteItem.emit(itemId);
+  }
+
+  onSortQuadrant(quadrantKey: QuadrantKey): void {
+    this.sortQuadrant.emit(quadrantKey);
   }
 
   onMoveItemToBottom(quadrantKey: QuadrantKey, item: TodoItem): void {

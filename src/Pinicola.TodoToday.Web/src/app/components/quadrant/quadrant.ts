@@ -12,6 +12,7 @@ import { FormsModule } from '@angular/forms';
 import { CdkDragDrop, DragDropModule } from '@angular/cdk/drag-drop';
 import { TodoItem, TodoItemStatus, QuadrantConfig } from '../../models/chart.model';
 import { TodoItemComponent } from '../todo-item/todo-item';
+import { ACTION_ICONS } from '../../constants/icons.constants';
 
 @Component({
   selector: 'app-quadrant',
@@ -26,6 +27,7 @@ import { TodoItemComponent } from '../todo-item/todo-item';
   },
 })
 export class Quadrant implements OnChanges {
+  readonly ACTION_ICONS = ACTION_ICONS;
   @Input({ required: true }) config!: QuadrantConfig;
   @Input() items: TodoItem[] = [];
   @Input() connectedDropLists: string[] = [];
@@ -45,6 +47,7 @@ export class Quadrant implements OnChanges {
   @Output() deleteItem = new EventEmitter<string>();
   @Output() moveItemToBottom = new EventEmitter<TodoItem>();
   @Output() toggleFold = new EventEmitter<void>();
+  @Output() sortQuadrant = new EventEmitter<void>();
 
   @ViewChild('quadrantBody') quadrantBodyContainer?: ElementRef<HTMLDivElement>;
 
@@ -119,6 +122,11 @@ export class Quadrant implements OnChanges {
 
   onToggleFold(): void {
     this.toggleFold.emit();
+  }
+
+  onSortQuadrant(event?: Event): void {
+    event?.stopPropagation();
+    this.sortQuadrant.emit();
   }
 
   startAdd(event?: Event): void {
