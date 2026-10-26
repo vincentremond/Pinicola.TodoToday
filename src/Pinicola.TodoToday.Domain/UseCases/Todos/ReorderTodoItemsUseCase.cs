@@ -41,6 +41,7 @@ public class ReorderTodoItemsUseCase(IChartStorageService storage) : IReorderTod
                 ImportantNotUrgent = RebuildQuadrant(request.ImportantNotUrgent, allItems),
                 UrgentNotImportant = RebuildQuadrant(request.UrgentNotImportant, allItems),
                 NotUrgentNotImportant = RebuildQuadrant(request.NotUrgentNotImportant, allItems),
+                Inbox = RebuildQuadrant(request.Inbox, allItems),
             },
             UpdatedAt = DateTimeOffset.UtcNow,
         };
@@ -53,7 +54,8 @@ public class ReorderTodoItemsUseCase(IChartStorageService storage) : IReorderTod
         quadrants.UrgentImportant
             .Concat(quadrants.ImportantNotUrgent)
             .Concat(quadrants.UrgentNotImportant)
-            .Concat(quadrants.NotUrgentNotImportant);
+            .Concat(quadrants.NotUrgentNotImportant)
+            .Concat(quadrants.Inbox);
 
     private static ImmutableList<TodoItem> RebuildQuadrant(IEnumerable<Guid> orderedIds, Dictionary<Guid, TodoItem> lookup) =>
         orderedIds

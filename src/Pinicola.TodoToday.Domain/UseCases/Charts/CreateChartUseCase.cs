@@ -27,6 +27,7 @@ public class CreateChartUseCase(IChartStorageService storage) : ICreateChartUseC
                 ImportantNotUrgent = ImmutableList<TodoItem>.Empty,
                 UrgentNotImportant = ImmutableList<TodoItem>.Empty,
                 NotUrgentNotImportant = ImmutableList<TodoItem>.Empty,
+                Inbox = ImmutableList<TodoItem>.Empty,
             },
         };
 

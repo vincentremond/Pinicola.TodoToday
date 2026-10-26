@@ -74,7 +74,7 @@
           @if (mode === 'sort') {
             Comparison {{ sortComparisonsMade + 1 }}
           } @else {
-            Task {{ currentIndex + 1 }} of {{ items.length }}
+            Task {{ currentIndex + 1 }} of {{ activeModeItems.length }}
           }
         </div>
       }
@@ -98,7 +98,7 @@
     <!-- Quadrant Selector Bar in Sort Mode -->
     @if (mode === 'sort') {
       <div class="sort-quadrant-bar" role="group" aria-label="Select quadrant to sort">
-        @for (q of QUADRANT_CONFIGS; track q.key) {
+        @for (q of sortableQuadrantConfigs; track q.key) {
           <button
             type="button"
             class="sort-quadrant-pill"
@@ -502,7 +502,7 @@
     } @else {
       <!-- Summary / Finished State -->
       <div class="review-summary" id="review-summary">
-        @if (items.length === 0) {
+        @if (activeModeItems.length === 0) {
           <div class="summary-icon">✨</div>
           <h3 class="summary-title">No Active Tasks to Review</h3>
           <p class="summary-text">All tasks on this board have already been processed!</p>
@@ -510,7 +510,7 @@
           <div class="summary-icon">🧭</div>
           <h3 class="summary-title">Quadrant Review Complete!</h3>
           <p class="summary-text">
-            You reviewed all {{ items.length }} tasks (<strong id="stat-moved">{{
+            You reviewed all {{ activeModeItems.length }} tasks (<strong id="stat-moved">{{
               quadrantStats.moved
             }}</strong>
             moved, <strong id="stat-kept">{{ quadrantStats.kept }}</strong> kept in place).
@@ -545,7 +545,9 @@
         } @else {
           <div class="summary-icon">🎯</div>
           <h3 class="summary-title">Review Complete!</h3>
-          <p class="summary-text">You reviewed all {{ items.length }} tasks on this board.</p>
+          <p class="summary-text">
+            You reviewed all {{ activeModeItems.length }} tasks on this board.
+          </p>
 
           <div class="summary-stats">
             <div class="stat-box stat-complete">

@@ -521,18 +521,20 @@ export interface components {
             targetIndex: number;
         };
         /** @enum {string} */
-        QuadrantType: "urgentImportant" | "importantNotUrgent" | "urgentNotImportant" | "notUrgentNotImportant";
+        QuadrantType: "urgentImportant" | "importantNotUrgent" | "urgentNotImportant" | "notUrgentNotImportant" | "inbox";
         Quadrants: {
             urgentImportant: components["schemas"]["TodoItem"][] | null;
             importantNotUrgent: components["schemas"]["TodoItem"][] | null;
             urgentNotImportant: components["schemas"]["TodoItem"][] | null;
             notUrgentNotImportant: components["schemas"]["TodoItem"][] | null;
+            inbox: components["schemas"]["TodoItem"][] | null;
         };
         ReorderTodoItemsRequest: {
             urgentImportant: string[] | null;
             importantNotUrgent: string[] | null;
             urgentNotImportant: string[] | null;
             notUrgentNotImportant: string[] | null;
+            inbox: string[] | null;
         };
         TodoItem: {
             /** Format: uuid */

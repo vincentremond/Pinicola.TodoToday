@@ -13,6 +13,7 @@ import {
   ChartSummary,
   QUADRANT_CONFIGS,
   QuadrantKey,
+  QuadrantType,
   TodoItemStatus,
   ReorderRequest,
 } from './models/chart.model';
@@ -66,6 +67,7 @@ export class App implements OnInit {
       ...(this.activeChart.quadrants.importantNotUrgent || []),
       ...(this.activeChart.quadrants.urgentNotImportant || []),
       ...(this.activeChart.quadrants.notUrgentNotImportant || []),
+      ...(this.activeChart.quadrants.inbox || []),
     ];
     return (
       items.length > 0 && items.every((i) => (i.status || '').toString().toLowerCase() !== 'active')
@@ -106,7 +108,10 @@ export class App implements OnInit {
     }
     this.reviewItems = this.collectActiveReviewItems(this.activeChart);
     if (this.reviewItems.length > 0) {
-      this.reviewMode = mode;
+      const hasNonInboxActiveItems = this.reviewItems.some(
+        (i) => i.quadrantKey !== QuadrantType.Inbox,
+      );
+      this.reviewMode = mode === 'status' && !hasNonInboxActiveItems ? 'quadrant' : mode;
       this.initialSortQuadrant = quadrant;
       this.isReviewOpen = true;
     }
@@ -161,12 +166,20 @@ export class App implements OnInit {
         event.quadrant === 'notUrgentNotImportant'
           ? newQuadrantOrder
           : (this.activeChart.quadrants.notUrgentNotImportant ?? []).map((i) => i.id),
+      inbox:
+        event.quadrant === 'inbox'
+          ? newQuadrantOrder
+          : (this.activeChart.quadrants.inbox ?? []).map((i) => i.id),
     });
   }
 
   private collectActiveReviewItems(chart: Chart): ReviewQueueItem[] {
     const queue: ReviewQueueItem[] = [];
-    for (const config of QUADRANT_CONFIGS) {
+    const orderedConfigs = [
+      ...QUADRANT_CONFIGS.filter((c) => c.key === QuadrantType.Inbox),
+      ...QUADRANT_CONFIGS.filter((c) => c.key !== QuadrantType.Inbox),
+    ];
+    for (const config of orderedConfigs) {
       const items = chart.quadrants?.[config.key] || [];
       for (const item of items) {
         if ((item.status || '').toString().toLowerCase() === 'active') {

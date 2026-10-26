@@ -1,33 +1,34 @@
 using Pinicola.TodoToday.Domain.Models;
-using Pinicola.TodoToday.Infrastructure.Documents.V2;
+using Pinicola.TodoToday.Infrastructure.Documents.V3;
 
 namespace Pinicola.TodoToday.Infrastructure.Mappers;
 
 public static class ChartDocumentMapper
 {
-    public static ChartDocumentV2 ToDocument(this Chart chart)
+    public static ChartDocumentV3 ToDocument(this Chart chart)
     {
         ArgumentNullException.ThrowIfNull(chart);
 
-        return new ChartDocumentV2
+        return new ChartDocumentV3
         {
-            SchemaVersion = ChartDocumentV2.Version,
+            SchemaVersion = ChartDocumentV3.Version,
             Id = chart.Id,
             Name = chart.Name,
             CreatedAt = chart.CreatedAt,
             UpdatedAt = chart.UpdatedAt,
             IsReadOnly = chart.IsReadOnly,
-            Quadrants = new QuadrantsDocumentV2
+            Quadrants = new QuadrantsDocumentV3
             {
                 UrgentImportant = chart.Quadrants.UrgentImportant.ConvertAll(ToDocumentItem),
                 ImportantNotUrgent = chart.Quadrants.ImportantNotUrgent.ConvertAll(ToDocumentItem),
                 UrgentNotImportant = chart.Quadrants.UrgentNotImportant.ConvertAll(ToDocumentItem),
                 NotUrgentNotImportant = chart.Quadrants.NotUrgentNotImportant.ConvertAll(ToDocumentItem),
+                Inbox = chart.Quadrants.Inbox.ConvertAll(ToDocumentItem),
             },
         };
     }
 
-    public static Chart ToDomain(this ChartDocumentV2 document)
+    public static Chart ToDomain(this ChartDocumentV3 document)
     {
         ArgumentNullException.ThrowIfNull(document);
 
@@ -44,15 +45,16 @@ public static class ChartDocumentMapper
                 ImportantNotUrgent = document.Quadrants.ImportantNotUrgent.ConvertAll(ToDomainItem),
                 UrgentNotImportant = document.Quadrants.UrgentNotImportant.ConvertAll(ToDomainItem),
                 NotUrgentNotImportant = document.Quadrants.NotUrgentNotImportant.ConvertAll(ToDomainItem),
+                Inbox = document.Quadrants.Inbox.ConvertAll(ToDomainItem),
             },
         };
     }
 
-    public static TodoItemDocumentV2 ToDocumentItem(this TodoItem item)
+    public static TodoItemDocumentV3 ToDocumentItem(this TodoItem item)
     {
         ArgumentNullException.ThrowIfNull(item);
 
-        return new TodoItemDocumentV2
+        return new TodoItemDocumentV3
         {
             Id = item.Id,
             CreatedAt = item.CreatedAt,
@@ -71,7 +73,7 @@ public static class ChartDocumentMapper
         };
     }
 
-    public static TodoItem ToDomainItem(this TodoItemDocumentV2 item)
+    public static TodoItem ToDomainItem(this TodoItemDocumentV3 item)
     {
         ArgumentNullException.ThrowIfNull(item);
 

@@ -46,6 +46,7 @@ export class EisenhowerBoard {
     [QuadrantType.ImportantNotUrgent]: false,
     [QuadrantType.UrgentNotImportant]: false,
     [QuadrantType.NotUrgentNotImportant]: false,
+    [QuadrantType.Inbox]: false,
   };
 
   isFolded(key: QuadrantKey): boolean {
@@ -89,6 +90,9 @@ export class EisenhowerBoard {
 
   onDrop(event: CdkDragDrop<TodoItem[]>): void {
     if (event.previousContainer === event.container) {
+      if (event.container.id === `quadrant-${QuadrantType.Inbox}`) {
+        return;
+      }
       moveItemInArray(event.container.data, event.previousIndex, event.currentIndex);
     } else {
       transferArrayItem(
@@ -106,6 +110,7 @@ export class EisenhowerBoard {
       importantNotUrgent: (this.chart.quadrants.importantNotUrgent ?? []).map((i) => i.id),
       urgentNotImportant: (this.chart.quadrants.urgentNotImportant ?? []).map((i) => i.id),
       notUrgentNotImportant: (this.chart.quadrants.notUrgentNotImportant ?? []).map((i) => i.id),
+      inbox: (this.chart.quadrants.inbox ?? []).map((i) => i.id),
     });
   }
 
@@ -134,6 +139,7 @@ export class EisenhowerBoard {
   }
 
   onMoveItemToBottom(quadrantKey: QuadrantKey, item: TodoItem): void {
+    if (quadrantKey === QuadrantType.Inbox) return;
     const list = this.chart?.quadrants?.[quadrantKey];
     if (!list) return;
 
@@ -146,6 +152,7 @@ export class EisenhowerBoard {
         importantNotUrgent: (this.chart.quadrants.importantNotUrgent ?? []).map((i) => i.id),
         urgentNotImportant: (this.chart.quadrants.urgentNotImportant ?? []).map((i) => i.id),
         notUrgentNotImportant: (this.chart.quadrants.notUrgentNotImportant ?? []).map((i) => i.id),
+        inbox: (this.chart.quadrants.inbox ?? []).map((i) => i.id),
       });
     }
   }

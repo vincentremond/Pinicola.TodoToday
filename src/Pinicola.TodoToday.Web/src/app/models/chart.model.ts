@@ -10,6 +10,7 @@ export enum QuadrantType {
   ImportantNotUrgent = 'importantNotUrgent',
   UrgentNotImportant = 'urgentNotImportant',
   NotUrgentNotImportant = 'notUrgentNotImportant',
+  Inbox = 'inbox',
 }
 
 export type QuadrantKey = QuadrantType;
@@ -30,6 +31,7 @@ export interface Quadrants {
   importantNotUrgent: TodoItem[];
   urgentNotImportant: TodoItem[];
   notUrgentNotImportant: TodoItem[];
+  inbox: TodoItem[];
 }
 
 export interface Chart {
@@ -78,6 +80,7 @@ export interface ReorderRequest {
   importantNotUrgent: string[];
   urgentNotImportant: string[];
   notUrgentNotImportant: string[];
+  inbox: string[];
 }
 
 export interface QuadrantConfig {
@@ -121,5 +124,13 @@ export const QUADRANT_CONFIGS: QuadrantConfig[] = [
     icon: '\u{f0a79}', // nf-md-delete
     accentColor: '#6b7280',
     accentColorRgb: '107, 114, 128',
+  },
+  {
+    key: QuadrantType.Inbox,
+    label: 'Inbox',
+    subtitle: 'Unsorted Tasks',
+    icon: '\udb80\udefb', // nf-md-inbox_arrow_down
+    accentColor: '#a78bfa',
+    accentColorRgb: '167, 139, 250',
   },
 ];

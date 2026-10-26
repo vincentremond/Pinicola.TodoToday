@@ -571,13 +571,15 @@
           "urgentImportant",
           "importantNotUrgent",
           "urgentNotImportant",
-          "notUrgentNotImportant"
+          "notUrgentNotImportant",
+          "inbox"
         ],
         "type": "string"
       },
       "Quadrants": {
         "required": [
           "importantNotUrgent",
+          "inbox",
           "notUrgentNotImportant",
           "urgentImportant",
           "urgentNotImportant"
@@ -606,6 +608,13 @@
             "nullable": true
           },
           "notUrgentNotImportant": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TodoItem"
+            },
+            "nullable": true
+          },
+          "inbox": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/TodoItem"
@@ -618,6 +627,7 @@
       "ReorderTodoItemsRequest": {
         "required": [
           "importantNotUrgent",
+          "inbox",
           "notUrgentNotImportant",
           "urgentImportant",
           "urgentNotImportant"
@@ -649,6 +659,14 @@
             "nullable": true
           },
           "notUrgentNotImportant": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "nullable": true
+          },
+          "inbox": {
             "type": "array",
             "items": {
               "type": "string",

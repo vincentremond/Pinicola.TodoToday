@@ -35,6 +35,7 @@ describe('App Component', () => {
       importantNotUrgent: [],
       urgentNotImportant: [],
       notUrgentNotImportant: [],
+      inbox: [],
     },
   };
 
@@ -197,6 +198,7 @@ describe('App Component', () => {
       importantNotUrgent: [],
       urgentNotImportant: [],
       notUrgentNotImportant: [],
+      inbox: [],
     };
     apiServiceMock.reorderItems?.mockReturnValue(of(mockChart));
     fixture.detectChanges();
@@ -260,6 +262,7 @@ describe('App Component', () => {
         importantNotUrgent: [],
         urgentNotImportant: [],
         notUrgentNotImportant: [],
+        inbox: [],
       },
     };
     apiServiceMock.getChart?.mockReturnValue(of(chartWithItems));
@@ -314,6 +317,7 @@ describe('App Component', () => {
         importantNotUrgent: [],
         urgentNotImportant: [],
         notUrgentNotImportant: [],
+        inbox: [],
       },
     };
     const updatedChart: Chart = {
@@ -323,6 +327,7 @@ describe('App Component', () => {
         importantNotUrgent: [activeItem],
         urgentNotImportant: [],
         notUrgentNotImportant: [],
+        inbox: [],
       },
     };
     apiServiceMock.getChart?.mockReturnValue(of(chartWithItems));
@@ -394,6 +399,7 @@ describe('App Component', () => {
         importantNotUrgent: [],
         urgentNotImportant: [],
         notUrgentNotImportant: [],
+        inbox: [],
       },
     };
     apiServiceMock.getChart?.mockReturnValue(of(chartWithItems));
@@ -415,6 +421,7 @@ describe('App Component', () => {
       importantNotUrgent: [],
       urgentNotImportant: [],
       notUrgentNotImportant: [],
+      inbox: [],
     });
   });
 });

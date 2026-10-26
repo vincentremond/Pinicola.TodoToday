@@ -246,4 +246,24 @@ describe('QuadrantComponent', () => {
     component.onSortQuadrant(new Event('click'));
     expect(sortSpy).toHaveBeenCalled();
   });
+
+  it('should hide sort button and show total count for Inbox quadrant', () => {
+    component.config = {
+      key: QuadrantType.Inbox,
+      label: 'Inbox',
+      subtitle: 'Triage Later',
+      icon: '📥',
+      accentColor: '#38bdf8',
+      accentColorRgb: '56, 189, 248',
+    };
+    component.items = [
+      { ...mockItems[0], id: '1' },
+      { ...mockItems[0], id: '2' },
+    ];
+    fixture.detectChanges();
+
+    expect(component.isInbox).toBe(true);
+    expect(component.itemCountDisplay).toBe('2');
+    expect(fixture.nativeElement.querySelector('#btn-sort-quadrant-inbox')).toBeNull();
+  });
 });

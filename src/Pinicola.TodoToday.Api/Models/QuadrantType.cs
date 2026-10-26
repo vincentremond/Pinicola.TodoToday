@@ -13,4 +13,6 @@ public enum QuadrantType
     UrgentNotImportant,
     [JsonStringEnumMemberName("notUrgentNotImportant")]
     NotUrgentNotImportant,
+    [JsonStringEnumMemberName("inbox")]
+    Inbox,
 }

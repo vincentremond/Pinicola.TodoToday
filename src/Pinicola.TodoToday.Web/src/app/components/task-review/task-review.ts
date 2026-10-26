@@ -52,6 +52,11 @@ export class TaskReview implements OnInit, OnChanges {
   readonly ACTION_ICONS = ACTION_ICONS;
   readonly STATUS_ICONS = STATUS_ICONS;
   readonly QUADRANT_CONFIGS = QUADRANT_CONFIGS;
+  readonly sortableQuadrantConfigs = QUADRANT_CONFIGS.filter((c) => c.key !== QuadrantType.Inbox);
+  readonly quadrantReviewOrder = [
+    ...QUADRANT_CONFIGS.filter((c) => c.key === QuadrantType.Inbox),
+    ...QUADRANT_CONFIGS.filter((c) => c.key !== QuadrantType.Inbox),
+  ];
   readonly QuadrantType = QuadrantType;
 
   @Input({ required: true }) items: ReviewQueueItem[] = [];
@@ -88,6 +93,7 @@ export class TaskReview implements OnInit, OnChanges {
     importantNotUrgent: 0,
     urgentNotImportant: 0,
     notUrgentNotImportant: 0,
+    inbox: 0,
   };
 
   // Interactive Merge Sort state for Quadrant Sort mode
@@ -110,12 +116,16 @@ export class TaskReview implements OnInit, OnChanges {
   constructor(private cdr: ChangeDetectorRef) {}
 
   ngOnInit(): void {
+    this.sortItemsInboxFirst();
     if (this.mode === 'sort') {
       this.initSortForQuadrant(this.pickInitialSortQuadrant());
     }
   }
 
   ngOnChanges(changes: SimpleChanges): void {
+    if (changes['items']) {
+      this.sortItemsInboxFirst();
+    }
     if (changes['mode'] || changes['initialSortQuadrant']) {
       if (this.mode === 'sort') {
         this.initSortForQuadrant(this.pickInitialSortQuadrant());
@@ -123,20 +133,38 @@ export class TaskReview implements OnInit, OnChanges {
     }
   }
 
+  private sortItemsInboxFirst(): void {
+    if (!this.items || this.items.length === 0) return;
+    const ordered: ReviewQueueItem[] = [];
+    for (const qConfig of this.quadrantReviewOrder) {
+      ordered.push(...this.items.filter((e) => e.quadrantKey === qConfig.key));
+    }
+    this.items = ordered;
+  }
+
   get isAnimating(): boolean {
     return !!this.animatingDecision || !!this.animatingQuadrant || !!this.animatingSortChoice;
   }
 
+  get activeModeItems(): ReviewQueueItem[] {
+    if (this.mode === 'status') {
+      return this.items.filter((e) => e.quadrantKey !== QuadrantType.Inbox);
+    }
+    return this.items;
+  }
+
   get currentEntry(): ReviewQueueItem | null {
-    if (this.currentIndex >= 0 && this.currentIndex < this.items.length) {
-      return this.items[this.currentIndex];
+    const list = this.activeModeItems;
+    if (this.currentIndex >= 0 && this.currentIndex < list.length) {
+      return list[this.currentIndex];
     }
     return null;
   }
 
   get nextEntry(): ReviewQueueItem | null {
-    if (this.currentIndex + 1 < this.items.length) {
-      return this.items[this.currentIndex + 1];
+    const list = this.activeModeItems;
+    if (this.currentIndex + 1 < list.length) {
+      return list[this.currentIndex + 1];
     }
     return null;
   }
@@ -145,7 +173,8 @@ export class TaskReview implements OnInit, OnChanges {
     if (this.mode === 'sort') {
       return this.isSortFinished;
     }
-    return this.items.length === 0 || this.currentIndex >= this.items.length;
+    const list = this.activeModeItems;
+    return list.length === 0 || this.currentIndex >= list.length;
   }
 
   get sortLeftTask(): TodoItem | null {
@@ -213,12 +242,13 @@ export class TaskReview implements OnInit, OnChanges {
       if (total === 0) return 100;
       return Math.round((this.sortComparisonsMade / total) * 100);
     }
-    if (this.items.length === 0) return 100;
-    return Math.round((this.currentIndex / this.items.length) * 100);
+    const list = this.activeModeItems;
+    if (list.length === 0) return 100;
+    return Math.round((this.currentIndex / list.length) * 100);
   }
 
   get nextSortableQuadrant(): QuadrantConfig | null {
-    for (const config of QUADRANT_CONFIGS) {
+    for (const config of this.sortableQuadrantConfigs) {
       if (
         config.key !== this.selectedSortQuadrant &&
         !this.sortedQuadrants.has(config.key) &&
@@ -249,15 +279,15 @@ export class TaskReview implements OnInit, OnChanges {
   }
 
   private pickInitialSortQuadrant(): QuadrantKey {
-    if (this.initialSortQuadrant) {
+    if (this.initialSortQuadrant && this.initialSortQuadrant !== QuadrantType.Inbox) {
       return this.initialSortQuadrant;
     }
-    for (const config of QUADRANT_CONFIGS) {
+    for (const config of this.sortableQuadrantConfigs) {
       if (this.getQuadrantItems(config.key).length >= 2) {
         return config.key;
       }
     }
-    for (const config of QUADRANT_CONFIGS) {
+    for (const config of this.sortableQuadrantConfigs) {
       if (this.getQuadrantItems(config.key).length > 0) {
         return config.key;
       }
@@ -339,7 +369,7 @@ export class TaskReview implements OnInit, OnChanges {
     }));
 
     const rebuilt: ReviewQueueItem[] = [];
-    for (const qConfig of QUADRANT_CONFIGS) {
+    for (const qConfig of this.quadrantReviewOrder) {
       if (qConfig.key === this.selectedSortQuadrant) {
         rebuilt.push(...sortedEntries);
       } else {
@@ -365,6 +395,7 @@ export class TaskReview implements OnInit, OnChanges {
       this.sortedQuadrants.clear();
       this.initSortForQuadrant(this.pickInitialSortQuadrant());
     } else if (newMode === 'quadrant') {
+      this.sortItemsInboxFirst();
       this.currentIndex = 0;
       this.quadrantStats = {
         moved: 0,
@@ -373,6 +404,7 @@ export class TaskReview implements OnInit, OnChanges {
         importantNotUrgent: 0,
         urgentNotImportant: 0,
         notUrgentNotImportant: 0,
+        inbox: 0,
       };
     } else {
       this.currentIndex = 0;
@@ -529,11 +561,14 @@ export class TaskReview implements OnInit, OnChanges {
     this.cdr.detectChanges();
 
     this.animationTimeoutId = setTimeout(() => {
-      this.items[this.currentIndex] = {
-        ...entry,
-        quadrantKey: targetQuadrant,
-        quadrantConfig: this.getQuadrantConfig(targetQuadrant),
-      };
+      const targetItemIndex = this.items.findIndex((e) => e.item.id === entry.item.id);
+      if (targetItemIndex !== -1) {
+        this.items[targetItemIndex] = {
+          ...entry,
+          quadrantKey: targetQuadrant,
+          quadrantConfig: this.getQuadrantConfig(targetQuadrant),
+        };
+      }
       this.animatingQuadrant = null;
       this.currentIndex++;
       this.animationTimeoutId = null;

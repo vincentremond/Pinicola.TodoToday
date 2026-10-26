@@ -45,6 +45,7 @@ public class DeleteTodoItemUseCaseTests
                 ImportantNotUrgent = ImmutableList<TodoItem>.Empty,
                 UrgentNotImportant = ImmutableList<TodoItem>.Empty,
                 NotUrgentNotImportant = ImmutableList<TodoItem>.Empty,
+                Inbox = ImmutableList<TodoItem>.Empty,
             },
         };
         storageMock.Setup(s => s.GetChartAsync(chartId, CancellationToken.None)).ReturnsAsync(chart);
@@ -88,6 +89,7 @@ public class DeleteTodoItemUseCaseTests
                 ImportantNotUrgent = ImmutableList<TodoItem>.Empty,
                 UrgentNotImportant = ImmutableList<TodoItem>.Empty,
                 NotUrgentNotImportant = ImmutableList<TodoItem>.Empty,
+                Inbox = ImmutableList<TodoItem>.Empty,
             },
         };
         storageMock.Setup(s => s.GetChartAsync(chartId, CancellationToken.None)).ReturnsAsync(chart);

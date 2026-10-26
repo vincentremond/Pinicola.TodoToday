@@ -29,6 +29,7 @@ public class GetChartUseCaseTests
                 ImportantNotUrgent = ImmutableList<TodoItem>.Empty,
                 UrgentNotImportant = ImmutableList<TodoItem>.Empty,
                 NotUrgentNotImportant = ImmutableList<TodoItem>.Empty,
+                Inbox = ImmutableList<TodoItem>.Empty,
             },
         };
         storageMock.Setup(s => s.GetChartAsync(id, CancellationToken.None)).ReturnsAsync(expectedChart);

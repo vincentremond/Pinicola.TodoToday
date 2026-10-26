@@ -10,7 +10,7 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CdkDragDrop, DragDropModule } from '@angular/cdk/drag-drop';
-import { TodoItem, TodoItemStatus, QuadrantConfig } from '../../models/chart.model';
+import { TodoItem, TodoItemStatus, QuadrantConfig, QuadrantType } from '../../models/chart.model';
 import { TodoItemComponent } from '../todo-item/todo-item';
 import { ACTION_ICONS } from '../../constants/icons.constants';
 
@@ -22,6 +22,7 @@ import { ACTION_ICONS } from '../../constants/icons.constants';
   styleUrl: './quadrant.scss',
   host: {
     '[class.is-folded]': 'isFolded',
+    '[class.is-inbox]': 'isInbox',
     '[class.layout-vertical]': 'layoutMode === "vertical"',
     '[class.layout-grid]': 'layoutMode === "grid"',
   },
@@ -88,6 +89,10 @@ export class Quadrant implements OnChanges {
     return `quadrant-${this.config.key}`;
   }
 
+  get isInbox(): boolean {
+    return this.config?.key === QuadrantType.Inbox;
+  }
+
   get filteredItems(): TodoItem[] {
     const results = this.items || [];
     if (this.searchQuery) {
@@ -117,6 +122,9 @@ export class Quadrant implements OnChanges {
   }
 
   get itemCountDisplay(): string {
+    if (this.isInbox) {
+      return `${this.totalCount}`;
+    }
     return `${this.completedCount}/${this.totalCount}`;
   }
 

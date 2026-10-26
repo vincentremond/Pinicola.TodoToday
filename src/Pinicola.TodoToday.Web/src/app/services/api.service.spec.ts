@@ -67,6 +67,7 @@ describe('ApiService', () => {
         importantNotUrgent: [],
         urgentNotImportant: [],
         notUrgentNotImportant: [],
+        inbox: [],
       },
     };
 
@@ -91,6 +92,7 @@ describe('ApiService', () => {
         importantNotUrgent: [],
         urgentNotImportant: [],
         notUrgentNotImportant: [],
+        inbox: [],
       },
     };
 
@@ -116,6 +118,7 @@ describe('ApiService', () => {
         importantNotUrgent: [],
         urgentNotImportant: [],
         notUrgentNotImportant: [],
+        inbox: [],
       },
     };
 
@@ -218,6 +221,7 @@ describe('ApiService', () => {
         importantNotUrgent: [],
         urgentNotImportant: [],
         notUrgentNotImportant: [],
+        inbox: [],
       },
     };
 
@@ -226,6 +230,7 @@ describe('ApiService', () => {
       importantNotUrgent: [],
       urgentNotImportant: [],
       notUrgentNotImportant: [],
+      inbox: [],
     };
 
     service.reorderItems('chart-1', reorderReq).subscribe((chart) => {
@@ -250,6 +255,7 @@ describe('ApiService', () => {
         importantNotUrgent: [],
         urgentNotImportant: [],
         notUrgentNotImportant: [],
+        inbox: [],
       },
     };
 

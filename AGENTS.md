@@ -72,8 +72,8 @@ npm --prefix src/Pinicola.TodoToday.Web run generate:api
    - Use cases business logic (`UseCases/Charts/`, `UseCases/Todos/`, registered via `builder.Services.AddUseCases()`).
 2. **`src/Pinicola.TodoToday.Infrastructure`**:
    - `ChartStorageService` implementation of `IChartStorageService` with auto-upgrade of outdated documents.
-   - Versioned JSON models (`Documents/V1/`, `Documents/V2/`).
-   - Upgraders & migration pipeline (`Upgraders/V1ToV2ChartDocumentUpgrader`, `ChartDocumentMigrationPipeline`).
+   - Versioned JSON models (`Documents/V1/`, `Documents/V2/`, `Documents/V3/`).
+   - Upgraders & migration pipeline (`Upgraders/V1ToV2ChartDocumentUpgrader`, `Upgraders/V2ToV3ChartDocumentUpgrader`, `ChartDocumentMigrationPipeline`).
    - Bidirectional entity-document mapping (`Mappers/ChartDocumentMapper`).
    - Registered via `builder.Services.AddInfrastructure()`.
 3. **`src/Pinicola.TodoToday.Api`**:
@@ -115,3 +115,7 @@ npm --prefix src/Pinicola.TodoToday.Web run generate:api
 3. **MINIMAL IMPACT & PRESERVE FORMATTING**:
    - Respect `.editorconfig` and Prettier formatting rules.
    - Do not introduce unnecessary dependencies or remove existing comments/documentation without reason.
+4. **NO PROPERTY DEFAULTING & VERSIONED DOCUMENT MIGRATIONS**:
+   - NEVER use default property initializers (e.g., `= ImmutableList<T>.Empty` or optional `?` properties) on Domain, API, or Document models as a shortcut to avoid updating callers or tests (see `.agents/rules/no-defaulting.md`).
+   - Always use `required` properties on models and update all callers, mappers, and test fixtures explicitly.
+   - When persisting new fields in storage, NEVER mutate an existing document version (`V1`, `V2`, etc.); always introduce a new document version (`Documents/V{N+1}/`) and an upgrader (`V{N}ToV{N+1}ChartDocumentUpgrader`) in the migration pipeline.

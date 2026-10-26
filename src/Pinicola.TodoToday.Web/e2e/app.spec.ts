@@ -1601,4 +1601,111 @@ test.describe('Todo Today Web Application E2E', () => {
     await expect(boardTitles.nth(1)).toHaveText('Middle Priority Task B');
     await expect(boardTitles.nth(2)).toHaveText('Low Priority Task C');
   });
+
+  test('should render Inbox quadrant on the right of the UI and allow adding items to it', async ({ page }) => {
+    let inboxAdded = false;
+
+    await page.route(/\/api\/charts$/, async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        headers: { 'access-control-allow-origin': '*' },
+        body: JSON.stringify([
+          {
+            id: 'chart-inbox',
+            name: 'Inbox Test Board',
+            createdAt: '2026-01-01T00:00:00Z',
+            updatedAt: '2026-01-01T00:00:00Z',
+            isReadOnly: false,
+            itemCount: inboxAdded ? 1 : 0,
+            activeItemCount: inboxAdded ? 1 : 0,
+          },
+        ]),
+      });
+    });
+
+    await page.route(/\/api\/charts\/chart-inbox$/, async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        headers: { 'access-control-allow-origin': '*' },
+        body: JSON.stringify({
+          id: 'chart-inbox',
+          name: 'Inbox Test Board',
+          createdAt: '2026-01-01T00:00:00Z',
+          updatedAt: '2026-01-01T00:00:00Z',
+          isReadOnly: false,
+          quadrants: {
+            urgentImportant: [],
+            importantNotUrgent: [],
+            urgentNotImportant: [],
+            notUrgentNotImportant: [],
+            inbox: inboxAdded
+              ? [
+                  {
+                    id: 'inbox-item-1',
+                    title: 'New Unsorted Idea',
+                    description: '',
+                    status: 'active',
+                    isStarted: false,
+                    sortOrder: 0,
+                    createdAt: '2026-01-01T00:00:00Z',
+                    updatedAt: '2026-01-01T00:00:00Z',
+                  },
+                ]
+              : [],
+          },
+        }),
+      });
+    });
+
+    await page.route(/\/api\/charts\/chart-inbox\/items$/, async (route) => {
+      if (route.request().method() === 'POST') {
+        const payload = route.request().postDataJSON();
+        expect(payload.quadrant).toBe('inbox');
+        expect(payload.title).toBe('New Unsorted Idea');
+        inboxAdded = true;
+        await route.fulfill({
+          status: 201,
+          contentType: 'application/json',
+          headers: { 'access-control-allow-origin': '*' },
+          body: JSON.stringify({
+            id: 'inbox-item-1',
+            title: payload.title,
+            description: '',
+            status: 'active',
+            isStarted: false,
+            sortOrder: 0,
+            createdAt: '2026-01-01T00:00:00Z',
+            updatedAt: '2026-01-01T00:00:00Z',
+          }),
+        });
+      } else {
+        await route.continue();
+      }
+    });
+
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/');
+
+    const inboxHeader = page.locator('#quadrant-header-inbox');
+    const scheduleHeader = page.locator('#quadrant-header-importantNotUrgent');
+    await expect(inboxHeader).toBeVisible();
+    await expect(scheduleHeader).toBeVisible();
+
+    // Verify Inbox quadrant is positioned to the right of the 2x2 matrix
+    const inboxBox = await inboxHeader.boundingBox();
+    const scheduleBox = await scheduleHeader.boundingBox();
+    expect(inboxBox!.x).toBeGreaterThan(scheduleBox!.x + scheduleBox!.width);
+
+    // Add an item to Inbox
+    await page.click('#btn-add-item-inbox');
+    const input = page.locator('#input-add-item-inbox');
+    await expect(input).toBeVisible();
+    await expect(input).toBeFocused();
+    await page.keyboard.type('New Unsorted Idea');
+    await page.keyboard.press('Enter');
+
+    await expect(page.locator('#quadrant-inbox .todo-title')).toHaveText('New Unsorted Idea');
+  });
 });

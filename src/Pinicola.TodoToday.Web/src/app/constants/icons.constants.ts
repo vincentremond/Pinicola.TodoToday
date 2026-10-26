@@ -12,7 +12,7 @@ export const ACTION_ICONS = {
   VIEW_GRID: '\u{f0570}', // nf-md-view_grid
   FILTER_ACTIVE: '\u{f0132}', // nf-md-checkbox_marked
   FILTER_ALL: '\u{f0131}', // nf-md-checkbox_blank_outline
-  REVIEW: '\u{f0e08}', // nf-md-cards_outline
+  REVIEW: '\udb83\ude3f', // nf-md-gamepad_round_outline
   REVIEW_QUADRANTS: '\u{f01a8}', // nf-md-compass_outline
   REVIEW_SORT: '\u{f04ba}', // nf-md-sort
 } as const;

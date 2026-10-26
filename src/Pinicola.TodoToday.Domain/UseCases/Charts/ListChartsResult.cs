@@ -21,15 +21,19 @@ public record ListChartsResult(ImmutableList<ListChartsResult.ChartSummary> Char
         public static ChartSummary FromChart(Chart chart)
         {
             var q = chart.Quadrants;
-            var itemCount = (q?.UrgentImportant?.Count ?? 0)
-                          + (q?.ImportantNotUrgent?.Count ?? 0)
-                          + (q?.UrgentNotImportant?.Count ?? 0)
-                          + (q?.NotUrgentNotImportant?.Count ?? 0);
+            var itemCount = q.UrgentImportant.Count
+                          + q.ImportantNotUrgent.Count
+                          + q.UrgentNotImportant.Count
+                          + q.NotUrgentNotImportant.Count
+                          + q.Inbox.Count
+                          ;
 
-            var activeItemCount = (q?.UrgentImportant?.Count(i => i.Status == TodoItemStatus.Active) ?? 0)
-                                + (q?.ImportantNotUrgent?.Count(i => i.Status == TodoItemStatus.Active) ?? 0)
-                                + (q?.UrgentNotImportant?.Count(i => i.Status == TodoItemStatus.Active) ?? 0)
-                                + (q?.NotUrgentNotImportant?.Count(i => i.Status == TodoItemStatus.Active) ?? 0);
+            var activeItemCount = q.UrgentImportant.Count(i => i.Status == TodoItemStatus.Active)
+                                + q.ImportantNotUrgent.Count(i => i.Status == TodoItemStatus.Active)
+                                + q.UrgentNotImportant.Count(i => i.Status == TodoItemStatus.Active)
+                                + q.NotUrgentNotImportant.Count(i => i.Status == TodoItemStatus.Active)
+                                + q.Inbox.Count(i => i.Status == TodoItemStatus.Active)
+                                ;
 
             return new ChartSummary
             {

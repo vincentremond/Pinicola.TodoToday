@@ -26,6 +26,7 @@ public class DeleteChartUseCaseTests
                 ImportantNotUrgent = System.Collections.Immutable.ImmutableList<Pinicola.TodoToday.Domain.Models.TodoItem>.Empty,
                 UrgentNotImportant = System.Collections.Immutable.ImmutableList<Pinicola.TodoToday.Domain.Models.TodoItem>.Empty,
                 NotUrgentNotImportant = System.Collections.Immutable.ImmutableList<Pinicola.TodoToday.Domain.Models.TodoItem>.Empty,
+                Inbox = System.Collections.Immutable.ImmutableList<Pinicola.TodoToday.Domain.Models.TodoItem>.Empty,
             },
         };
         storageMock.Setup(s => s.GetChartAsync(id, CancellationToken.None)).ReturnsAsync(chart);

@@ -6,4 +6,5 @@ public enum QuadrantType
     ImportantNotUrgent,
     UrgentNotImportant,
     NotUrgentNotImportant,
+    Inbox,
 }

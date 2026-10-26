@@ -18,7 +18,9 @@ public class ChartStorageServiceAutoUpgradeTests
     {
         _testDir = Path.Combine(Path.GetTempPath(), "TodoTodayUpgradeTests_" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(_testDir);
-        _service = new ChartStorageService(_testDir, new ChartDocumentMigrationPipeline(new V1ToV2ChartDocumentUpgrader()));
+        _service = new ChartStorageService(
+            _testDir,
+            new ChartDocumentMigrationPipeline(new V1ToV2ChartDocumentUpgrader(), new V2ToV3ChartDocumentUpgrader()));
     }
 
     [TearDown]
@@ -31,7 +33,7 @@ public class ChartStorageServiceAutoUpgradeTests
     }
 
     [Test]
-    public async Task GetChartAsync_OutdatedUnversionedDocumentOnDisk_ReturnsUpgradedChartAndRewritesFileWithSchemaVersion2()
+    public async Task GetChartAsync_OutdatedUnversionedDocumentOnDisk_ReturnsUpgradedChartAndRewritesFileWithSchemaVersion3()
     {
         // Arrange - Write an unversioned legacy JSON directly to disk
         var chartId = Guid.NewGuid();
@@ -78,14 +80,15 @@ public class ChartStorageServiceAutoUpgradeTests
         loadedItem.Title.Should().Be("Legacy Item");
         loadedItem.Status.Should().Be(TodoItemStatus.Active);
         loadedItem.IsStarted.Should().BeTrue();
+        loaded.Quadrants.Inbox.Should().BeEmpty();
 
-        // Assert - The file on disk was automatically upgraded to schemaVersion: 2
+        // Assert - The file on disk was automatically upgraded to schemaVersion: 3
         var upgradedDiskContent = await File.ReadAllTextAsync(filePath, _ct);
         using var jsonDoc = JsonDocument.Parse(upgradedDiskContent);
         var root = jsonDoc.RootElement;
 
         root.TryGetProperty("schemaVersion", out var schemaVersionProp).Should().BeTrue();
-        schemaVersionProp.GetInt32().Should().Be(2);
+        schemaVersionProp.GetInt32().Should().Be(3);
 
         // Subsequent call should read the upgraded file smoothly
         var secondLoad = await _service.GetChartAsync(chartId, _ct);
@@ -94,7 +97,7 @@ public class ChartStorageServiceAutoUpgradeTests
     }
 
     [Test]
-    public async Task ListChartsAsync_MultipleOutdatedDocumentsOnDisk_UpgradesAllFilesOnDiskToSchemaVersion2()
+    public async Task ListChartsAsync_MultipleOutdatedDocumentsOnDisk_UpgradesAllFilesOnDiskToSchemaVersion3()
     {
         // Arrange - Write 2 unversioned legacy charts directly to disk
         var id1 = Guid.NewGuid();
@@ -143,23 +146,23 @@ public class ChartStorageServiceAutoUpgradeTests
         // Assert - All charts returned
         charts.Should().HaveCount(2);
 
-        // Assert - Both files on disk have been upgraded to schemaVersion 2
+        // Assert - Both files on disk have been upgraded to schemaVersion 3
         var content1 = await File.ReadAllTextAsync(file1, _ct);
         var content2 = await File.ReadAllTextAsync(file2, _ct);
 
         using (var doc1 = JsonDocument.Parse(content1))
         {
-            doc1.RootElement.GetProperty("schemaVersion").GetInt32().Should().Be(2);
+            doc1.RootElement.GetProperty("schemaVersion").GetInt32().Should().Be(3);
         }
 
         using (var doc2 = JsonDocument.Parse(content2))
         {
-            doc2.RootElement.GetProperty("schemaVersion").GetInt32().Should().Be(2);
+            doc2.RootElement.GetProperty("schemaVersion").GetInt32().Should().Be(3);
         }
     }
 
     [Test]
-    public async Task SaveChartAsync_AlwaysWritesDocumentWithSchemaVersion2()
+    public async Task SaveChartAsync_AlwaysWritesDocumentWithSchemaVersion3()
     {
         // Arrange
         var now = DateTimeOffset.UtcNow;
@@ -176,6 +179,7 @@ public class ChartStorageServiceAutoUpgradeTests
                 ImportantNotUrgent = ImmutableList<TodoItem>.Empty,
                 UrgentNotImportant = ImmutableList<TodoItem>.Empty,
                 NotUrgentNotImportant = ImmutableList<TodoItem>.Empty,
+                Inbox = ImmutableList<TodoItem>.Empty,
             },
         };
 
@@ -188,6 +192,6 @@ public class ChartStorageServiceAutoUpgradeTests
 
         var diskContent = await File.ReadAllTextAsync(filePath, _ct);
         using var jsonDoc = JsonDocument.Parse(diskContent);
-        jsonDoc.RootElement.GetProperty("schemaVersion").GetInt32().Should().Be(2);
+        jsonDoc.RootElement.GetProperty("schemaVersion").GetInt32().Should().Be(3);
     }
 }

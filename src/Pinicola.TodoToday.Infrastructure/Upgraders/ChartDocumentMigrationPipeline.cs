@@ -1,27 +1,33 @@
 using System.Text.Json;
 using Pinicola.TodoToday.Infrastructure.Documents.V1;
 using Pinicola.TodoToday.Infrastructure.Documents.V2;
+using Pinicola.TodoToday.Infrastructure.Documents.V3;
 
 namespace Pinicola.TodoToday.Infrastructure.Upgraders;
 
 public class ChartDocumentMigrationPipeline : IChartDocumentMigrationPipeline
 {
     private readonly V1ToV2ChartDocumentUpgrader _v1ToV2Upgrader;
+    private readonly V2ToV3ChartDocumentUpgrader _v2ToV3Upgrader;
 
     private static readonly JsonSerializerOptions _deserializerOptions = new()
     {
         PropertyNameCaseInsensitive = true,
     };
 
-    public ChartDocumentMigrationPipeline(V1ToV2ChartDocumentUpgrader v1ToV2Upgrader)
+    public ChartDocumentMigrationPipeline(
+        V1ToV2ChartDocumentUpgrader v1ToV2Upgrader,
+        V2ToV3ChartDocumentUpgrader v2ToV3Upgrader)
     {
         ArgumentNullException.ThrowIfNull(v1ToV2Upgrader);
+        ArgumentNullException.ThrowIfNull(v2ToV3Upgrader);
         _v1ToV2Upgrader = v1ToV2Upgrader;
+        _v2ToV3Upgrader = v2ToV3Upgrader;
     }
 
-    public int CurrentVersion => ChartDocumentV2.Version;
+    public int CurrentVersion => ChartDocumentV3.Version;
 
-    public (ChartDocumentV2 Document, bool WasUpgraded) DeserializeAndUpgrade(string json)
+    public (ChartDocumentV3 Document, bool WasUpgraded) DeserializeAndUpgrade(string json)
     {
         using var jsonDoc = JsonDocument.Parse(json);
         var root = jsonDoc.RootElement;
@@ -43,8 +49,9 @@ public class ChartDocumentMigrationPipeline : IChartDocumentMigrationPipeline
             var v1Doc = JsonSerializer.Deserialize<ChartDocumentV1>(json, _deserializerOptions)
                         ?? throw new InvalidOperationException("Failed to deserialize legacy V1 chart document.");
 
-            var upgradedDoc = _v1ToV2Upgrader.Upgrade(v1Doc);
-            return (upgradedDoc, WasUpgraded: true);
+            var v2Doc = _v1ToV2Upgrader.Upgrade(v1Doc);
+            var v3Doc = _v2ToV3Upgrader.Upgrade(v2Doc);
+            return (v3Doc, WasUpgraded: true);
         }
 
         if (version == 2)
@@ -52,7 +59,16 @@ public class ChartDocumentMigrationPipeline : IChartDocumentMigrationPipeline
             var v2Doc = JsonSerializer.Deserialize<ChartDocumentV2>(json, _deserializerOptions)
                         ?? throw new InvalidOperationException("Failed to deserialize V2 chart document.");
 
-            return (v2Doc, WasUpgraded: false);
+            var v3Doc = _v2ToV3Upgrader.Upgrade(v2Doc);
+            return (v3Doc, WasUpgraded: true);
+        }
+
+        if (version == 3)
+        {
+            var v3Doc = JsonSerializer.Deserialize<ChartDocumentV3>(json, _deserializerOptions)
+                        ?? throw new InvalidOperationException("Failed to deserialize V3 chart document.");
+
+            return (v3Doc, WasUpgraded: false);
         }
 
         throw new InvalidOperationException($"Unhandled document schema version: {version}.");

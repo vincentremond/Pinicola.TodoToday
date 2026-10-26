@@ -35,6 +35,7 @@ public class RolloverChartUseCase(IChartStorageService storage) : IRolloverChart
         var newImportantNotUrgent = ExtractPostponed(sourceChart.Quadrants.ImportantNotUrgent, out var remImportantNotUrgent);
         var newUrgentNotImportant = ExtractPostponed(sourceChart.Quadrants.UrgentNotImportant, out var remUrgentNotImportant);
         var newNotUrgentNotImportant = ExtractPostponed(sourceChart.Quadrants.NotUrgentNotImportant, out var remNotUrgentNotImportant);
+        var newInbox = ExtractPostponed(sourceChart.Quadrants.Inbox, out var remInbox);
 
         var updatedSourceChart = sourceChart with
         {
@@ -46,6 +47,7 @@ public class RolloverChartUseCase(IChartStorageService storage) : IRolloverChart
                 ImportantNotUrgent = remImportantNotUrgent,
                 UrgentNotImportant = remUrgentNotImportant,
                 NotUrgentNotImportant = remNotUrgentNotImportant,
+                Inbox = remInbox,
             },
         };
 
@@ -62,6 +64,7 @@ public class RolloverChartUseCase(IChartStorageService storage) : IRolloverChart
                 ImportantNotUrgent = newImportantNotUrgent,
                 UrgentNotImportant = newUrgentNotImportant,
                 NotUrgentNotImportant = newNotUrgentNotImportant,
+                Inbox = newInbox,
             },
         };
 

@@ -355,4 +355,41 @@ describe('TaskReview Component', () => {
     expect(component.isFinished).toBe(true);
     expect(component.sortedQuadrantItems.length).toBe(1);
   });
+
+  it('should exclude inbox items from status and sort modes while starting with inbox items in quadrant review mode', () => {
+    component.items = [
+      {
+        item: {
+          ...mockQueue[0].item,
+          id: 'do-1',
+          title: 'Do Task',
+        },
+        quadrantKey: QuadrantType.UrgentImportant,
+        quadrantConfig: QUADRANT_CONFIGS[0],
+      },
+      {
+        item: {
+          ...mockQueue[0].item,
+          id: 'inbox-1',
+          title: 'Inbox Task',
+        },
+        quadrantKey: QuadrantType.Inbox,
+        quadrantConfig: QUADRANT_CONFIGS[4],
+      },
+    ];
+    component.setMode('status');
+    fixture.detectChanges();
+
+    expect(component.activeModeItems.map((e) => e.item.id)).toEqual(['do-1']);
+    expect(component.isFinished).toBe(false);
+
+    component.setMode('quadrant');
+    fixture.detectChanges();
+
+    expect(component.activeModeItems.map((e) => e.item.id)).toEqual(['inbox-1', 'do-1']);
+    expect(component.isFinished).toBe(false);
+    expect(component.currentEntry?.item.id).toBe('inbox-1');
+
+    expect(component.sortableQuadrantConfigs.some((c) => c.key === QuadrantType.Inbox)).toBe(false);
+  });
 });

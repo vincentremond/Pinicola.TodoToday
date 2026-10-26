@@ -1,6 +1,6 @@
 using System.Collections.Immutable;
 using Pinicola.TodoToday.Domain.Models;
-using Pinicola.TodoToday.Infrastructure.Documents.V2;
+using Pinicola.TodoToday.Infrastructure.Documents.V3;
 using Pinicola.TodoToday.Infrastructure.Mappers;
 
 namespace Pinicola.TodoToday.Infrastructure.Tests.Mappers;
@@ -9,11 +9,12 @@ namespace Pinicola.TodoToday.Infrastructure.Tests.Mappers;
 public class ChartDocumentMapperTests
 {
     [Test]
-    public void ToDocument_MapsDomainChartToV2Document_WithSchemaVersion2()
+    public void ToDocument_MapsDomainChartToV3Document_WithSchemaVersion3()
     {
         // Arrange
         var chartId = Guid.NewGuid();
         var itemId = Guid.NewGuid();
+        var inboxItemId = Guid.NewGuid();
         var now = DateTimeOffset.UtcNow;
 
         var chart = new Chart
@@ -41,6 +42,19 @@ public class ChartDocumentMapperTests
                 ImportantNotUrgent = ImmutableList<TodoItem>.Empty,
                 UrgentNotImportant = ImmutableList<TodoItem>.Empty,
                 NotUrgentNotImportant = ImmutableList<TodoItem>.Empty,
+                Inbox =
+                [
+                    new TodoItem
+                    {
+                        Id = inboxItemId,
+                        Title = "Inbox Task",
+                        Status = TodoItemStatus.Active,
+                        SortOrder = 0,
+                        CreatedAt = now,
+                        UpdatedAt = now,
+                        IsStarted = false,
+                    }
+                ],
             },
         };
 
@@ -48,7 +62,7 @@ public class ChartDocumentMapperTests
         var doc = ChartDocumentMapper.ToDocument(chart);
 
         // Assert
-        doc.SchemaVersion.Should().Be(2);
+        doc.SchemaVersion.Should().Be(3);
         doc.Id.Should().Be(chartId);
         doc.Name.Should().Be("Domain Chart");
         doc.CreatedAt.Should().Be(now);
@@ -62,29 +76,33 @@ public class ChartDocumentMapperTests
         docItem.Status.Should().Be("done");
         docItem.SortOrder.Should().Be(3);
         docItem.IsStarted.Should().BeTrue();
+
+        doc.Quadrants.Inbox.Should().ContainSingle();
+        doc.Quadrants.Inbox[0].Id.Should().Be(inboxItemId);
+        doc.Quadrants.Inbox[0].Title.Should().Be("Inbox Task");
     }
 
     [Test]
-    public void ToDomain_MapsV2DocumentToDomainChart()
+    public void ToDomain_MapsV3DocumentToDomainChart()
     {
         // Arrange
         var chartId = Guid.NewGuid();
         var itemId = Guid.NewGuid();
         var now = DateTimeOffset.UtcNow;
 
-        var doc = new ChartDocumentV2
+        var doc = new ChartDocumentV3
         {
-            SchemaVersion = 2,
+            SchemaVersion = 3,
             Id = chartId,
             Name = "Document Chart",
             CreatedAt = now,
             UpdatedAt = now,
             IsReadOnly = false,
-            Quadrants = new QuadrantsDocumentV2
+            Quadrants = new QuadrantsDocumentV3
             {
                 UrgentImportant =
                 [
-                    new TodoItemDocumentV2
+                    new TodoItemDocumentV3
                     {
                         Id = itemId,
                         Title = "Task B",
@@ -95,9 +113,10 @@ public class ChartDocumentMapperTests
                         IsStarted = false,
                     }
                 ],
-                ImportantNotUrgent = ImmutableList<TodoItemDocumentV2>.Empty,
-                UrgentNotImportant = ImmutableList<TodoItemDocumentV2>.Empty,
-                NotUrgentNotImportant = ImmutableList<TodoItemDocumentV2>.Empty,
+                ImportantNotUrgent = ImmutableList<TodoItemDocumentV3>.Empty,
+                UrgentNotImportant = ImmutableList<TodoItemDocumentV3>.Empty,
+                NotUrgentNotImportant = ImmutableList<TodoItemDocumentV3>.Empty,
+                Inbox = ImmutableList<TodoItemDocumentV3>.Empty,
             },
         };
 
@@ -118,6 +137,7 @@ public class ChartDocumentMapperTests
         domainItem.Status.Should().Be(TodoItemStatus.Postponed);
         domainItem.SortOrder.Should().Be(1);
         domainItem.IsStarted.Should().BeFalse();
+        domainChart.Quadrants.Inbox.Should().BeEmpty();
     }
 
     [TestCase("done", TodoItemStatus.Done)]
@@ -127,7 +147,7 @@ public class ChartDocumentMapperTests
     public void ToDomainItem_StatusMapping_MapsCorrectly(string statusStr, TodoItemStatus expectedStatus)
     {
         // Arrange
-        var docItem = new TodoItemDocumentV2
+        var docItem = new TodoItemDocumentV3
         {
             Id = Guid.NewGuid(),
             Title = "Status item",
@@ -151,7 +171,7 @@ public class ChartDocumentMapperTests
     public void ToDomainItem_InvalidStatus_ThrowsArgumentOutOfRangeException(string? statusStr)
     {
         // Arrange
-        var docItem = new TodoItemDocumentV2
+        var docItem = new TodoItemDocumentV3
         {
             Id = Guid.NewGuid(),
             Title = "Status item",

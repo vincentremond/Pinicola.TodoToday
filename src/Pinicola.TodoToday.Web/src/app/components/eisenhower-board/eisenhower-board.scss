@@ -37,13 +37,33 @@
       min-height: 0;
     }
 
+    .inbox-column {
+      display: flex;
+      flex-direction: column;
+      flex: 0.55;
+      max-width: 280px;
+      min-width: 0;
+      height: 100%;
+      min-height: 0;
+      transition:
+        flex var(--transition-medium),
+        max-width var(--transition-medium);
+
+      &.is-folded {
+        flex: 0 0 44px;
+        max-width: 44px;
+      }
+    }
+
     @media (max-width: 640px) {
       flex-direction: column;
       overflow-y: auto;
 
-      .grid-column {
+      .grid-column,
+      .inbox-column {
         height: auto;
         min-height: auto;
+        max-width: none;
       }
     }
   }

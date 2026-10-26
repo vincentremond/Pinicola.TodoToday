@@ -18,6 +18,7 @@ export class TodoItemComponent {
   @Input({ required: true }) item!: TodoItem;
   @Input() accentColor = '#3b82f6';
   @Input() isReadOnly = false;
+  @Input() isInbox = false;
   @Output() updateStatus = new EventEmitter<TodoItemStatus>();
   @Output() updateTitle = new EventEmitter<string>();
   @Output() toggleStarted = new EventEmitter<void>();
@@ -65,6 +66,7 @@ export class TodoItemComponent {
   }
 
   startEdit(): void {
+    if (this.isInbox) return;
     this.isEditing = true;
     this.editTitle = this.item.title;
   }

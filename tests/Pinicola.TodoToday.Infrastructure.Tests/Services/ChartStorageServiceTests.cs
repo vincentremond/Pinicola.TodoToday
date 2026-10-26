@@ -1,6 +1,6 @@
 using System.Collections.Immutable;
 using Pinicola.TodoToday.Domain.Models;
-using Pinicola.TodoToday.Infrastructure.Documents.V2;
+using Pinicola.TodoToday.Infrastructure.Documents.V3;
 using Pinicola.TodoToday.Infrastructure.Mappers;
 using Pinicola.TodoToday.Infrastructure.Services;
 using Pinicola.TodoToday.Infrastructure.Upgraders;
@@ -125,20 +125,21 @@ public class ChartStorageServiceTests
         await File.WriteAllTextAsync(Path.Combine(_testDir, $"{id1}.json"), json1);
         await File.WriteAllTextAsync(Path.Combine(_testDir, $"{id2}.json"), json2);
 
-        var doc1 = new ChartDocumentV2
+        var doc1 = new ChartDocumentV3
         {
-            SchemaVersion = 2,
+            SchemaVersion = 3,
             Id = id1,
             Name = "PascalCase Chart 1",
             CreatedAt = DateTimeOffset.Parse("2026-01-01T00:00:00Z"),
             UpdatedAt = DateTimeOffset.Parse("2026-01-01T00:00:00Z"),
             IsReadOnly = false,
-            Quadrants = new QuadrantsDocumentV2
+            Quadrants = new QuadrantsDocumentV3
             {
-                UrgentImportant = ImmutableList<TodoItemDocumentV2>.Empty,
-                ImportantNotUrgent = ImmutableList<TodoItemDocumentV2>.Empty,
-                UrgentNotImportant = ImmutableList<TodoItemDocumentV2>.Empty,
-                NotUrgentNotImportant = ImmutableList<TodoItemDocumentV2>.Empty,
+                UrgentImportant = ImmutableList<TodoItemDocumentV3>.Empty,
+                ImportantNotUrgent = ImmutableList<TodoItemDocumentV3>.Empty,
+                UrgentNotImportant = ImmutableList<TodoItemDocumentV3>.Empty,
+                NotUrgentNotImportant = ImmutableList<TodoItemDocumentV3>.Empty,
+                Inbox = ImmutableList<TodoItemDocumentV3>.Empty,
             },
         };
         var doc2 = doc1 with { Id = id2, Name = "PascalCase Chart 2" };
@@ -190,7 +191,7 @@ public class ChartStorageServiceTests
         // Assert
         var loadedChart = result.Should().ContainSingle().Subject;
         var q = loadedChart.Quadrants;
-        var itemCount = q.UrgentImportant.Count + q.ImportantNotUrgent.Count + q.UrgentNotImportant.Count + q.NotUrgentNotImportant.Count;
+        var itemCount = q.UrgentImportant.Count + q.ImportantNotUrgent.Count + q.UrgentNotImportant.Count + q.NotUrgentNotImportant.Count + q.Inbox.Count;
         itemCount.Should().Be(3);
     }
 
@@ -212,20 +213,21 @@ public class ChartStorageServiceTests
         var filePath = Path.Combine(_testDir, $"{chartId}.json");
         await File.WriteAllTextAsync(filePath, "legacy json content");
 
-        var doc = new ChartDocumentV2
+        var doc = new ChartDocumentV3
         {
-            SchemaVersion = 2,
+            SchemaVersion = 3,
             Id = chartId,
             Name = "Auto-Upgraded Matrix",
             CreatedAt = DateTimeOffset.UtcNow,
             UpdatedAt = null,
             IsReadOnly = false,
-            Quadrants = new QuadrantsDocumentV2
+            Quadrants = new QuadrantsDocumentV3
             {
-                UrgentImportant = ImmutableList<TodoItemDocumentV2>.Empty,
-                ImportantNotUrgent = ImmutableList<TodoItemDocumentV2>.Empty,
-                UrgentNotImportant = ImmutableList<TodoItemDocumentV2>.Empty,
-                NotUrgentNotImportant = ImmutableList<TodoItemDocumentV2>.Empty,
+                UrgentImportant = ImmutableList<TodoItemDocumentV3>.Empty,
+                ImportantNotUrgent = ImmutableList<TodoItemDocumentV3>.Empty,
+                UrgentNotImportant = ImmutableList<TodoItemDocumentV3>.Empty,
+                NotUrgentNotImportant = ImmutableList<TodoItemDocumentV3>.Empty,
+                Inbox = ImmutableList<TodoItemDocumentV3>.Empty,
             },
         };
 
@@ -240,7 +242,7 @@ public class ChartStorageServiceTests
         result!.Name.Should().Be("Auto-Upgraded Matrix");
 
         var savedContent = await File.ReadAllTextAsync(filePath);
-        savedContent.Should().Contain("\"schemaVersion\": 2");
+        savedContent.Should().Contain("\"schemaVersion\": 3");
         savedContent.Should().Contain("Auto-Upgraded Matrix");
     }
 
@@ -304,6 +306,7 @@ public class ChartStorageServiceTests
             {
                 UrgentImportant = chart.Quadrants.UrgentImportant.Add(CreateTestItem("Do this now")),
                 NotUrgentNotImportant = chart.Quadrants.NotUrgentNotImportant.Add(CreateTestItem("Maybe later")),
+                Inbox = chart.Quadrants.Inbox.Add(CreateTestItem("In Inbox")),
             },
         };
         SetupPipelineDeserialize(chart);
@@ -318,6 +321,8 @@ public class ChartStorageServiceTests
         loaded.Quadrants.UrgentImportant[0].Title.Should().Be("Do this now");
         loaded.Quadrants.NotUrgentNotImportant.Should().ContainSingle();
         loaded.Quadrants.NotUrgentNotImportant[0].Title.Should().Be("Maybe later");
+        loaded.Quadrants.Inbox.Should().ContainSingle();
+        loaded.Quadrants.Inbox[0].Title.Should().Be("In Inbox");
     }
 
     [Test]
@@ -423,6 +428,7 @@ public class ChartStorageServiceTests
                 ImportantNotUrgent = ImmutableList<TodoItem>.Empty,
                 UrgentNotImportant = ImmutableList<TodoItem>.Empty,
                 NotUrgentNotImportant = ImmutableList<TodoItem>.Empty,
+                Inbox = ImmutableList<TodoItem>.Empty,
             },
         };
     }

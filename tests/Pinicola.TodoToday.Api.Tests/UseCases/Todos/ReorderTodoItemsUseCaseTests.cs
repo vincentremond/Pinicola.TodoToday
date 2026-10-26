@@ -22,6 +22,7 @@ public class ReorderTodoItemsUseCaseTests
             ImportantNotUrgent = ImmutableList<Guid>.Empty,
             UrgentNotImportant = ImmutableList<Guid>.Empty,
             NotUrgentNotImportant = ImmutableList<Guid>.Empty,
+            Inbox = ImmutableList<Guid>.Empty,
         };
 
         // Act
@@ -74,6 +75,7 @@ public class ReorderTodoItemsUseCaseTests
                 ImportantNotUrgent = ImmutableList<TodoItem>.Empty,
                 UrgentNotImportant = ImmutableList<TodoItem>.Empty,
                 NotUrgentNotImportant = ImmutableList<TodoItem>.Empty,
+                Inbox = ImmutableList<TodoItem>.Empty,
             },
         };
         storageMock.Setup(s => s.GetChartAsync(chartId, CancellationToken.None)).ReturnsAsync(chart);
@@ -85,6 +87,7 @@ public class ReorderTodoItemsUseCaseTests
             ImportantNotUrgent = ImmutableList.Create(item1Id),
             UrgentNotImportant = ImmutableList<Guid>.Empty,
             NotUrgentNotImportant = ImmutableList<Guid>.Empty,
+            Inbox = ImmutableList<Guid>.Empty,
         };
 
         // Act

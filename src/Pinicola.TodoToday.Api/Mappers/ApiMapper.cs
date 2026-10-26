@@ -32,6 +32,7 @@ public static class ApiMapper
             ImportantNotUrgent = quadrants.ImportantNotUrgent.ConvertAll(ToApi),
             UrgentNotImportant = quadrants.UrgentNotImportant.ConvertAll(ToApi),
             NotUrgentNotImportant = quadrants.NotUrgentNotImportant.ConvertAll(ToApi),
+            Inbox = quadrants.Inbox.ConvertAll(ToApi),
         };
     }
 
@@ -75,6 +76,7 @@ public static class ApiMapper
         DomainModels.QuadrantType.ImportantNotUrgent => ApiModels.QuadrantType.ImportantNotUrgent,
         DomainModels.QuadrantType.UrgentNotImportant => ApiModels.QuadrantType.UrgentNotImportant,
         DomainModels.QuadrantType.NotUrgentNotImportant => ApiModels.QuadrantType.NotUrgentNotImportant,
+        DomainModels.QuadrantType.Inbox => ApiModels.QuadrantType.Inbox,
         _ => throw new ArgumentOutOfRangeException(nameof(quadrant), quadrant, null),
     };
 
@@ -84,6 +86,7 @@ public static class ApiMapper
         ApiModels.QuadrantType.ImportantNotUrgent => DomainModels.QuadrantType.ImportantNotUrgent,
         ApiModels.QuadrantType.UrgentNotImportant => DomainModels.QuadrantType.UrgentNotImportant,
         ApiModels.QuadrantType.NotUrgentNotImportant => DomainModels.QuadrantType.NotUrgentNotImportant,
+        ApiModels.QuadrantType.Inbox => DomainModels.QuadrantType.Inbox,
         _ => throw new ArgumentOutOfRangeException(nameof(quadrant), quadrant, null),
     };
 
@@ -151,6 +154,7 @@ public static class ApiMapper
             ImportantNotUrgent = request.ImportantNotUrgent,
             UrgentNotImportant = request.UrgentNotImportant,
             NotUrgentNotImportant = request.NotUrgentNotImportant,
+            Inbox = request.Inbox,
         };
     }
 }

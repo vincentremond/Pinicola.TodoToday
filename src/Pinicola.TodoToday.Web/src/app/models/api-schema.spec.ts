@@ -12,6 +12,7 @@ describe('OpenAPI Schema Contract Verification', () => {
       QuadrantType.ImportantNotUrgent,
       QuadrantType.UrgentNotImportant,
       QuadrantType.NotUrgentNotImportant,
+      QuadrantType.Inbox,
     ];
 
     const validApiQuadrants: ApiQuadrantType[] = [
@@ -19,6 +20,7 @@ describe('OpenAPI Schema Contract Verification', () => {
       'importantNotUrgent',
       'urgentNotImportant',
       'notUrgentNotImportant',
+      'inbox',
     ];
 
     expect(frontendQuadrants).toEqual(validApiQuadrants);
@@ -59,6 +61,7 @@ describe('OpenAPI Schema Contract Verification', () => {
       importantNotUrgent: [],
       urgentNotImportant: [],
       notUrgentNotImportant: [],
+      inbox: [],
     };
 
     expect(createChartPayload.name).toBe('Test Chart');

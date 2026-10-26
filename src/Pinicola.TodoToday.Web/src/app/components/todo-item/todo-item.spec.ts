@@ -113,4 +113,19 @@ describe('TodoItemComponent', () => {
     expect(deleteSpy).toHaveBeenCalled();
     expect(component.isDeleting).toBe(false);
   });
+
+  it('should only show delete action when isInbox is true', () => {
+    fixture.componentRef.setInput('isInbox', true);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.check-btn')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.play-btn')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.postponed')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.cancelled')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.move-bottom')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.delete')).not.toBeNull();
+
+    component.startEdit();
+    expect(component.isEditing).toBe(false);
+  });
 });

@@ -41,6 +41,7 @@ describe('EisenhowerBoard', () => {
       importantNotUrgent: [mockItem2],
       urgentNotImportant: [],
       notUrgentNotImportant: [],
+      inbox: [],
     },
   };
 
@@ -70,6 +71,15 @@ describe('EisenhowerBoard', () => {
     expect(connected).toContain('quadrant-importantNotUrgent');
     expect(connected).toContain('quadrant-urgentNotImportant');
     expect(connected).toContain('quadrant-notUrgentNotImportant');
+    expect(connected).toContain('quadrant-inbox');
+  });
+
+  it('should render Inbox quadrant column on the right in grid layout', () => {
+    const inboxColumn = fixture.nativeElement.querySelector('.inbox-column');
+    expect(inboxColumn).toBeTruthy();
+    const inboxHeader = inboxColumn.querySelector('#quadrant-header-inbox');
+    expect(inboxHeader).toBeTruthy();
+    expect(inboxHeader.textContent).toContain('Inbox');
   });
 
   it('should emit addItem event', () => {
@@ -123,6 +133,7 @@ describe('EisenhowerBoard', () => {
       importantNotUrgent: ['item-2'],
       urgentNotImportant: [],
       notUrgentNotImportant: [],
+      inbox: [],
     });
   });
 

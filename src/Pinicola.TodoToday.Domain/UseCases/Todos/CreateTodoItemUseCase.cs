@@ -68,6 +68,7 @@ public class CreateTodoItemUseCase(IChartStorageService storage) : ICreateTodoIt
             QuadrantType.ImportantNotUrgent => quadrants.ImportantNotUrgent,
             QuadrantType.UrgentNotImportant => quadrants.UrgentNotImportant,
             QuadrantType.NotUrgentNotImportant => quadrants.NotUrgentNotImportant,
+            QuadrantType.Inbox => quadrants.Inbox,
             _ => throw new ArgumentOutOfRangeException(nameof(quadrant), quadrant, null),
         };
 
@@ -78,6 +79,7 @@ public class CreateTodoItemUseCase(IChartStorageService storage) : ICreateTodoIt
             QuadrantType.ImportantNotUrgent => quadrants with { ImportantNotUrgent = items.ToImmutableList() },
             QuadrantType.UrgentNotImportant => quadrants with { UrgentNotImportant = items.ToImmutableList() },
             QuadrantType.NotUrgentNotImportant => quadrants with { NotUrgentNotImportant = items.ToImmutableList() },
+            QuadrantType.Inbox => quadrants with { Inbox = items.ToImmutableList() },
             _ => quadrants,
         };
 }

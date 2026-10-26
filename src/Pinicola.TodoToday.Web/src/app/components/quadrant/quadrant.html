@@ -65,6 +65,7 @@
       [id]="dropListId"
       [cdkDropListData]="filteredItems"
       [cdkDropListConnectedTo]="connectedDropLists"
+      [cdkDropListSortingDisabled]="isInbox"
       [cdkDropListDisabled]="!!searchQuery || filterActiveOnly || isReadOnly || isFolded"
       (cdkDropListDropped)="onDrop($event)"
     >
@@ -76,6 +77,7 @@
           [item]="item"
           [accentColor]="config.accentColor"
           [isReadOnly]="isReadOnly"
+          [isInbox]="isInbox"
           (updateStatus)="onUpdateStatus(item.id, $event)"
           (updateTitle)="onUpdateTitle(item.id, $event)"
           (toggleStarted)="onToggleStarted(item)"
@@ -120,7 +122,7 @@
           >
             <span class="plus">+</span> Add item
           </button>
-          @if (activeCount >= 2) {
+          @if (activeCount >= 2 && !isInbox) {
             <button
               class="btn-sort-quadrant"
               [id]="'btn-sort-quadrant-' + config.key"

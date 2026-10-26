@@ -17,6 +17,14 @@
           *ngTemplateOutlet="quadrantTemplate; context: { $implicit: quadrantConfigs[3] }"
         />
       </div>
+      <div class="inbox-column" [class.is-folded]="isFolded(quadrantConfigs[4].key)">
+        <ng-container
+          *ngTemplateOutlet="
+            quadrantTemplate;
+            context: { $implicit: quadrantConfigs[4], layoutOverride: 'vertical' }
+          "
+        />
+      </div>
     </div>
   } @else {
     <div class="board-grid layout-vertical">
@@ -27,7 +35,7 @@
   }
 </div>
 
-<ng-template #quadrantTemplate let-config>
+<ng-template #quadrantTemplate let-config let-layoutOverride="layoutOverride">
   <app-quadrant
     [config]="config"
     [items]="getItems(config.key)"
@@ -37,7 +45,7 @@
     [filterActiveOnly]="filterActiveOnly"
     [isReadOnly]="isReadOnly || chart.isReadOnly"
     [isFolded]="isFolded(config.key)"
-    [layoutMode]="layoutMode"
+    [layoutMode]="layoutOverride || layoutMode"
     (toggleFold)="onToggleFold(config.key)"
     (isAddingChange)="onIsAddingChange(config.key, $event)"
     (navigateTab)="onNavigateTab(config.key, $event)"

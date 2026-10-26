@@ -181,6 +181,7 @@ public class TodoEndpointsTests
             ImportantNotUrgent = new[] { item1!.Id },
             UrgentNotImportant = Array.Empty<Guid>(),
             NotUrgentNotImportant = Array.Empty<Guid>(),
+            Inbox = Array.Empty<Guid>(),
         };
 
         // Act
