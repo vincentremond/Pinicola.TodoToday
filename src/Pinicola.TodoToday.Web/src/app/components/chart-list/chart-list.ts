@@ -22,6 +22,7 @@ export class ChartList {
   @Input() layoutMode: 'grid' | 'vertical' = 'grid';
   @Input() filterActiveOnly = false;
   @Input() isFolded = false;
+  @Input() canReview = false;
 
   @Output() filterActiveOnlyChange = new EventEmitter<boolean>();
   @Output() selectChart = new EventEmitter<string>();
@@ -31,6 +32,7 @@ export class ChartList {
   @Output() refreshCharts = new EventEmitter<void>();
   @Output() toggleLayoutMode = new EventEmitter<void>();
   @Output() toggleFold = new EventEmitter<void>();
+  @Output() startReview = new EventEmitter<void>();
 
   onToggleFold(event?: Event): void {
     event?.stopPropagation();

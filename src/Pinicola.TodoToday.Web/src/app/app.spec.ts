@@ -230,4 +230,68 @@ describe('App Component', () => {
     expect(component.isSearchVisible).toBe(false);
     expect(component.searchQuery).toBe('');
   });
+
+  it('should start review with active items and handle review decisions', () => {
+    const activeItem: TodoItem = {
+      id: 'active-1',
+      title: 'Review Me',
+      description: '',
+      status: TodoItemStatus.Active,
+      isStarted: false,
+      sortOrder: 0,
+      createdAt: '2026-01-01T00:00:00Z',
+      updatedAt: '2026-01-01T00:00:00Z',
+    };
+    const doneItem: TodoItem = {
+      id: 'done-1',
+      title: 'Already Done',
+      description: '',
+      status: TodoItemStatus.Done,
+      isStarted: false,
+      sortOrder: 1,
+      createdAt: '2026-01-01T00:00:00Z',
+      updatedAt: '2026-01-01T00:00:00Z',
+    };
+    const chartWithItems: Chart = {
+      ...mockChart,
+      quadrants: {
+        urgentImportant: [activeItem, doneItem],
+        importantNotUrgent: [],
+        urgentNotImportant: [],
+        notUrgentNotImportant: [],
+      },
+    };
+    apiServiceMock.getChart?.mockReturnValue(of(chartWithItems));
+    apiServiceMock.updateTodoItem?.mockReturnValue(
+      of({ ...activeItem, status: TodoItemStatus.Postponed }),
+    );
+    fixture.detectChanges();
+
+    expect(component.canReviewActiveChart).toBe(true);
+    component.startReview();
+    expect(component.isReviewOpen).toBe(true);
+    expect(component.reviewItems.length).toBe(1);
+    expect(component.reviewItems[0].item.id).toBe('active-1');
+
+    // Decision with status update (postpone)
+    component.onReviewDecision({
+      itemId: 'active-1',
+      decision: 'postpone',
+      status: TodoItemStatus.Postponed,
+    });
+    expect(apiServiceMock.updateTodoItem).toHaveBeenCalledWith('1', 'active-1', {
+      status: TodoItemStatus.Postponed,
+    });
+
+    // Decision without status update (skip)
+    apiServiceMock.updateTodoItem?.mockClear();
+    component.onReviewDecision({
+      itemId: 'active-1',
+      decision: 'skip',
+    });
+    expect(apiServiceMock.updateTodoItem).not.toHaveBeenCalled();
+
+    component.closeReview();
+    expect(component.isReviewOpen).toBe(false);
+  });
 });

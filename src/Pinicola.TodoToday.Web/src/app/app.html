@@ -7,6 +7,7 @@
     [layoutMode]="layoutMode"
     [filterActiveOnly]="filterActiveOnly"
     [isFolded]="isSidebarFolded"
+    [canReview]="canReviewActiveChart"
     (filterActiveOnlyChange)="filterActiveOnly = $event"
     (selectChart)="selectChart($event)"
     (createChart)="createChart($event)"
@@ -15,6 +16,7 @@
     (refreshCharts)="loadCharts()"
     (toggleLayoutMode)="toggleLayoutMode()"
     (toggleFold)="toggleSidebarFold()"
+    (startReview)="startReview()"
   />
 
   <!-- Main content -->
@@ -115,6 +117,16 @@
     }
   </main>
 </div>
+
+<!-- Task Review Modal -->
+@if (isReviewOpen && activeChart) {
+  <app-task-review
+    [items]="reviewItems"
+    [chartName]="activeChart.name"
+    (decisionMade)="onReviewDecision($event)"
+    (closeReview)="closeReview()"
+  />
+}
 
 <!-- Network Status Indicator -->
 <app-network-status-indicator />

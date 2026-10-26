@@ -1,0 +1,190 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TaskReview, ReviewQueueItem } from './task-review';
+import { QUADRANT_CONFIGS, QuadrantType, TodoItemStatus } from '../../models/chart.model';
+import { vi, describe, beforeEach, afterEach, it, expect } from 'vitest';
+
+describe('TaskReview Component', () => {
+  let component: TaskReview;
+  let fixture: ComponentFixture<TaskReview>;
+
+  const mockQueue: ReviewQueueItem[] = [
+    {
+      item: {
+        id: 'item-1',
+        title: 'First Urgent Task',
+        description: '',
+        status: TodoItemStatus.Active,
+        isStarted: true,
+        sortOrder: 0,
+        createdAt: '2026-01-01T00:00:00Z',
+        updatedAt: '2026-01-01T00:00:00Z',
+      },
+      quadrantKey: QuadrantType.UrgentImportant,
+      quadrantConfig: QUADRANT_CONFIGS[0],
+    },
+    {
+      item: {
+        id: 'item-2',
+        title: 'Second Schedule Task',
+        description: '',
+        status: TodoItemStatus.Active,
+        isStarted: false,
+        sortOrder: 0,
+        createdAt: '2026-01-01T00:00:00Z',
+        updatedAt: '2026-01-01T00:00:00Z',
+      },
+      quadrantKey: QuadrantType.ImportantNotUrgent,
+      quadrantConfig: QUADRANT_CONFIGS[1],
+    },
+  ];
+
+  beforeEach(async () => {
+    vi.useFakeTimers();
+
+    await TestBed.configureTestingModule({
+      imports: [TaskReview],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(TaskReview);
+    component = fixture.componentInstance;
+    component.items = [...mockQueue];
+    component.chartName = 'Work Board';
+    fixture.detectChanges();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('should create and display the first task', () => {
+    expect(component).toBeTruthy();
+    expect(component.currentIndex).toBe(0);
+    expect(component.currentEntry?.item.title).toBe('First Urgent Task');
+    expect(component.nextEntry?.item.title).toBe('Second Schedule Task');
+
+    const cardTitle = fixture.nativeElement.querySelector('#review-card-title');
+    expect(cardTitle?.textContent?.trim()).toBe('First Urgent Task');
+  });
+
+  it('should postpone task on ArrowRight keydown and animate before advancing', () => {
+    const decisionSpy = vi.spyOn(component.decisionMade, 'emit');
+
+    const event = new KeyboardEvent('keydown', { key: 'ArrowRight' });
+    component.onKeydown(event);
+    fixture.detectChanges();
+
+    expect(component.animatingDecision).toBe('postpone');
+    expect(decisionSpy).toHaveBeenCalledWith({
+      itemId: 'item-1',
+      decision: 'postpone',
+      status: TodoItemStatus.Postponed,
+    });
+
+    const card = fixture.nativeElement.querySelector('#review-current-card');
+    expect(card.classList.contains('animating-postpone')).toBe(true);
+
+    // Advance timer past animationDurationMs
+    vi.advanceTimersByTime(component.animationDurationMs);
+    fixture.detectChanges();
+
+    expect(component.animatingDecision).toBeNull();
+    expect(component.currentIndex).toBe(1);
+    expect(component.stats.postponed).toBe(1);
+    expect(component.currentEntry?.item.title).toBe('Second Schedule Task');
+  });
+
+  it('should cancel task on ArrowLeft keydown and animate', () => {
+    const decisionSpy = vi.spyOn(component.decisionMade, 'emit');
+
+    component.onKeydown(new KeyboardEvent('keydown', { key: 'ArrowLeft' }));
+    fixture.detectChanges();
+
+    expect(component.animatingDecision).toBe('cancel');
+    expect(decisionSpy).toHaveBeenCalledWith({
+      itemId: 'item-1',
+      decision: 'cancel',
+      status: TodoItemStatus.Cancelled,
+    });
+
+    const card = fixture.nativeElement.querySelector('#review-current-card');
+    expect(card.classList.contains('animating-cancel')).toBe(true);
+
+    vi.advanceTimersByTime(component.animationDurationMs);
+    expect(component.currentIndex).toBe(1);
+    expect(component.stats.cancelled).toBe(1);
+  });
+
+  it('should complete task on ArrowUp keydown and animate', () => {
+    const decisionSpy = vi.spyOn(component.decisionMade, 'emit');
+
+    component.onKeydown(new KeyboardEvent('keydown', { key: 'ArrowUp' }));
+    fixture.detectChanges();
+
+    expect(component.animatingDecision).toBe('complete');
+    expect(decisionSpy).toHaveBeenCalledWith({
+      itemId: 'item-1',
+      decision: 'complete',
+      status: TodoItemStatus.Done,
+    });
+
+    const card = fixture.nativeElement.querySelector('#review-current-card');
+    expect(card.classList.contains('animating-complete')).toBe(true);
+
+    vi.advanceTimersByTime(component.animationDurationMs);
+    expect(component.currentIndex).toBe(1);
+    expect(component.stats.completed).toBe(1);
+  });
+
+  it('should skip task on ArrowDown keydown without changing status and animate', () => {
+    const decisionSpy = vi.spyOn(component.decisionMade, 'emit');
+
+    component.onKeydown(new KeyboardEvent('keydown', { key: 'ArrowDown' }));
+    fixture.detectChanges();
+
+    expect(component.animatingDecision).toBe('skip');
+    expect(decisionSpy).toHaveBeenCalledWith({
+      itemId: 'item-1',
+      decision: 'skip',
+      status: undefined,
+    });
+
+    const card = fixture.nativeElement.querySelector('#review-current-card');
+    expect(card.classList.contains('animating-skip')).toBe(true);
+
+    vi.advanceTimersByTime(component.animationDurationMs);
+    expect(component.currentIndex).toBe(1);
+    expect(component.stats.skipped).toBe(1);
+  });
+
+  it('should ignore arrow keys while an animation is already in progress', () => {
+    const decisionSpy = vi.spyOn(component.decisionMade, 'emit');
+
+    component.onKeydown(new KeyboardEvent('keydown', { key: 'ArrowUp' }));
+    component.onKeydown(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
+
+    expect(decisionSpy).toHaveBeenCalledTimes(1);
+    expect(component.animatingDecision).toBe('complete');
+  });
+
+  it('should show summary screen after all tasks are reviewed', () => {
+    component.makeDecision('complete');
+    vi.advanceTimersByTime(component.animationDurationMs);
+
+    component.makeDecision('skip');
+    vi.advanceTimersByTime(component.animationDurationMs);
+    fixture.detectChanges();
+
+    expect(component.isFinished).toBe(true);
+    const summary = fixture.nativeElement.querySelector('#review-summary');
+    expect(summary).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('#stat-completed')?.textContent).toBe('1');
+    expect(fixture.nativeElement.querySelector('#stat-skipped')?.textContent).toBe('1');
+  });
+
+  it('should emit closeReview on Escape keydown or close button click', () => {
+    const closeSpy = vi.spyOn(component.closeReview, 'emit');
+
+    component.onKeydown(new KeyboardEvent('keydown', { key: 'Escape' }));
+    expect(closeSpy).toHaveBeenCalledTimes(1);
+  });
+});

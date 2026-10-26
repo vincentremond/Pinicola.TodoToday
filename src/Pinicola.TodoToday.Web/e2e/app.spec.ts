@@ -1167,4 +1167,180 @@ test.describe('Todo Today Web Application E2E', () => {
     await task1CheckBtn.click();
     await expect(itemCount).toHaveText('1/2');
   });
+
+  test('should review active tasks one by one using arrow keys with decision animations', async ({ page }) => {
+    const statuses: Record<string, string> = {
+      'item-1': 'active',
+      'item-2': 'active',
+      'item-3': 'active',
+      'item-4': 'active',
+    };
+
+    await page.route(/\/api\/charts$/, async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        headers: { 'access-control-allow-origin': '*' },
+        body: JSON.stringify([
+          {
+            id: 'chart-review',
+            name: 'Review Board',
+            createdAt: '2026-01-01T00:00:00Z',
+            updatedAt: '2026-01-01T00:00:00Z',
+            isReadOnly: false,
+            itemCount: 4,
+            activeItemCount: Object.values(statuses).filter((s) => s === 'active').length,
+          },
+        ]),
+      });
+    });
+
+    await page.route(/\/api\/charts\/chart-review$/, async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        headers: { 'access-control-allow-origin': '*' },
+        body: JSON.stringify({
+          id: 'chart-review',
+          name: 'Review Board',
+          createdAt: '2026-01-01T00:00:00Z',
+          updatedAt: '2026-01-01T00:00:00Z',
+          isReadOnly: false,
+          quadrants: {
+            urgentImportant: [
+              {
+                id: 'item-1',
+                title: 'Task to Postpone',
+                description: '',
+                status: statuses['item-1'],
+                isStarted: false,
+                sortOrder: 0,
+                createdAt: '2026-01-01T00:00:00Z',
+                updatedAt: '2026-01-01T00:00:00Z',
+              },
+              {
+                id: 'item-2',
+                title: 'Task to Cancel',
+                description: '',
+                status: statuses['item-2'],
+                isStarted: false,
+                sortOrder: 1,
+                createdAt: '2026-01-01T00:00:00Z',
+                updatedAt: '2026-01-01T00:00:00Z',
+              },
+            ],
+            importantNotUrgent: [
+              {
+                id: 'item-3',
+                title: 'Task to Complete',
+                description: '',
+                status: statuses['item-3'],
+                isStarted: false,
+                sortOrder: 0,
+                createdAt: '2026-01-01T00:00:00Z',
+                updatedAt: '2026-01-01T00:00:00Z',
+              },
+            ],
+            urgentNotImportant: [
+              {
+                id: 'item-4',
+                title: 'Task to Skip',
+                description: '',
+                status: statuses['item-4'],
+                isStarted: false,
+                sortOrder: 0,
+                createdAt: '2026-01-01T00:00:00Z',
+                updatedAt: '2026-01-01T00:00:00Z',
+              },
+            ],
+            notUrgentNotImportant: [],
+          },
+        }),
+      });
+    });
+
+    await page.route(/\/api\/charts\/chart-review\/items\/item-\d$/, async (route) => {
+      if (route.request().method() === 'PUT') {
+        const url = route.request().url();
+        const match = url.match(/(item-\d)$/);
+        const itemId = match ? match[1] : 'item-1';
+        const body = route.request().postDataJSON();
+        if (body.status) {
+          statuses[itemId] = body.status;
+        }
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          headers: { 'access-control-allow-origin': '*' },
+          body: JSON.stringify({
+            id: itemId,
+            title: 'Updated Task',
+            description: '',
+            status: statuses[itemId],
+            isStarted: false,
+            sortOrder: 0,
+            createdAt: '2026-01-01T00:00:00Z',
+            updatedAt: '2026-01-01T00:00:00Z',
+          }),
+        });
+      } else {
+        await route.continue();
+      }
+    });
+
+    await page.goto('/');
+
+    // Click Review button in sidebar
+    const reviewBtn = page.locator('#btn-review-tasks');
+    await expect(reviewBtn).toBeEnabled();
+    await reviewBtn.click();
+
+    const modal = page.locator('#task-review-modal');
+    await expect(modal).toBeVisible();
+
+    const cardTitle = page.locator('#review-card-title');
+    const currentCard = page.locator('#review-current-card');
+
+    // Task 1: Postpone (ArrowRight)
+    await expect(cardTitle).toHaveText('Task to Postpone');
+    await expect(page.locator('#review-progress-counter')).toHaveText('Task 1 of 4');
+    await page.keyboard.press('ArrowRight');
+    await expect(currentCard).toHaveClass(/animating-postpone/);
+
+    // Task 2: Cancel (ArrowLeft)
+    await expect(cardTitle).toHaveText('Task to Cancel');
+    await expect(page.locator('#review-progress-counter')).toHaveText('Task 2 of 4');
+    await page.keyboard.press('ArrowLeft');
+    await expect(currentCard).toHaveClass(/animating-cancel/);
+
+    // Task 3: Complete (ArrowUp)
+    await expect(cardTitle).toHaveText('Task to Complete');
+    await expect(page.locator('#review-progress-counter')).toHaveText('Task 3 of 4');
+    await page.keyboard.press('ArrowUp');
+    await expect(currentCard).toHaveClass(/animating-complete/);
+
+    // Task 4: Skip (ArrowDown)
+    await expect(cardTitle).toHaveText('Task to Skip');
+    await expect(page.locator('#review-progress-counter')).toHaveText('Task 4 of 4');
+    await page.keyboard.press('ArrowDown');
+    await expect(currentCard).toHaveClass(/animating-skip/);
+
+    // Review Summary screen should appear
+    const summary = page.locator('#review-summary');
+    await expect(summary).toBeVisible();
+    await expect(page.locator('#stat-postponed')).toHaveText('1');
+    await expect(page.locator('#stat-cancelled')).toHaveText('1');
+    await expect(page.locator('#stat-completed')).toHaveText('1');
+    await expect(page.locator('#stat-skipped')).toHaveText('1');
+
+    // Close review modal
+    await page.click('#btn-finish-review');
+    await expect(modal).not.toBeVisible();
+
+    // Verify statuses updated on the board
+    expect(statuses['item-1']).toBe('postponed');
+    expect(statuses['item-2']).toBe('cancelled');
+    expect(statuses['item-3']).toBe('done');
+    expect(statuses['item-4']).toBe('active');
+  });
 });

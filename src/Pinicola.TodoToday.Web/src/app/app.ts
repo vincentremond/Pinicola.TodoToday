@@ -11,6 +11,7 @@ import { ApiService } from './services/api.service';
 import {
   Chart,
   ChartSummary,
+  QUADRANT_CONFIGS,
   QuadrantKey,
   TodoItemStatus,
   ReorderRequest,
@@ -19,10 +20,11 @@ import { FormsModule } from '@angular/forms';
 import { ChartList } from './components/chart-list/chart-list';
 import { EisenhowerBoard } from './components/eisenhower-board/eisenhower-board';
 import { NetworkStatusIndicator } from './components/network-status-indicator/network-status-indicator';
+import { ReviewDecision, ReviewQueueItem, TaskReview } from './components/task-review/task-review';
 import confetti from 'canvas-confetti';
 
 @Component({
-  imports: [FormsModule, ChartList, EisenhowerBoard, NetworkStatusIndicator],
+  imports: [FormsModule, ChartList, EisenhowerBoard, NetworkStatusIndicator, TaskReview],
   selector: 'app-root',
   styleUrl: './app.scss',
   templateUrl: './app.html',
@@ -39,6 +41,14 @@ export class App implements OnInit {
   searchQuery: string = '';
   isSearchVisible: boolean = false;
   filterActiveOnly: boolean = false;
+
+  isReviewOpen: boolean = false;
+  reviewItems: ReviewQueueItem[] = [];
+
+  get canReviewActiveChart(): boolean {
+    if (!this.activeChart || this.activeChart.isReadOnly) return false;
+    return this.collectActiveReviewItems(this.activeChart).length > 0;
+  }
 
   get isChartCompleted(): boolean {
     if (!this.activeChart) return false;
@@ -57,6 +67,9 @@ export class App implements OnInit {
 
   @HostListener('window:keydown', ['$event'])
   handleKeyboardEvent(event: KeyboardEvent) {
+    if (this.isReviewOpen) {
+      return;
+    }
     if (event.ctrlKey && event.key === 'f') {
       event.preventDefault();
       this.isSearchVisible = true;
@@ -76,6 +89,47 @@ export class App implements OnInit {
     } else if (event.key === 'Escape' && this.isSearchVisible) {
       this.closeSearch();
     }
+  }
+
+  startReview(): void {
+    if (!this.activeChart || this.activeChart.isReadOnly) {
+      return;
+    }
+    this.reviewItems = this.collectActiveReviewItems(this.activeChart);
+    if (this.reviewItems.length > 0) {
+      this.isReviewOpen = true;
+    }
+  }
+
+  closeReview(): void {
+    this.isReviewOpen = false;
+  }
+
+  onReviewDecision(event: {
+    itemId: string;
+    decision: ReviewDecision;
+    status?: TodoItemStatus;
+  }): void {
+    if (event.status) {
+      this.updateItemStatus({ itemId: event.itemId, status: event.status });
+    }
+  }
+
+  private collectActiveReviewItems(chart: Chart): ReviewQueueItem[] {
+    const queue: ReviewQueueItem[] = [];
+    for (const config of QUADRANT_CONFIGS) {
+      const items = chart.quadrants?.[config.key] || [];
+      for (const item of items) {
+        if ((item.status || '').toString().toLowerCase() === 'active') {
+          queue.push({
+            item,
+            quadrantKey: config.key,
+            quadrantConfig: config,
+          });
+        }
+      }
+    }
+    return queue;
   }
 
   closeSearch(): void {
@@ -168,6 +222,7 @@ export class App implements OnInit {
   }
 
   selectChart(id: string): void {
+    this.isReviewOpen = false;
     this.fetchChart(id, true);
   }
 

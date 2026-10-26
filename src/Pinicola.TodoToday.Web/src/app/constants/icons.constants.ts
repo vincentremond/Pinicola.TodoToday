@@ -12,6 +12,7 @@ export const ACTION_ICONS = {
   VIEW_GRID: '\u{f0570}', // nf-md-view_grid
   FILTER_ACTIVE: '\u{f0132}', // nf-md-checkbox_marked
   FILTER_ALL: '\u{f0131}', // nf-md-checkbox_blank_outline
+  REVIEW: '\u{f0e08}', // nf-md-cards_outline
 } as const;
 
 export const STATUS_ICONS = {

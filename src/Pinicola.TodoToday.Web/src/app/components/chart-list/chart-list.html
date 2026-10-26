@@ -51,6 +51,16 @@
         <h2 class="section-title">Charts</h2>
         <div class="section-actions">
           <button
+            class="btn-icon btn-review"
+            id="btn-review-tasks"
+            (click)="startReview.emit()"
+            [disabled]="!canReview"
+            title="Review active tasks one by one"
+            aria-label="Review active tasks"
+          >
+            <span>{{ ACTION_ICONS.REVIEW }}</span>
+          </button>
+          <button
             class="btn-icon btn-filter-active"
             id="btn-filter-active"
             (click)="filterActiveOnlyChange.emit(!filterActiveOnly)"

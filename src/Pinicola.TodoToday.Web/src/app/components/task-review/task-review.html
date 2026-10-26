@@ -1,0 +1,211 @@
+<div
+  class="review-backdrop"
+  id="task-review-modal"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="review-modal-title"
+>
+  <div class="review-container">
+    <!-- Header -->
+    <div class="review-header">
+      <div class="review-title-group">
+        <span class="review-icon" aria-hidden="true">{{ ACTION_ICONS.REVIEW }}</span>
+        <div>
+          <h2 id="review-modal-title" class="review-title">Board Review</h2>
+          @if (chartName) {
+            <span class="review-subtitle">{{ chartName }}</span>
+          }
+        </div>
+      </div>
+
+      @if (!isFinished) {
+        <div class="review-progress-badge" id="review-progress-counter">
+          Task {{ currentIndex + 1 }} of {{ items.length }}
+        </div>
+      }
+
+      <button
+        class="btn-close-review"
+        id="btn-close-review"
+        (click)="onClose()"
+        title="Close review (Esc)"
+        aria-label="Close task review"
+      >
+        {{ ACTION_ICONS.CANCEL }}
+      </button>
+    </div>
+
+    <!-- Progress Bar -->
+    <div class="review-progress-track" aria-hidden="true">
+      <div class="review-progress-fill" [style.width.%]="progressPercent"></div>
+    </div>
+
+    @if (!isFinished && currentEntry; as entry) {
+      <!-- Review Stage with Directional Controls -->
+      <div class="review-stage">
+        <!-- Top Action: Complete (Up) -->
+        <button
+          class="direction-btn direction-up"
+          id="btn-review-complete"
+          [class.active]="animatingDecision === 'complete'"
+          [disabled]="!!animatingDecision"
+          (click)="makeDecision('complete')"
+          aria-label="Complete task (Up Arrow)"
+        >
+          <span class="key-hint">↑</span>
+          <span class="action-icon">{{ STATUS_ICONS.DONE }}</span>
+          <span class="action-label">Complete</span>
+        </button>
+
+        <div class="stage-middle-row">
+          <!-- Left Action: Cancel (Left) -->
+          <button
+            class="direction-btn direction-left"
+            id="btn-review-cancel"
+            [class.active]="animatingDecision === 'cancel'"
+            [disabled]="!!animatingDecision"
+            (click)="makeDecision('cancel')"
+            aria-label="Cancel task (Left Arrow)"
+          >
+            <span class="key-hint">←</span>
+            <span class="action-icon">{{ STATUS_ICONS.CANCELLED }}</span>
+            <span class="action-label">Cancel</span>
+          </button>
+
+          <!-- Card Stack Area -->
+          <div class="card-stack">
+            @if (nextEntry; as upcoming) {
+              <div
+                class="review-card review-card-next"
+                [class.promoting]="!!animatingDecision"
+                aria-hidden="true"
+              >
+                <div
+                  class="card-quadrant-badge"
+                  [style.--q-color]="upcoming.quadrantConfig.accentColor"
+                  [style.--q-rgb]="upcoming.quadrantConfig.accentColorRgb"
+                >
+                  <span class="q-icon">{{ upcoming.quadrantConfig.icon }}</span>
+                  <span class="q-label">{{ upcoming.quadrantConfig.label }}</span>
+                </div>
+                <div class="card-task-title">{{ upcoming.item.title }}</div>
+              </div>
+            }
+
+            <div
+              class="review-card review-card-current"
+              id="review-current-card"
+              [class.animating-complete]="animatingDecision === 'complete'"
+              [class.animating-postpone]="animatingDecision === 'postpone'"
+              [class.animating-cancel]="animatingDecision === 'cancel'"
+              [class.animating-skip]="animatingDecision === 'skip'"
+              [style.--q-color]="entry.quadrantConfig.accentColor"
+              [style.--q-rgb]="entry.quadrantConfig.accentColorRgb"
+            >
+              <!-- Decision Stamp Overlay shown during animation -->
+              @if (animatingDecision) {
+                <div class="decision-stamp" [class]="'stamp-' + animatingDecision">
+                  @switch (animatingDecision) {
+                    @case ('complete') {
+                      <span>{{ STATUS_ICONS.DONE }} COMPLETED</span>
+                    }
+                    @case ('postpone') {
+                      <span>{{ STATUS_ICONS.POSTPONED }} POSTPONED</span>
+                    }
+                    @case ('cancel') {
+                      <span>{{ STATUS_ICONS.CANCELLED }} CANCELLED</span>
+                    }
+                    @case ('skip') {
+                      <span>↓ SKIPPED</span>
+                    }
+                  }
+                </div>
+              }
+
+              <div class="card-header-row">
+                <div class="card-quadrant-badge">
+                  <span class="q-icon" aria-hidden="true">{{ entry.quadrantConfig.icon }}</span>
+                  <span class="q-label">{{ entry.quadrantConfig.label }}</span>
+                  <span class="q-subtitle">· {{ entry.quadrantConfig.subtitle }}</span>
+                </div>
+                @if (entry.item.isStarted) {
+                  <span class="started-pill">In Progress</span>
+                }
+              </div>
+
+              <div class="card-task-title" id="review-card-title">
+                {{ entry.item.title }}
+              </div>
+
+              <div class="card-footer-hint">Use arrow keys ← ↑ ↓ → or click an action</div>
+            </div>
+          </div>
+
+          <!-- Right Action: Postpone (Right) -->
+          <button
+            class="direction-btn direction-right"
+            id="btn-review-postpone"
+            [class.active]="animatingDecision === 'postpone'"
+            [disabled]="!!animatingDecision"
+            (click)="makeDecision('postpone')"
+            aria-label="Postpone task (Right Arrow)"
+          >
+            <span class="action-icon">{{ STATUS_ICONS.POSTPONED }}</span>
+            <span class="action-label">Postpone</span>
+            <span class="key-hint">→</span>
+          </button>
+        </div>
+
+        <!-- Bottom Action: Skip (Down) -->
+        <button
+          class="direction-btn direction-down"
+          id="btn-review-skip"
+          [class.active]="animatingDecision === 'skip'"
+          [disabled]="!!animatingDecision"
+          (click)="makeDecision('skip')"
+          aria-label="Skip task (Down Arrow)"
+        >
+          <span class="action-icon">{{ ACTION_ICONS.MOVE_TO_BOTTOM }}</span>
+          <span class="action-label">Skip</span>
+          <span class="key-hint">↓</span>
+        </button>
+      </div>
+    } @else {
+      <!-- Summary / Finished State -->
+      <div class="review-summary" id="review-summary">
+        @if (items.length === 0) {
+          <div class="summary-icon">✨</div>
+          <h3 class="summary-title">No Active Tasks to Review</h3>
+          <p class="summary-text">All tasks on this board have already been processed!</p>
+        } @else {
+          <div class="summary-icon">🎯</div>
+          <h3 class="summary-title">Review Complete!</h3>
+          <p class="summary-text">You reviewed all {{ items.length }} tasks on this board.</p>
+
+          <div class="summary-stats">
+            <div class="stat-box stat-complete">
+              <span class="stat-value" id="stat-completed">{{ stats.completed }}</span>
+              <span class="stat-label">Completed</span>
+            </div>
+            <div class="stat-box stat-postpone">
+              <span class="stat-value" id="stat-postponed">{{ stats.postponed }}</span>
+              <span class="stat-label">Postponed</span>
+            </div>
+            <div class="stat-box stat-cancel">
+              <span class="stat-value" id="stat-cancelled">{{ stats.cancelled }}</span>
+              <span class="stat-label">Cancelled</span>
+            </div>
+            <div class="stat-box stat-skip">
+              <span class="stat-value" id="stat-skipped">{{ stats.skipped }}</span>
+              <span class="stat-label">Skipped</span>
+            </div>
+          </div>
+        }
+
+        <button class="btn-done-review" id="btn-finish-review" (click)="onClose()">
+          Back to Board
+        </button>
+      </div>
+    }
+  </div>
+</div>

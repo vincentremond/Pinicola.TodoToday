@@ -164,4 +164,16 @@ describe('ChartList', () => {
     toggleBtn.click();
     expect(toggleSpy).toHaveBeenCalled();
   });
+
+  it('should emit startReview when review button is clicked and enabled', () => {
+    const reviewSpy = vi.spyOn(component.startReview, 'emit');
+    fixture.componentRef.setInput('canReview', true);
+    fixture.detectChanges();
+
+    const reviewBtn: HTMLButtonElement = fixture.nativeElement.querySelector('#btn-review-tasks');
+    expect(reviewBtn).not.toBeNull();
+    expect(reviewBtn.disabled).toBe(false);
+    reviewBtn.click();
+    expect(reviewSpy).toHaveBeenCalled();
+  });
 });
