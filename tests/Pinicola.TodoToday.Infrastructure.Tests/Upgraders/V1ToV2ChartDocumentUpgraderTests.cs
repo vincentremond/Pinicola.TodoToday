@@ -1,5 +1,4 @@
 using Pinicola.TodoToday.Infrastructure.Documents.V1;
-using Pinicola.TodoToday.Infrastructure.Documents.V2;
 using Pinicola.TodoToday.Infrastructure.Upgraders;
 
 namespace Pinicola.TodoToday.Infrastructure.Tests.Upgraders;

@@ -22,12 +22,15 @@ Log.Logger = new LoggerConfiguration()
 
 builder.Services.AddSerilog(Log.Logger, dispose: true);
 
-var api = builder.AddProject<Projects.Pinicola_TodoToday_Api>("api");
+var api = builder.AddProject<Projects.Pinicola_TodoToday_Api>("api")
+    .WithHttpHealthCheck("/health");
 
 var web = builder.AddNpmApp("web", "../Pinicola.TodoToday.Web", "start")
     .WithReference(api)
+    .WaitFor(api)
     .WithHttpEndpoint(port: 4300, env: "PORT", name: "http")
     .WithExternalHttpEndpoints()
+    .WithHttpHealthCheck("/health")
     .PublishAsDockerFile();
 
 api.WithEnvironment("AllowedCorsOrigins", web.GetEndpoint("http"));
