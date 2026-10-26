@@ -20,7 +20,13 @@ import { FormsModule } from '@angular/forms';
 import { ChartList } from './components/chart-list/chart-list';
 import { EisenhowerBoard } from './components/eisenhower-board/eisenhower-board';
 import { NetworkStatusIndicator } from './components/network-status-indicator/network-status-indicator';
-import { ReviewDecision, ReviewQueueItem, TaskReview } from './components/task-review/task-review';
+import {
+  QuadrantReviewDecisionEvent,
+  ReviewDecision,
+  ReviewMode,
+  ReviewQueueItem,
+  TaskReview,
+} from './components/task-review/task-review';
 import confetti from 'canvas-confetti';
 
 @Component({
@@ -43,6 +49,7 @@ export class App implements OnInit {
   filterActiveOnly: boolean = false;
 
   isReviewOpen: boolean = false;
+  reviewMode: ReviewMode = 'status';
   reviewItems: ReviewQueueItem[] = [];
 
   get canReviewActiveChart(): boolean {
@@ -91,12 +98,13 @@ export class App implements OnInit {
     }
   }
 
-  startReview(): void {
+  startReview(mode: ReviewMode = 'status'): void {
     if (!this.activeChart || this.activeChart.isReadOnly) {
       return;
     }
     this.reviewItems = this.collectActiveReviewItems(this.activeChart);
     if (this.reviewItems.length > 0) {
+      this.reviewMode = mode;
       this.isReviewOpen = true;
     }
   }
@@ -112,6 +120,15 @@ export class App implements OnInit {
   }): void {
     if (event.status) {
       this.updateItemStatus({ itemId: event.itemId, status: event.status });
+    }
+  }
+
+  onQuadrantReviewDecision(event: QuadrantReviewDecisionEvent): void {
+    if (event.changed) {
+      this.moveItemToQuadrant({
+        itemId: event.itemId,
+        targetQuadrant: event.toQuadrant,
+      });
     }
   }
 
@@ -359,6 +376,22 @@ export class App implements OnInit {
       },
       error: (err) => console.error('Failed to reorder:', err),
     });
+  }
+
+  moveItemToQuadrant(event: { itemId: string; targetQuadrant: QuadrantKey }): void {
+    if (!this.activeChart) return;
+    this.api
+      .moveTodoItem(this.activeChart.id, event.itemId, {
+        targetQuadrant: event.targetQuadrant,
+        targetIndex: 9999,
+      })
+      .subscribe({
+        next: (chart) => {
+          this.activeChart = chart;
+          this.cdr.detectChanges();
+        },
+        error: (err) => console.error('Failed to move item:', err),
+      });
   }
 
   private refreshActiveChart(onRefreshed?: () => void): void {

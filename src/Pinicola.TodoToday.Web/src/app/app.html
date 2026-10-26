@@ -16,7 +16,8 @@
     (refreshCharts)="loadCharts()"
     (toggleLayoutMode)="toggleLayoutMode()"
     (toggleFold)="toggleSidebarFold()"
-    (startReview)="startReview()"
+    (startReview)="startReview('status')"
+    (startQuadrantReview)="startReview('quadrant')"
   />
 
   <!-- Main content -->
@@ -123,7 +124,10 @@
   <app-task-review
     [items]="reviewItems"
     [chartName]="activeChart.name"
+    [mode]="reviewMode"
+    (modeChange)="reviewMode = $event"
     (decisionMade)="onReviewDecision($event)"
+    (quadrantDecisionMade)="onQuadrantReviewDecision($event)"
     (closeReview)="closeReview()"
   />
 }

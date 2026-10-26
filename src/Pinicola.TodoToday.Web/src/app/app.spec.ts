@@ -48,6 +48,7 @@ describe('App Component', () => {
       createTodoItem: vi.fn(),
       updateTodoItem: vi.fn(),
       deleteTodoItem: vi.fn(),
+      moveTodoItem: vi.fn(),
       reorderItems: vi.fn(),
     };
 
@@ -293,5 +294,65 @@ describe('App Component', () => {
 
     component.closeReview();
     expect(component.isReviewOpen).toBe(false);
+  });
+
+  it('should start quadrant review and move item only when quadrant changes', () => {
+    const activeItem: TodoItem = {
+      id: 'active-1',
+      title: 'Review Quadrant',
+      description: '',
+      status: TodoItemStatus.Active,
+      isStarted: false,
+      sortOrder: 0,
+      createdAt: '2026-01-01T00:00:00Z',
+      updatedAt: '2026-01-01T00:00:00Z',
+    };
+    const chartWithItems: Chart = {
+      ...mockChart,
+      quadrants: {
+        urgentImportant: [activeItem],
+        importantNotUrgent: [],
+        urgentNotImportant: [],
+        notUrgentNotImportant: [],
+      },
+    };
+    const updatedChart: Chart = {
+      ...mockChart,
+      quadrants: {
+        urgentImportant: [],
+        importantNotUrgent: [activeItem],
+        urgentNotImportant: [],
+        notUrgentNotImportant: [],
+      },
+    };
+    apiServiceMock.getChart?.mockReturnValue(of(chartWithItems));
+    apiServiceMock.moveTodoItem?.mockReturnValue(of(updatedChart));
+    fixture.detectChanges();
+
+    component.startReview('quadrant');
+    expect(component.isReviewOpen).toBe(true);
+    expect(component.reviewMode).toBe('quadrant');
+
+    // Kept in same quadrant -> does not call moveTodoItem
+    component.onQuadrantReviewDecision({
+      itemId: 'active-1',
+      fromQuadrant: QuadrantType.UrgentImportant,
+      toQuadrant: QuadrantType.UrgentImportant,
+      changed: false,
+    });
+    expect(apiServiceMock.moveTodoItem).not.toHaveBeenCalled();
+
+    // Moved to different quadrant -> calls moveTodoItem
+    component.onQuadrantReviewDecision({
+      itemId: 'active-1',
+      fromQuadrant: QuadrantType.UrgentImportant,
+      toQuadrant: QuadrantType.ImportantNotUrgent,
+      changed: true,
+    });
+    expect(apiServiceMock.moveTodoItem).toHaveBeenCalledWith('1', 'active-1', {
+      targetQuadrant: QuadrantType.ImportantNotUrgent,
+      targetIndex: 9999,
+    });
+    expect(component.activeChart).toEqual(updatedChart);
   });
 });

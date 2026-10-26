@@ -176,4 +176,17 @@ describe('ChartList', () => {
     reviewBtn.click();
     expect(reviewSpy).toHaveBeenCalled();
   });
+
+  it('should emit startQuadrantReview when quadrant review button is clicked and enabled', () => {
+    const quadrantReviewSpy = vi.spyOn(component.startQuadrantReview, 'emit');
+    fixture.componentRef.setInput('canReview', true);
+    fixture.detectChanges();
+
+    const quadrantReviewBtn: HTMLButtonElement =
+      fixture.nativeElement.querySelector('#btn-review-quadrants');
+    expect(quadrantReviewBtn).not.toBeNull();
+    expect(quadrantReviewBtn.disabled).toBe(false);
+    quadrantReviewBtn.click();
+    expect(quadrantReviewSpy).toHaveBeenCalled();
+  });
 });

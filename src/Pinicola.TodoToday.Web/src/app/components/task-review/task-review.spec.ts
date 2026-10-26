@@ -187,4 +187,95 @@ describe('TaskReview Component', () => {
     component.onKeydown(new KeyboardEvent('keydown', { key: 'Escape' }));
     expect(closeSpy).toHaveBeenCalledTimes(1);
   });
+
+  it('should switch to quadrant review mode and assign quadrants using arrow keys and number keys', () => {
+    const modeSpy = vi.spyOn(component.modeChange, 'emit');
+    const quadrantDecisionSpy = vi.spyOn(component.quadrantDecisionMade, 'emit');
+
+    component.setMode('quadrant');
+    fixture.detectChanges();
+
+    expect(component.mode).toBe('quadrant');
+    expect(modeSpy).toHaveBeenCalledWith('quadrant');
+
+    // First task is in UrgentImportant -> press ArrowRight (or '2') to move to ImportantNotUrgent (Schedule)
+    component.onKeydown(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
+    fixture.detectChanges();
+
+    expect(component.animatingQuadrant).toBe(QuadrantType.ImportantNotUrgent);
+    expect(quadrantDecisionSpy).toHaveBeenCalledWith({
+      itemId: 'item-1',
+      fromQuadrant: QuadrantType.UrgentImportant,
+      toQuadrant: QuadrantType.ImportantNotUrgent,
+      changed: true,
+    });
+
+    const card = fixture.nativeElement.querySelector('#review-current-card');
+    expect(card.classList.contains('animating-quadrant-importantNotUrgent')).toBe(true);
+
+    vi.advanceTimersByTime(component.animationDurationMs);
+    fixture.detectChanges();
+
+    expect(component.animatingQuadrant).toBeNull();
+    expect(component.currentIndex).toBe(1);
+    expect(component.quadrantStats.moved).toBe(1);
+    expect(component.quadrantStats.importantNotUrgent).toBe(1);
+
+    // Second task is in ImportantNotUrgent -> press '2' to keep it in ImportantNotUrgent
+    component.onKeydown(new KeyboardEvent('keydown', { key: '2' }));
+    fixture.detectChanges();
+
+    expect(quadrantDecisionSpy).toHaveBeenLastCalledWith({
+      itemId: 'item-2',
+      fromQuadrant: QuadrantType.ImportantNotUrgent,
+      toQuadrant: QuadrantType.ImportantNotUrgent,
+      changed: false,
+    });
+
+    vi.advanceTimersByTime(component.animationDurationMs);
+    fixture.detectChanges();
+
+    expect(component.isFinished).toBe(true);
+    expect(component.quadrantStats.kept).toBe(1);
+    expect(component.quadrantStats.importantNotUrgent).toBe(2);
+    expect(fixture.nativeElement.querySelector('#stat-moved')?.textContent).toBe('1');
+    expect(fixture.nativeElement.querySelector('#stat-kept')?.textContent).toBe('1');
+    expect(
+      fixture.nativeElement.querySelector('#stat-quadrant-importantNotUrgent')?.textContent?.trim(),
+    ).toBe('2');
+  });
+
+  it('should support all four quadrant decisions in quadrant review mode', () => {
+    component.items = [
+      { ...mockQueue[0], item: { ...mockQueue[0].item, id: 'q1' } },
+      { ...mockQueue[0], item: { ...mockQueue[0].item, id: 'q2' } },
+      { ...mockQueue[0], item: { ...mockQueue[0].item, id: 'q3' } },
+      { ...mockQueue[0], item: { ...mockQueue[0].item, id: 'q4' } },
+    ];
+    component.setMode('quadrant');
+    fixture.detectChanges();
+
+    // Up / 1 -> UrgentImportant
+    component.onKeydown(new KeyboardEvent('keydown', { key: 'ArrowUp' }));
+    vi.advanceTimersByTime(component.animationDurationMs);
+
+    // Right / 2 -> ImportantNotUrgent
+    component.onKeydown(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
+    vi.advanceTimersByTime(component.animationDurationMs);
+
+    // Left / 3 -> UrgentNotImportant
+    component.onKeydown(new KeyboardEvent('keydown', { key: 'ArrowLeft' }));
+    vi.advanceTimersByTime(component.animationDurationMs);
+
+    // Down / 4 -> NotUrgentNotImportant
+    component.onKeydown(new KeyboardEvent('keydown', { key: 'ArrowDown' }));
+    vi.advanceTimersByTime(component.animationDurationMs);
+    fixture.detectChanges();
+
+    expect(component.isFinished).toBe(true);
+    expect(component.quadrantStats.urgentImportant).toBe(1);
+    expect(component.quadrantStats.importantNotUrgent).toBe(1);
+    expect(component.quadrantStats.urgentNotImportant).toBe(1);
+    expect(component.quadrantStats.notUrgentNotImportant).toBe(1);
+  });
 });

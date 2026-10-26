@@ -237,4 +237,34 @@ describe('ApiService', () => {
     expect(req.request.body).toEqual(reorderReq);
     req.flush(mockChart);
   });
+
+  it('should move a todo item to another quadrant', () => {
+    const mockChart: Chart = {
+      id: 'chart-1',
+      name: 'Work',
+      createdAt: '2026-01-01T00:00:00Z',
+      updatedAt: '2026-01-01T00:00:00Z',
+      isReadOnly: false,
+      quadrants: {
+        urgentImportant: [],
+        importantNotUrgent: [],
+        urgentNotImportant: [],
+        notUrgentNotImportant: [],
+      },
+    };
+
+    const moveReq = {
+      targetQuadrant: QuadrantType.ImportantNotUrgent,
+      targetIndex: 0,
+    };
+
+    service.moveTodoItem('chart-1', 'item-1', moveReq).subscribe((chart) => {
+      expect(chart).toEqual(mockChart);
+    });
+
+    const req = httpMock.expectOne(`${baseUrl}/charts/chart-1/items/item-1/move`);
+    expect(req.request.method).toBe('PUT');
+    expect(req.request.body).toEqual(moveReq);
+    req.flush(mockChart);
+  });
 });

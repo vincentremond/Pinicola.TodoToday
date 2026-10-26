@@ -61,6 +61,16 @@
             <span>{{ ACTION_ICONS.REVIEW }}</span>
           </button>
           <button
+            class="btn-icon btn-review-quadrants"
+            id="btn-review-quadrants"
+            (click)="startQuadrantReview.emit()"
+            [disabled]="!canReview"
+            title="Review task quadrants one by one"
+            aria-label="Review task quadrants"
+          >
+            <span>{{ ACTION_ICONS.REVIEW_QUADRANTS }}</span>
+          </button>
+          <button
             class="btn-icon btn-filter-active"
             id="btn-filter-active"
             (click)="filterActiveOnlyChange.emit(!filterActiveOnly)"

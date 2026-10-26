@@ -7,6 +7,7 @@ import {
   ChartSummary,
   CreateChartRequest,
   CreateTodoItemRequest,
+  MoveTodoItemRequest,
   UpdateTodoItemRequest,
   ReorderRequest,
   TodoItem,
@@ -24,6 +25,8 @@ type CreateTodoItemApiResponse =
   paths['/api/charts/{chartId}/items']['post']['responses'][201]['content']['application/json'];
 type UpdateTodoItemApiResponse =
   paths['/api/charts/{chartId}/items/{itemId}']['put']['responses'][200]['content']['application/json'];
+type MoveTodoItemApiResponse =
+  paths['/api/charts/{chartId}/items/{itemId}/move']['put']['responses'][200]['content']['application/json'];
 type ReorderApiResponse =
   paths['/api/charts/{chartId}/reorder']['put']['responses'][200]['content']['application/json'];
 type RolloverChartApiResponse =
@@ -104,6 +107,13 @@ export class ApiService {
 
   deleteTodoItem(chartId: string, itemId: string): Observable<void> {
     return this.http.delete<void>(`${this.baseUrl}/charts/${chartId}/items/${itemId}`);
+  }
+
+  moveTodoItem(chartId: string, itemId: string, request: MoveTodoItemRequest): Observable<Chart> {
+    return this.http.put<MoveTodoItemApiResponse>(
+      `${this.baseUrl}/charts/${chartId}/items/${itemId}/move`,
+      request,
+    ) as Observable<Chart>;
   }
 
   reorderItems(chartId: string, request: ReorderRequest): Observable<Chart> {

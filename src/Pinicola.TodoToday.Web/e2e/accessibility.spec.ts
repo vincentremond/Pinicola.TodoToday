@@ -252,5 +252,10 @@ test.describe('Todo Today Web Application Accessibility (a11y)', () => {
 
     const accessibilityScanResults = await new AxeBuilder({ page }).analyze();
     expect(accessibilityScanResults.violations).toEqual([]);
+
+    // Switch to quadrant review mode and verify accessibility
+    await page.click('#btn-review-mode-quadrant');
+    const quadrantScanResults = await new AxeBuilder({ page }).analyze();
+    expect(quadrantScanResults.violations).toEqual([]);
   });
 });

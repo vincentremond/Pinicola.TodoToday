@@ -218,7 +218,12 @@
 .section-actions {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 2px;
+
+  .btn-icon {
+    width: 26px;
+    height: 26px;
+  }
 }
 
 .section-title {

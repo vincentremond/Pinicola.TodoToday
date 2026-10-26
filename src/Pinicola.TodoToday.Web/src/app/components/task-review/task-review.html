@@ -9,13 +9,43 @@
     <!-- Header -->
     <div class="review-header">
       <div class="review-title-group">
-        <span class="review-icon" aria-hidden="true">{{ ACTION_ICONS.REVIEW }}</span>
+        <span class="review-icon" aria-hidden="true">{{
+          mode === 'quadrant' ? ACTION_ICONS.REVIEW_QUADRANTS : ACTION_ICONS.REVIEW
+        }}</span>
         <div>
-          <h2 id="review-modal-title" class="review-title">Board Review</h2>
+          <h2 id="review-modal-title" class="review-title">
+            {{ mode === 'quadrant' ? 'Quadrant Review' : 'Board Review' }}
+          </h2>
           @if (chartName) {
             <span class="review-subtitle">{{ chartName }}</span>
           }
         </div>
+      </div>
+
+      <!-- Review Mode Switcher -->
+      <div class="review-mode-switch" role="group" aria-label="Review mode">
+        <button
+          type="button"
+          class="mode-switch-btn"
+          id="btn-review-mode-status"
+          [class.active]="mode === 'status'"
+          [attr.aria-pressed]="mode === 'status'"
+          (click)="setMode('status')"
+        >
+          <span aria-hidden="true">{{ ACTION_ICONS.REVIEW }}</span>
+          <span>Status</span>
+        </button>
+        <button
+          type="button"
+          class="mode-switch-btn"
+          id="btn-review-mode-quadrant"
+          [class.active]="mode === 'quadrant'"
+          [attr.aria-pressed]="mode === 'quadrant'"
+          (click)="setMode('quadrant')"
+        >
+          <span aria-hidden="true">{{ ACTION_ICONS.REVIEW_QUADRANTS }}</span>
+          <span>Quadrant</span>
+        </button>
       </div>
 
       @if (!isFinished) {
@@ -43,41 +73,81 @@
     @if (!isFinished && currentEntry; as entry) {
       <!-- Review Stage with Directional Controls -->
       <div class="review-stage">
-        <!-- Top Action: Complete (Up) -->
-        <button
-          class="direction-btn direction-up"
-          id="btn-review-complete"
-          [class.active]="animatingDecision === 'complete'"
-          [disabled]="!!animatingDecision"
-          (click)="makeDecision('complete')"
-          aria-label="Complete task (Up Arrow)"
-        >
-          <span class="key-hint">↑</span>
-          <span class="action-icon">{{ STATUS_ICONS.DONE }}</span>
-          <span class="action-label">Complete</span>
-        </button>
+        <!-- Top Action -->
+        @if (mode === 'status') {
+          <button
+            class="direction-btn direction-up"
+            id="btn-review-complete"
+            [class.active]="animatingDecision === 'complete'"
+            [disabled]="isAnimating"
+            (click)="makeDecision('complete')"
+            aria-label="Complete task (Up Arrow)"
+          >
+            <span class="key-hint">↑</span>
+            <span class="action-icon">{{ STATUS_ICONS.DONE }}</span>
+            <span class="action-label">Complete</span>
+          </button>
+        } @else {
+          <button
+            class="direction-btn direction-up quadrant-btn quadrant-urgentImportant"
+            id="btn-review-quadrant-urgentImportant"
+            [class.active]="animatingQuadrant === QuadrantType.UrgentImportant"
+            [class.is-current-quadrant]="entry.quadrantKey === QuadrantType.UrgentImportant"
+            [disabled]="isAnimating"
+            (click)="makeQuadrantDecision(QuadrantType.UrgentImportant)"
+            aria-label="Assign to Do: Urgent and Important (Up Arrow or 1)"
+          >
+            <span class="key-hint">↑ / 1</span>
+            <span class="action-icon">{{ QUADRANT_CONFIGS[0].icon }}</span>
+            <span class="action-label">{{ QUADRANT_CONFIGS[0].label }}</span>
+            <span class="action-sublabel">{{ QUADRANT_CONFIGS[0].subtitle }}</span>
+            @if (entry.quadrantKey === QuadrantType.UrgentImportant) {
+              <span class="current-quadrant-pill">Current</span>
+            }
+          </button>
+        }
 
         <div class="stage-middle-row">
-          <!-- Left Action: Cancel (Left) -->
-          <button
-            class="direction-btn direction-left"
-            id="btn-review-cancel"
-            [class.active]="animatingDecision === 'cancel'"
-            [disabled]="!!animatingDecision"
-            (click)="makeDecision('cancel')"
-            aria-label="Cancel task (Left Arrow)"
-          >
-            <span class="key-hint">←</span>
-            <span class="action-icon">{{ STATUS_ICONS.CANCELLED }}</span>
-            <span class="action-label">Cancel</span>
-          </button>
+          <!-- Left Action -->
+          @if (mode === 'status') {
+            <button
+              class="direction-btn direction-left"
+              id="btn-review-cancel"
+              [class.active]="animatingDecision === 'cancel'"
+              [disabled]="isAnimating"
+              (click)="makeDecision('cancel')"
+              aria-label="Cancel task (Left Arrow)"
+            >
+              <span class="key-hint">←</span>
+              <span class="action-icon">{{ STATUS_ICONS.CANCELLED }}</span>
+              <span class="action-label">Cancel</span>
+            </button>
+          } @else {
+            <button
+              class="direction-btn direction-left quadrant-btn quadrant-urgentNotImportant"
+              id="btn-review-quadrant-urgentNotImportant"
+              [class.active]="animatingQuadrant === QuadrantType.UrgentNotImportant"
+              [class.is-current-quadrant]="entry.quadrantKey === QuadrantType.UrgentNotImportant"
+              [disabled]="isAnimating"
+              (click)="makeQuadrantDecision(QuadrantType.UrgentNotImportant)"
+              aria-label="Assign to Delegate: Urgent, Not Important (Left Arrow or 3)"
+            >
+              <span class="key-hint">← / 3</span>
+              <span class="action-icon">{{ QUADRANT_CONFIGS[2].icon }}</span>
+              <span class="action-label">{{ QUADRANT_CONFIGS[2].label }}</span>
+              <span class="action-sublabel">{{ QUADRANT_CONFIGS[2].subtitle }}</span>
+              @if (entry.quadrantKey === QuadrantType.UrgentNotImportant) {
+                <span class="current-quadrant-pill">Current</span>
+              }
+            </button>
+          }
 
           <!-- Card Stack Area -->
           <div class="card-stack">
             @if (nextEntry; as upcoming) {
               <div
                 class="review-card review-card-next"
-                [class.promoting]="!!animatingDecision"
+                [class.promoting]="isAnimating"
                 aria-hidden="true"
               >
                 <div
@@ -99,10 +169,22 @@
               [class.animating-postpone]="animatingDecision === 'postpone'"
               [class.animating-cancel]="animatingDecision === 'cancel'"
               [class.animating-skip]="animatingDecision === 'skip'"
+              [class.animating-quadrant-urgentImportant]="
+                animatingQuadrant === QuadrantType.UrgentImportant
+              "
+              [class.animating-quadrant-importantNotUrgent]="
+                animatingQuadrant === QuadrantType.ImportantNotUrgent
+              "
+              [class.animating-quadrant-urgentNotImportant]="
+                animatingQuadrant === QuadrantType.UrgentNotImportant
+              "
+              [class.animating-quadrant-notUrgentNotImportant]="
+                animatingQuadrant === QuadrantType.NotUrgentNotImportant
+              "
               [style.--q-color]="entry.quadrantConfig.accentColor"
               [style.--q-rgb]="entry.quadrantConfig.accentColorRgb"
             >
-              <!-- Decision Stamp Overlay shown during animation -->
+              <!-- Decision Stamp Overlay shown during status animation -->
               @if (animatingDecision) {
                 <div class="decision-stamp" [class]="'stamp-' + animatingDecision">
                   @switch (animatingDecision) {
@@ -122,8 +204,16 @@
                 </div>
               }
 
+              <!-- Decision Stamp Overlay shown during quadrant animation -->
+              @if (animatingQuadrant; as targetQ) {
+                @let targetConfig = getQuadrantConfig(targetQ);
+                <div class="decision-stamp" [class]="'stamp-quadrant-' + targetQ">
+                  <span>{{ targetConfig.icon }} {{ targetConfig.label.toUpperCase() }}</span>
+                </div>
+              }
+
               <div class="card-header-row">
-                <div class="card-quadrant-badge">
+                <div class="card-quadrant-badge" id="review-card-quadrant-badge">
                   <span class="q-icon" aria-hidden="true">{{ entry.quadrantConfig.icon }}</span>
                   <span class="q-label">{{ entry.quadrantConfig.label }}</span>
                   <span class="q-subtitle">· {{ entry.quadrantConfig.subtitle }}</span>
@@ -137,38 +227,84 @@
                 {{ entry.item.title }}
               </div>
 
-              <div class="card-footer-hint">Use arrow keys ← ↑ ↓ → or click an action</div>
+              <div class="card-footer-hint">
+                @if (mode === 'quadrant') {
+                  Use arrow keys ← ↑ ↓ → or 1–4 to choose quadrant
+                } @else {
+                  Use arrow keys ← ↑ ↓ → or click an action
+                }
+              </div>
             </div>
           </div>
 
-          <!-- Right Action: Postpone (Right) -->
-          <button
-            class="direction-btn direction-right"
-            id="btn-review-postpone"
-            [class.active]="animatingDecision === 'postpone'"
-            [disabled]="!!animatingDecision"
-            (click)="makeDecision('postpone')"
-            aria-label="Postpone task (Right Arrow)"
-          >
-            <span class="action-icon">{{ STATUS_ICONS.POSTPONED }}</span>
-            <span class="action-label">Postpone</span>
-            <span class="key-hint">→</span>
-          </button>
+          <!-- Right Action -->
+          @if (mode === 'status') {
+            <button
+              class="direction-btn direction-right"
+              id="btn-review-postpone"
+              [class.active]="animatingDecision === 'postpone'"
+              [disabled]="isAnimating"
+              (click)="makeDecision('postpone')"
+              aria-label="Postpone task (Right Arrow)"
+            >
+              <span class="action-icon">{{ STATUS_ICONS.POSTPONED }}</span>
+              <span class="action-label">Postpone</span>
+              <span class="key-hint">→</span>
+            </button>
+          } @else {
+            <button
+              class="direction-btn direction-right quadrant-btn quadrant-importantNotUrgent"
+              id="btn-review-quadrant-importantNotUrgent"
+              [class.active]="animatingQuadrant === QuadrantType.ImportantNotUrgent"
+              [class.is-current-quadrant]="entry.quadrantKey === QuadrantType.ImportantNotUrgent"
+              [disabled]="isAnimating"
+              (click)="makeQuadrantDecision(QuadrantType.ImportantNotUrgent)"
+              aria-label="Assign to Schedule: Important, Not Urgent (Right Arrow or 2)"
+            >
+              <span class="key-hint">→ / 2</span>
+              <span class="action-icon">{{ QUADRANT_CONFIGS[1].icon }}</span>
+              <span class="action-label">{{ QUADRANT_CONFIGS[1].label }}</span>
+              <span class="action-sublabel">{{ QUADRANT_CONFIGS[1].subtitle }}</span>
+              @if (entry.quadrantKey === QuadrantType.ImportantNotUrgent) {
+                <span class="current-quadrant-pill">Current</span>
+              }
+            </button>
+          }
         </div>
 
-        <!-- Bottom Action: Skip (Down) -->
-        <button
-          class="direction-btn direction-down"
-          id="btn-review-skip"
-          [class.active]="animatingDecision === 'skip'"
-          [disabled]="!!animatingDecision"
-          (click)="makeDecision('skip')"
-          aria-label="Skip task (Down Arrow)"
-        >
-          <span class="action-icon">{{ ACTION_ICONS.MOVE_TO_BOTTOM }}</span>
-          <span class="action-label">Skip</span>
-          <span class="key-hint">↓</span>
-        </button>
+        <!-- Bottom Action -->
+        @if (mode === 'status') {
+          <button
+            class="direction-btn direction-down"
+            id="btn-review-skip"
+            [class.active]="animatingDecision === 'skip'"
+            [disabled]="isAnimating"
+            (click)="makeDecision('skip')"
+            aria-label="Skip task (Down Arrow)"
+          >
+            <span class="action-icon">{{ ACTION_ICONS.MOVE_TO_BOTTOM }}</span>
+            <span class="action-label">Skip</span>
+            <span class="key-hint">↓</span>
+          </button>
+        } @else {
+          <button
+            class="direction-btn direction-down quadrant-btn quadrant-notUrgentNotImportant"
+            id="btn-review-quadrant-notUrgentNotImportant"
+            [class.active]="animatingQuadrant === QuadrantType.NotUrgentNotImportant"
+            [class.is-current-quadrant]="entry.quadrantKey === QuadrantType.NotUrgentNotImportant"
+            [disabled]="isAnimating"
+            (click)="makeQuadrantDecision(QuadrantType.NotUrgentNotImportant)"
+            aria-label="Assign to Eliminate: Not Urgent, Not Important (Down Arrow or 4)"
+          >
+            <span class="key-hint">↓ / 4</span>
+            <span class="action-icon">{{ QUADRANT_CONFIGS[3].icon }}</span>
+            <span class="action-label">{{ QUADRANT_CONFIGS[3].label }}</span>
+            <span class="action-sublabel">{{ QUADRANT_CONFIGS[3].subtitle }}</span>
+            @if (entry.quadrantKey === QuadrantType.NotUrgentNotImportant) {
+              <span class="current-quadrant-pill">Current</span>
+            }
+          </button>
+        }
       </div>
     } @else {
       <!-- Summary / Finished State -->
@@ -177,6 +313,42 @@
           <div class="summary-icon">✨</div>
           <h3 class="summary-title">No Active Tasks to Review</h3>
           <p class="summary-text">All tasks on this board have already been processed!</p>
+        } @else if (mode === 'quadrant') {
+          <div class="summary-icon">🧭</div>
+          <h3 class="summary-title">Quadrant Review Complete!</h3>
+          <p class="summary-text">
+            You reviewed all {{ items.length }} tasks (<strong id="stat-moved">{{
+              quadrantStats.moved
+            }}</strong>
+            moved, <strong id="stat-kept">{{ quadrantStats.kept }}</strong> kept in place).
+          </p>
+
+          <div class="summary-stats">
+            <div class="stat-box stat-quadrant-do">
+              <span class="stat-value" id="stat-quadrant-urgentImportant">{{
+                quadrantStats.urgentImportant
+              }}</span>
+              <span class="stat-label">Do</span>
+            </div>
+            <div class="stat-box stat-quadrant-schedule">
+              <span class="stat-value" id="stat-quadrant-importantNotUrgent">{{
+                quadrantStats.importantNotUrgent
+              }}</span>
+              <span class="stat-label">Schedule</span>
+            </div>
+            <div class="stat-box stat-quadrant-delegate">
+              <span class="stat-value" id="stat-quadrant-urgentNotImportant">{{
+                quadrantStats.urgentNotImportant
+              }}</span>
+              <span class="stat-label">Delegate</span>
+            </div>
+            <div class="stat-box stat-quadrant-eliminate">
+              <span class="stat-value" id="stat-quadrant-notUrgentNotImportant">{{
+                quadrantStats.notUrgentNotImportant
+              }}</span>
+              <span class="stat-label">Eliminate</span>
+            </div>
+          </div>
         } @else {
           <div class="summary-icon">🎯</div>
           <h3 class="summary-title">Review Complete!</h3>

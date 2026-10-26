@@ -1343,4 +1343,138 @@ test.describe('Todo Today Web Application E2E', () => {
     expect(statuses['item-3']).toBe('done');
     expect(statuses['item-4']).toBe('active');
   });
+
+  test('should review which quadrant each task belongs to in quadrant review mode', async ({ page }) => {
+    const taskQuadrants: Record<string, string> = {
+      'item-1': 'urgentImportant',
+      'item-2': 'importantNotUrgent',
+      'item-3': 'urgentNotImportant',
+    };
+
+    const taskTitles: Record<string, string> = {
+      'item-1': 'Task to Move to Schedule',
+      'item-2': 'Task to Keep in Schedule',
+      'item-3': 'Task to Move to Eliminate',
+    };
+
+    const buildChartResponse = () => {
+      const quadrants: Record<string, unknown[]> = {
+        urgentImportant: [],
+        importantNotUrgent: [],
+        urgentNotImportant: [],
+        notUrgentNotImportant: [],
+      };
+      for (const [id, q] of Object.entries(taskQuadrants)) {
+        quadrants[q].push({
+          id,
+          title: taskTitles[id],
+          description: '',
+          status: 'active',
+          isStarted: false,
+          sortOrder: quadrants[q].length,
+          createdAt: '2026-01-01T00:00:00Z',
+          updatedAt: '2026-01-01T00:00:00Z',
+        });
+      }
+      return {
+        id: 'chart-q-review',
+        name: 'Quadrant Review Board',
+        createdAt: '2026-01-01T00:00:00Z',
+        updatedAt: '2026-01-01T00:00:00Z',
+        isReadOnly: false,
+        quadrants,
+      };
+    };
+
+    await page.route(/\/api\/charts$/, async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        headers: { 'access-control-allow-origin': '*' },
+        body: JSON.stringify([
+          {
+            id: 'chart-q-review',
+            name: 'Quadrant Review Board',
+            createdAt: '2026-01-01T00:00:00Z',
+            updatedAt: '2026-01-01T00:00:00Z',
+            isReadOnly: false,
+            itemCount: 3,
+            activeItemCount: 3,
+          },
+        ]),
+      });
+    });
+
+    await page.route(/\/api\/charts\/chart-q-review$/, async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        headers: { 'access-control-allow-origin': '*' },
+        body: JSON.stringify(buildChartResponse()),
+      });
+    });
+
+    await page.route(/\/api\/charts\/chart-q-review\/items\/item-\d\/move$/, async (route) => {
+      if (route.request().method() === 'PUT') {
+        const url = route.request().url();
+        const match = url.match(/(item-\d)\/move$/);
+        const itemId = match ? match[1] : 'item-1';
+        const body = route.request().postDataJSON();
+        taskQuadrants[itemId] = body.targetQuadrant;
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          headers: { 'access-control-allow-origin': '*' },
+          body: JSON.stringify(buildChartResponse()),
+        });
+      } else {
+        await route.continue();
+      }
+    });
+
+    await page.goto('/');
+
+    // Click Quadrant Review button in sidebar
+    const quadrantReviewBtn = page.locator('#btn-review-quadrants');
+    await expect(quadrantReviewBtn).toBeEnabled();
+    await quadrantReviewBtn.click();
+
+    const modal = page.locator('#task-review-modal');
+    await expect(modal).toBeVisible();
+    await expect(page.locator('#review-modal-title')).toHaveText('Quadrant Review');
+
+    const cardTitle = page.locator('#review-card-title');
+    const currentCard = page.locator('#review-current-card');
+
+    // Task 1: Move from Do (urgentImportant) to Schedule (importantNotUrgent) via ArrowRight
+    await expect(cardTitle).toHaveText('Task to Move to Schedule');
+    await page.keyboard.press('ArrowRight');
+    await expect(currentCard).toHaveClass(/animating-quadrant-importantNotUrgent/);
+
+    // Task 2: Keep in Schedule (importantNotUrgent) via key '2'
+    await expect(cardTitle).toHaveText('Task to Keep in Schedule');
+    await page.keyboard.press('2');
+    await expect(currentCard).toHaveClass(/animating-quadrant-importantNotUrgent/);
+
+    // Task 3: Move from Delegate (urgentNotImportant) to Eliminate (notUrgentNotImportant) via ArrowDown
+    await expect(cardTitle).toHaveText('Task to Move to Eliminate');
+    await page.keyboard.press('ArrowDown');
+    await expect(currentCard).toHaveClass(/animating-quadrant-notUrgentNotImportant/);
+
+    // Quadrant Review Summary screen should appear
+    const summary = page.locator('#review-summary');
+    await expect(summary).toBeVisible();
+    await expect(page.locator('#stat-moved')).toHaveText('2');
+    await expect(page.locator('#stat-kept')).toHaveText('1');
+    await expect(page.locator('#stat-quadrant-importantNotUrgent')).toHaveText('2');
+    await expect(page.locator('#stat-quadrant-notUrgentNotImportant')).toHaveText('1');
+
+    // Close review modal
+    await page.click('#btn-finish-review');
+    await expect(modal).not.toBeVisible();
+
+    expect(taskQuadrants['item-1']).toBe('importantNotUrgent');
+    expect(taskQuadrants['item-2']).toBe('importantNotUrgent');
+    expect(taskQuadrants['item-3']).toBe('notUrgentNotImportant');
+  });
 });
