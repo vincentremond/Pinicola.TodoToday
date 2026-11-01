@@ -1,7 +1,9 @@
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Pinicola.TodoToday.AppHost;
 using Serilog;
 
-Console.Title = "TodoToday";
+SystemTrayService.InitializeConsole();
 
 var builder = DistributedApplication.CreateBuilder(args);
 
@@ -11,7 +13,7 @@ var logPath = builder.Configuration["Serilog:FilePath"]
 Log.Logger = new LoggerConfiguration()
     .ReadFrom.Configuration(builder.Configuration)
     .Enrich.FromLogContext()
-    .WriteTo.Console()
+    .WriteTo.Sink(BufferedConsoleSink.Instance)
     .WriteTo.File(
         path: logPath,
         rollingInterval: RollingInterval.Day,
@@ -21,6 +23,7 @@ Log.Logger = new LoggerConfiguration()
     .CreateLogger();
 
 builder.Services.AddSerilog(Log.Logger, dispose: true);
+builder.Services.AddHostedService<SystemTrayService>();
 
 var api = builder.AddProject<Projects.Pinicola_TodoToday_Api>("api")
     .WithHttpHealthCheck("/health");
