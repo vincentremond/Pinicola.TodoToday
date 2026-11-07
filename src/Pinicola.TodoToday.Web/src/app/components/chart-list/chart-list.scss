@@ -218,21 +218,12 @@
 .section-actions {
   display: flex;
   align-items: center;
-  gap: 2px;
+  justify-content: space-between;
+  width: 100%;
 
   .btn-icon {
-    width: 23px;
-    height: 24px;
-    font-size: var(--font-size-sm);
+    font-size: var(--font-size-lg);
   }
-}
-
-.section-title {
-  font-size: var(--font-size-xs);
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--text-muted);
 }
 
 .btn-icon {
