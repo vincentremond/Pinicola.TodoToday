@@ -49,6 +49,11 @@
         flex var(--transition-medium),
         max-width var(--transition-medium);
 
+      app-quadrant {
+        flex: 1 1 0%;
+        max-width: none;
+      }
+
       &.is-folded {
         flex: 0 0 44px;
         max-width: 44px;
