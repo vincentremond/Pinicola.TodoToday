@@ -14,7 +14,7 @@
             ? ACTION_ICONS.REVIEW_SORT
             : mode === 'quadrant'
               ? ACTION_ICONS.REVIEW_QUADRANTS
-              : ACTION_ICONS.REVIEW
+              : ACTION_ICONS.REVIEW_STATUS
         }}</span>
         <div>
           <h2 id="review-modal-title" class="review-title">
@@ -42,7 +42,7 @@
           [attr.aria-pressed]="mode === 'status'"
           (click)="setMode('status')"
         >
-          <span aria-hidden="true">{{ ACTION_ICONS.REVIEW }}</span>
+          <span aria-hidden="true">{{ ACTION_ICONS.REVIEW_STATUS }}</span>
           <span>Status</span>
         </button>
         <button
