@@ -3,11 +3,12 @@ import { FormsModule } from '@angular/forms';
 import { format } from 'date-fns';
 import { ChartSummary } from '../../models/chart.model';
 import { ACTION_ICONS } from '../../constants/icons.constants';
+import { NetworkStatusIndicator } from '../network-status-indicator/network-status-indicator';
 
 @Component({
   selector: 'app-chart-list',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, NetworkStatusIndicator],
   templateUrl: './chart-list.html',
   styleUrl: './chart-list.scss',
   host: {

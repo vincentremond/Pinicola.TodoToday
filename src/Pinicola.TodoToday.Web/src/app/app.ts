@@ -20,7 +20,6 @@ import {
 import { FormsModule } from '@angular/forms';
 import { ChartList } from './components/chart-list/chart-list';
 import { EisenhowerBoard } from './components/eisenhower-board/eisenhower-board';
-import { NetworkStatusIndicator } from './components/network-status-indicator/network-status-indicator';
 import { Tooltip } from './components/tooltip/tooltip';
 import {
   QuadrantReviewDecisionEvent,
@@ -33,7 +32,7 @@ import {
 import confetti from 'canvas-confetti';
 
 @Component({
-  imports: [FormsModule, ChartList, EisenhowerBoard, NetworkStatusIndicator, TaskReview, Tooltip],
+  imports: [FormsModule, ChartList, EisenhowerBoard, TaskReview, Tooltip],
   selector: 'app-root',
   styleUrl: './app.scss',
   templateUrl: './app.html',

@@ -203,8 +203,13 @@
 
 .chart-list-section {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
   padding: 12px 8px;
+}
+
+.sidebar-footer {
+  flex-shrink: 0;
 }
 
 .section-header {

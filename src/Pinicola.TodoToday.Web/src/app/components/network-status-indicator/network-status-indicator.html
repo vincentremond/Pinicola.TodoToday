@@ -1,78 +1,18 @@
-<div class="network-status-container" [class.is-folded]="isFolded">
-  <!-- Status Badge Pill -->
-  <button
-    type="button"
-    class="status-pill"
-    [class.has-pending]="networkStatus.pendingCount() > 0"
-    [class.is-open]="isDrawerOpen"
-    [class.is-folded]="isFolded"
-    (click)="toggleDrawer()"
-    [title]="isFolded ? 'Click to expand network indicator' : 'Click to view API request history'"
-  >
-    <!-- Status Icon/Dot (Always visible) -->
-    @if (networkStatus.pendingCount() > 0) {
-      <span class="indicator-dot pending-pulse"></span>
-    } @else if (networkStatus.latestLog(); as log) {
-      @if (log.status === 'success') {
-        <span class="indicator-dot success-dot">✓</span>
-      } @else if (log.status === 'error') {
-        <span class="indicator-dot error-dot">✕</span>
-      }
-    } @else {
-      <span class="indicator-dot idle-dot">●</span>
-    }
-
-    <!-- Details (Hidden when folded) -->
-    @if (!isFolded) {
-      @if (networkStatus.pendingCount() > 0) {
-        <span class="pill-text">API Requesting... ({{ networkStatus.pendingCount() }})</span>
-      } @else if (networkStatus.latestLog(); as log) {
-        @if (log.status === 'success') {
-          <span class="pill-text">
-            <span class="method-tag" [class]="getMethodClass(log.method)">{{ log.method }}</span>
-            <span class="acknowledged-msg">API Acknowledged ({{ log.statusCode }})</span>
-            <span class="duration-tag">{{ log.durationMs }}ms</span>
-          </span>
-        } @else if (log.status === 'error') {
-          <span class="pill-text error-text">
-            <span class="method-tag" [class]="getMethodClass(log.method)">{{ log.method }}</span>
-            Failed ({{ log.statusCode || 'Err' }})
-          </span>
-        }
-      } @else {
-        <span class="pill-text">API Ready</span>
-      }
-
-      @if (networkStatus.logs().length) {
-        <span class="badge-count">{{ networkStatus.logs().length }}</span>
-      }
-    }
-
-    <!-- Right Arrow Fold Toggle Button -->
-    <span
-      class="btn-fold-toggle"
-      id="btn-fold-indicator"
-      (click)="toggleFold($event)"
-      [title]="isFolded ? 'Expand network indicator' : 'Fold network indicator'"
-    >
-      {{ isFolded ? '‹' : '›' }}
-    </span>
-  </button>
-
-  <!-- Expanded Drawer / Panel -->
+<div class="network-status-container" [class.is-open]="isDrawerOpen">
+  <!-- Inline Collapsible Request Log Panel -->
   @if (isDrawerOpen) {
     <div class="request-drawer">
       <div class="drawer-header">
         <div class="header-title">
           <span class="header-icon">🌐</span>
-          <span>API Network Log</span>
+          <span>API Log</span>
           <span class="log-count">({{ networkStatus.logs().length }})</span>
         </div>
         <div class="header-actions">
           <button type="button" class="btn-clear" (click)="clearLogs($event)" title="Clear history">
             Clear
           </button>
-          <button type="button" class="btn-close" (click)="closeDrawer()" title="Close drawer">
+          <button type="button" class="btn-close" (click)="closeDrawer()" title="Close log">
             ✕
           </button>
         </div>
@@ -86,15 +26,15 @@
             @for (log of networkStatus.logs(); track log.id) {
               <div class="log-item" [class]="getStatusClass(log.status, log.statusCode)">
                 <div class="log-header">
-                  <span class="log-method" [class]="getMethodClass(log.method)">{{
+                  <span class="log-method method-tag" [class]="getMethodClass(log.method)">{{
                     log.method
                   }}</span>
                   <span class="log-url" [title]="log.url">{{ log.shortUrl }}</span>
                   <span class="log-status-badge">
                     @if (log.status === 'pending') {
-                      <span class="spin-icon">⏳</span> Pending
+                      <span class="spin-icon">⏳</span>
                     } @else if (log.status === 'success') {
-                      <span class="check-icon">✓</span> {{ log.statusCode }} OK
+                      <span class="check-icon">✓</span> {{ log.statusCode }}
                     } @else {
                       <span class="error-icon">⚠️</span> {{ log.statusCode || 'Err' }}
                     }
@@ -113,4 +53,54 @@
       </div>
     </div>
   }
+
+  <!-- Sidebar Footer Status Bar -->
+  <button
+    type="button"
+    class="status-bar"
+    [class.has-pending]="networkStatus.pendingCount() > 0"
+    [class.is-open]="isDrawerOpen"
+    [attr.aria-expanded]="isDrawerOpen"
+    (click)="toggleDrawer()"
+    title="Click to toggle API request history"
+  >
+    <!-- Status Icon/Dot -->
+    @if (networkStatus.pendingCount() > 0) {
+      <span class="indicator-dot pending-pulse"></span>
+    } @else if (networkStatus.latestLog(); as log) {
+      @if (log.status === 'success') {
+        <span class="indicator-dot success-dot">✓</span>
+      } @else if (log.status === 'error') {
+        <span class="indicator-dot error-dot">✕</span>
+      }
+    } @else {
+      <span class="indicator-dot idle-dot">●</span>
+    }
+
+    <!-- Status Summary -->
+    @if (networkStatus.pendingCount() > 0) {
+      <span class="status-text">Requesting... ({{ networkStatus.pendingCount() }})</span>
+    } @else if (networkStatus.latestLog(); as log) {
+      @if (log.status === 'success') {
+        <span class="status-text">
+          <span class="method-tag" [class]="getMethodClass(log.method)">{{ log.method }}</span>
+          <span class="acknowledged-msg">{{ log.statusCode }}</span>
+          <span class="duration-tag">{{ log.durationMs }}ms</span>
+        </span>
+      } @else if (log.status === 'error') {
+        <span class="status-text error-text">
+          <span class="method-tag" [class]="getMethodClass(log.method)">{{ log.method }}</span>
+          Failed ({{ log.statusCode || 'Err' }})
+        </span>
+      }
+    } @else {
+      <span class="status-text">API Ready</span>
+    }
+
+    @if (networkStatus.logs().length) {
+      <span class="badge-count">{{ networkStatus.logs().length }}</span>
+    }
+
+    <span class="drawer-chevron" aria-hidden="true">{{ isDrawerOpen ? '▾' : '▴' }}</span>
+  </button>
 </div>

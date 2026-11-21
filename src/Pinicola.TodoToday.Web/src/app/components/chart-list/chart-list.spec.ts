@@ -202,4 +202,10 @@ describe('ChartList', () => {
     sortReviewBtn.click();
     expect(sortReviewSpy).toHaveBeenCalled();
   });
+
+  it('should render the network status indicator in the sidebar footer', () => {
+    const footer: HTMLElement | null = fixture.nativeElement.querySelector('.sidebar-footer');
+    expect(footer).not.toBeNull();
+    expect(footer?.querySelector('app-network-status-indicator')).not.toBeNull();
+  });
 });
