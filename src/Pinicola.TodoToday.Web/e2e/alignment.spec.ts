@@ -609,4 +609,73 @@ test.describe('Todo Today Layout Alignment', () => {
       expect(restoredBox!.width).toBe(240);
     }).toPass();
   });
+
+  test('completing a task does not introduce horizontal scroll in the quadrant', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+
+    await page.route(/\/api\/charts$/, async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        headers: { 'access-control-allow-origin': '*' },
+        body: JSON.stringify([
+          {
+            id: 'chart-scroll',
+            name: 'Scroll Board',
+            createdAt: '2026-01-01T00:00:00Z',
+            updatedAt: '2026-01-01T00:00:00Z',
+            isReadOnly: false,
+            itemCount: 1,
+          },
+        ]),
+      });
+    });
+
+    await page.route(/\/api\/charts\/chart-scroll$/, async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        headers: { 'access-control-allow-origin': '*' },
+        body: JSON.stringify({
+          id: 'chart-scroll',
+          name: 'Scroll Board',
+          createdAt: '2026-01-01T00:00:00Z',
+          updatedAt: '2026-01-01T00:00:00Z',
+          isReadOnly: false,
+          quadrants: {
+            inbox: [],
+            urgentImportant: [
+              {
+                id: 'task-done',
+                title: 'Completed Task',
+                status: 'done',
+                isStarted: false,
+                sortOrder: 0,
+                createdAt: '2026-01-01T00:00:00Z',
+                updatedAt: '2026-01-01T00:00:00Z',
+              },
+            ],
+            importantNotUrgent: [],
+            urgentNotImportant: [],
+            notUrgentNotImportant: [],
+          },
+        }),
+      });
+    });
+
+    await page.goto('/');
+
+    const quadrantBody = page.locator('.quadrant-body').first();
+    const statusBadge = page.locator('.todo-card.status-done .status-badge').first();
+
+    await expect(quadrantBody).toBeVisible();
+    await expect(statusBadge).toBeVisible();
+
+    const scrollMetrics = await quadrantBody.evaluate((el) => ({
+      scrollWidth: el.scrollWidth,
+      clientWidth: el.clientWidth,
+    }));
+
+    expect(scrollMetrics.scrollWidth).toBeLessThanOrEqual(scrollMetrics.clientWidth);
+  });
 });
