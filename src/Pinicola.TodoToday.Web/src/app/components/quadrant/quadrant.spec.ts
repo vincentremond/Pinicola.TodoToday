@@ -174,6 +174,108 @@ describe('QuadrantComponent', () => {
     expect(component.isAdding).toBe(false);
   });
 
+  it('should not add item or close input on blur', () => {
+    const addSpy = vi.spyOn(component.addItem, 'emit');
+
+    const addBtn: HTMLButtonElement = fixture.nativeElement.querySelector(
+      '#btn-add-item-urgentImportant',
+    );
+    addBtn.click();
+    fixture.detectChanges();
+
+    const input: HTMLInputElement = fixture.nativeElement.querySelector(
+      '#input-add-item-urgentImportant',
+    );
+    expect(input).toBeTruthy();
+
+    input.value = 'Draft task';
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    input.dispatchEvent(new FocusEvent('blur'));
+    fixture.detectChanges();
+
+    expect(addSpy).not.toHaveBeenCalled();
+    expect(component.isAdding).toBe(true);
+    expect(component.newItemTitle).toBe('Draft task');
+  });
+
+  it('should confirm adding item when clicking confirm button and disable it when empty', () => {
+    const addSpy = vi.spyOn(component.addItem, 'emit');
+
+    const addBtn: HTMLButtonElement = fixture.nativeElement.querySelector(
+      '#btn-add-item-urgentImportant',
+    );
+    addBtn.click();
+    fixture.detectChanges();
+
+    const confirmBtn: HTMLButtonElement = fixture.nativeElement.querySelector(
+      '#btn-confirm-add-item-urgentImportant',
+    );
+    expect(confirmBtn).toBeTruthy();
+    expect(confirmBtn.disabled).toBe(true);
+
+    const input: HTMLInputElement = fixture.nativeElement.querySelector(
+      '#input-add-item-urgentImportant',
+    );
+    input.value = 'Confirmed via button';
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(confirmBtn.disabled).toBe(false);
+
+    confirmBtn.click();
+    fixture.detectChanges();
+
+    expect(addSpy).toHaveBeenCalledWith('Confirmed via button');
+    expect(component.isAdding).toBe(false);
+    expect(component.newItemTitle).toBe('');
+  });
+
+  it('should cancel adding item when clicking cancel button', () => {
+    const addSpy = vi.spyOn(component.addItem, 'emit');
+
+    const addBtn: HTMLButtonElement = fixture.nativeElement.querySelector(
+      '#btn-add-item-urgentImportant',
+    );
+    addBtn.click();
+    fixture.detectChanges();
+
+    const input: HTMLInputElement = fixture.nativeElement.querySelector(
+      '#input-add-item-urgentImportant',
+    );
+    input.value = 'Cancelled task';
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    const cancelBtn: HTMLButtonElement = fixture.nativeElement.querySelector(
+      '#btn-cancel-add-item-urgentImportant',
+    );
+    expect(cancelBtn).toBeTruthy();
+
+    cancelBtn.click();
+    fixture.detectChanges();
+
+    expect(addSpy).not.toHaveBeenCalled();
+    expect(component.isAdding).toBe(false);
+    expect(component.newItemTitle).toBe('');
+  });
+
+  it('should ignore Alt+Tab and Ctrl+Tab while adding an item', () => {
+    const addSpy = vi.spyOn(component.addItem, 'emit');
+    const navSpy = vi.spyOn(component.navigateTab, 'emit');
+
+    component.startAdd();
+    component.newItemTitle = 'In progress';
+
+    component.onKeydown(new KeyboardEvent('keydown', { key: 'Tab', altKey: true }));
+    component.onKeydown(new KeyboardEvent('keydown', { key: 'Tab', ctrlKey: true }));
+
+    expect(addSpy).not.toHaveBeenCalled();
+    expect(navSpy).not.toHaveBeenCalled();
+    expect(component.isAdding).toBe(true);
+    expect(component.newItemTitle).toBe('In progress');
+  });
+
   it('should keep adding mode open on Enter keydown with non-empty title', () => {
     const addSpy = vi.spyOn(component.addItem, 'emit');
 

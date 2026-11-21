@@ -66,6 +66,9 @@ export class Quadrant implements OnChanges {
   private justAdded = false;
 
   ngOnChanges(changes: SimpleChanges): void {
+    if (changes['isAdding'] && !this.isAdding) {
+      this.newItemTitle = '';
+    }
     if (changes['items']) {
       const currentCount = this.items?.length ?? 0;
       if (currentCount > this.previousItemCount && (this.isAdding || this.justAdded)) {
@@ -163,7 +166,7 @@ export class Quadrant implements OnChanges {
   }
 
   onKeydown(event: KeyboardEvent): void {
-    if (event.key === 'Tab') {
+    if (event.key === 'Tab' && !event.altKey && !event.ctrlKey && !event.metaKey) {
       event.preventDefault();
       const title = this.newItemTitle.trim();
       if (title) {

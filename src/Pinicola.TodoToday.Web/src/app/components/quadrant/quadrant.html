@@ -110,10 +110,30 @@
             [id]="'input-add-item-' + config.key"
             [(ngModel)]="newItemTitle"
             (keydown)="onKeydown($event)"
-            (blur)="confirmAdd()"
             placeholder="What needs to be done?"
             [attr.aria-label]="'New item title for ' + config.label"
           />
+          <button
+            type="button"
+            class="btn-add-action btn-confirm-add"
+            [id]="'btn-confirm-add-item-' + config.key"
+            (click)="confirmAdd()"
+            [disabled]="!newItemTitle.trim()"
+            title="Add item"
+            [attr.aria-label]="'Confirm adding item to ' + config.label"
+          >
+            <span>{{ ACTION_ICONS.CONFIRM }}</span>
+          </button>
+          <button
+            type="button"
+            class="btn-add-action btn-cancel-add"
+            [id]="'btn-cancel-add-item-' + config.key"
+            (click)="cancelAdd()"
+            title="Cancel"
+            [attr.aria-label]="'Cancel adding item to ' + config.label"
+          >
+            <span>{{ ACTION_ICONS.CANCEL }}</span>
+          </button>
         } @else {
           <button
             class="btn-add-item"

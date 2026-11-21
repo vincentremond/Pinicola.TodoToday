@@ -361,6 +361,7 @@
 
 .add-input {
   flex: 1;
+  min-width: 0;
   height: 100%;
   padding: 0 12px;
   background: var(--bg-input);
@@ -379,5 +380,37 @@
 
   &::placeholder {
     color: var(--text-muted);
+  }
+}
+
+.btn-add-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 0 10px;
+  border: none;
+  border-left: 1px solid var(--border-subtle);
+  background: var(--bg-input);
+  color: var(--text-muted);
+  font-family: var(--font-family);
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all var(--transition-fast);
+
+  &:hover:not(:disabled) {
+    background: var(--bg-input-focus);
+    color: var(--accent);
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+
+  &.btn-cancel-add:hover:not(:disabled) {
+    background: rgba(239, 68, 68, 0.15);
+    color: #ef4444;
   }
 }
