@@ -1708,4 +1708,81 @@ test.describe('Todo Today Web Application E2E', () => {
 
     await expect(page.locator('#quadrant-inbox .todo-title')).toHaveText('New Unsorted Idea');
   });
+
+  test('should display custom tooltip instantly when hovering a button with a title attribute', async ({
+    page,
+  }) => {
+    await page.route(/\/api\/charts$/, async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        headers: { 'access-control-allow-origin': '*' },
+        body: JSON.stringify([
+          {
+            id: 'chart-1',
+            name: 'Work Board',
+            createdAt: '2026-01-01T00:00:00Z',
+            updatedAt: '2026-01-01T00:00:00Z',
+            isReadOnly: false,
+            itemCount: 1,
+            activeItemCount: 1,
+          },
+        ]),
+      });
+    });
+
+    await page.route(/\/api\/charts\/chart-1$/, async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        headers: { 'access-control-allow-origin': '*' },
+        body: JSON.stringify({
+          id: 'chart-1',
+          name: 'Work Board',
+          createdAt: '2026-01-01T00:00:00Z',
+          updatedAt: '2026-01-01T00:00:00Z',
+          isReadOnly: false,
+          quadrants: {
+            urgentImportant: [
+              {
+                id: 'item-1',
+                title: 'Urgent Task',
+                description: '',
+                status: 'active',
+                isStarted: false,
+                sortOrder: 0,
+                createdAt: '2026-01-01T00:00:00Z',
+                updatedAt: '2026-01-01T00:00:00Z',
+              },
+            ],
+            importantNotUrgent: [],
+            urgentNotImportant: [],
+            notUrgentNotImportant: [],
+            inbox: [],
+          },
+        }),
+      });
+    });
+
+    await page.goto('/');
+
+    const tooltip = page.locator('#custom-tooltip');
+    await expect(tooltip).toBeHidden();
+
+    // Hover over Refresh button
+    const refreshBtn = page.locator('#btn-refresh-charts');
+    await refreshBtn.hover();
+    await expect(tooltip).toBeVisible();
+    await expect(tooltip).toHaveText('Refresh chart list');
+
+    // Hover over New chart button
+    const newChartBtn = page.locator('#btn-new-chart');
+    await newChartBtn.hover();
+    await expect(tooltip).toBeVisible();
+    await expect(tooltip).toHaveText('New chart');
+
+    // Move mouse away to empty area
+    await page.mouse.move(600, 500);
+    await expect(tooltip).toBeHidden();
+  });
 });

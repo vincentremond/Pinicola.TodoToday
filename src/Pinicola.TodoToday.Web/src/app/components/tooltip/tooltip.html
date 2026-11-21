@@ -1,0 +1,16 @@
+@if (visible && text) {
+  <div
+    #tooltipEl
+    class="custom-tooltip"
+    id="custom-tooltip"
+    role="tooltip"
+    aria-hidden="true"
+    [class.placement-top]="placement === 'top'"
+    [class.placement-bottom]="placement === 'bottom'"
+    [class.placement-right]="placement === 'right'"
+    [style.top.px]="top"
+    [style.left.px]="left"
+  >
+    {{ text }}
+  </div>
+}
