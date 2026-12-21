@@ -4,7 +4,7 @@ An Eisenhower Matrix TODO application with multi-chart support, quadrant drag-an
 
 ## Prerequisites
 
-- [.NET 9.0 SDK](https://dotnet.microsoft.com/) (or newer)
+- [.NET 11.0 SDK](https://dotnet.microsoft.com/) (or newer)
 - [Node.js](https://nodejs.org/) (v18+) and `npm`
 
 ---
@@ -39,7 +39,7 @@ npm start
 
 ## Running Tests
 
-To run all backend unit and integration tests (NUnit + Moq + FluentAssertions):
+To run all backend unit and integration tests (NUnit + Moq + AwesomeAssertions):
 
 ```bash
 dotnet test Pinicola.TodoToday.slnx
@@ -79,9 +79,6 @@ Individual checks:
 
 ---
 
-## TODO
+## License
 
-- [x] Moq strict with helper methods
-- [x] Add interfaces for UseCases
-- [ ] Simplify tests for EndPoints
-- [x] Move tests to /tests/ folder
+This project is licensed under the [MIT License](LICENSE).
