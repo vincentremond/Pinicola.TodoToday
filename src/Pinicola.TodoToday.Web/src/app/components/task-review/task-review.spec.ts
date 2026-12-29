@@ -392,4 +392,298 @@ describe('TaskReview Component', () => {
 
     expect(component.sortableQuadrantConfigs.some((c) => c.key === QuadrantType.Inbox)).toBe(false);
   });
+
+  it('should allow marking a task as done in quadrant review mode via button or D key', () => {
+    const decisionSpy = vi.spyOn(component.decisionMade, 'emit');
+
+    component.setMode('quadrant');
+    fixture.detectChanges();
+
+    // Mark first task done via button click
+    const markDoneBtn: HTMLButtonElement | null = fixture.nativeElement.querySelector(
+      '#btn-review-quadrant-complete',
+    );
+    expect(markDoneBtn).not.toBeNull();
+    markDoneBtn?.click();
+    fixture.detectChanges();
+
+    expect(component.animatingDecision).toBe('complete');
+    expect(decisionSpy).toHaveBeenCalledWith({
+      itemId: 'item-1',
+      decision: 'complete',
+      status: TodoItemStatus.Done,
+    });
+    const card = fixture.nativeElement.querySelector('#review-current-card');
+    expect(card.classList.contains('animating-complete')).toBe(true);
+
+    vi.advanceTimersByTime(component.animationDurationMs);
+    fixture.detectChanges();
+
+    expect(component.animatingDecision).toBeNull();
+    expect(component.currentIndex).toBe(1);
+    expect(component.quadrantStats.completed).toBe(1);
+    expect(component.currentEntry?.item.id).toBe('item-2');
+
+    // Mark second task done via 'd' keydown
+    component.onKeydown(new KeyboardEvent('keydown', { key: 'd' }));
+    fixture.detectChanges();
+
+    expect(decisionSpy).toHaveBeenLastCalledWith({
+      itemId: 'item-2',
+      decision: 'complete',
+      status: TodoItemStatus.Done,
+    });
+
+    vi.advanceTimersByTime(component.animationDurationMs);
+    fixture.detectChanges();
+
+    expect(component.isFinished).toBe(true);
+    expect(component.quadrantStats.completed).toBe(2);
+    expect(
+      fixture.nativeElement.querySelector('#stat-quadrant-completed')?.textContent?.trim(),
+    ).toBe('2');
+    expect(
+      fixture.nativeElement.querySelector('#stat-quadrant-completed-box')?.textContent?.trim(),
+    ).toBe('2');
+
+    // Switching to status mode excludes already completed items
+    component.setMode('status');
+    fixture.detectChanges();
+    expect(component.activeModeItems.length).toBe(0);
+    expect(component.isFinished).toBe(true);
+  });
+
+  it('should allow marking a task as done in sort mode and continue sorting remaining tasks', () => {
+    const decisionSpy = vi.spyOn(component.decisionMade, 'emit');
+    const sortSpy = vi.spyOn(component.quadrantSorted, 'emit');
+
+    component.items = [
+      {
+        item: { ...mockQueue[0].item, id: 'task-a', title: 'Task A' },
+        quadrantKey: QuadrantType.UrgentImportant,
+        quadrantConfig: QUADRANT_CONFIGS[0],
+      },
+      {
+        item: { ...mockQueue[0].item, id: 'task-b', title: 'Task B' },
+        quadrantKey: QuadrantType.UrgentImportant,
+        quadrantConfig: QUADRANT_CONFIGS[0],
+      },
+      {
+        item: { ...mockQueue[0].item, id: 'task-c', title: 'Task C' },
+        quadrantKey: QuadrantType.UrgentImportant,
+        quadrantConfig: QUADRANT_CONFIGS[0],
+      },
+    ];
+
+    component.setMode('sort');
+    fixture.detectChanges();
+
+    expect(component.sortLeftTask?.id).toBe('task-a');
+    expect(component.sortRightTask?.id).toBe('task-b');
+
+    // Mark left task (task-a) done via button click
+    const leftDoneBtn: HTMLButtonElement | null =
+      fixture.nativeElement.querySelector('#btn-sort-complete-left');
+    expect(leftDoneBtn).not.toBeNull();
+    leftDoneBtn?.click();
+    fixture.detectChanges();
+
+    expect(component.animatingSortAction).toEqual({ side: 'left', decision: 'complete' });
+    expect(decisionSpy).toHaveBeenCalledWith({
+      itemId: 'task-a',
+      decision: 'complete',
+      status: TodoItemStatus.Done,
+    });
+
+    vi.advanceTimersByTime(component.animationDurationMs);
+    fixture.detectChanges();
+
+    expect(component.animatingSortAction).toBeNull();
+    expect(component.sortCompletedCount).toBe(1);
+    expect(component.getQuadrantItems(QuadrantType.UrgentImportant).map((i) => i.id)).toEqual([
+      'task-b',
+      'task-c',
+    ]);
+
+    // Remaining duel is task-b vs task-c -> choose right (task-c)
+    expect(component.sortLeftTask?.id).toBe('task-b');
+    expect(component.sortRightTask?.id).toBe('task-c');
+    component.onKeydown(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
+    vi.advanceTimersByTime(component.animationDurationMs);
+    fixture.detectChanges();
+
+    expect(component.isFinished).toBe(true);
+    expect(component.sortedQuadrantItems.map((i) => i.id)).toEqual(['task-c', 'task-b']);
+    expect(sortSpy).toHaveBeenCalledWith({
+      quadrant: QuadrantType.UrgentImportant,
+      sortedItemIds: ['task-c', 'task-b'],
+    });
+    expect(fixture.nativeElement.querySelector('#stat-sort-completed')?.textContent?.trim()).toBe(
+      '1',
+    );
+  });
+
+  it('should finish sort mode gracefully via Shift+ArrowRight when fewer than 2 active tasks remain', () => {
+    const decisionSpy = vi.spyOn(component.decisionMade, 'emit');
+    const sortSpy = vi.spyOn(component.quadrantSorted, 'emit');
+
+    component.items = [
+      {
+        item: { ...mockQueue[0].item, id: 'task-1', title: 'Task 1' },
+        quadrantKey: QuadrantType.UrgentImportant,
+        quadrantConfig: QUADRANT_CONFIGS[0],
+      },
+      {
+        item: { ...mockQueue[0].item, id: 'task-2', title: 'Task 2' },
+        quadrantKey: QuadrantType.UrgentImportant,
+        quadrantConfig: QUADRANT_CONFIGS[0],
+      },
+    ];
+
+    component.setMode('sort');
+    fixture.detectChanges();
+
+    component.onKeydown(new KeyboardEvent('keydown', { key: 'ArrowRight', shiftKey: true }));
+    fixture.detectChanges();
+
+    expect(component.animatingSortAction).toEqual({ side: 'right', decision: 'complete' });
+    expect(decisionSpy).toHaveBeenCalledWith({
+      itemId: 'task-2',
+      decision: 'complete',
+      status: TodoItemStatus.Done,
+    });
+
+    vi.advanceTimersByTime(component.animationDurationMs);
+    fixture.detectChanges();
+
+    expect(component.isFinished).toBe(true);
+    expect(component.sortedQuadrantItems.map((i) => i.id)).toEqual(['task-1']);
+    expect(sortSpy).toHaveBeenCalledWith({
+      quadrant: QuadrantType.UrgentImportant,
+      sortedItemIds: ['task-1'],
+    });
+    expect(fixture.nativeElement.querySelector('#stat-sort-completed')?.textContent?.trim()).toBe(
+      '1',
+    );
+  });
+
+  it('should allow cancelling a task in quadrant review mode via button or C key', () => {
+    const decisionSpy = vi.spyOn(component.decisionMade, 'emit');
+
+    component.setMode('quadrant');
+    fixture.detectChanges();
+
+    // Cancel first task via button click
+    const cancelBtn: HTMLButtonElement | null = fixture.nativeElement.querySelector(
+      '#btn-review-quadrant-cancel',
+    );
+    expect(cancelBtn).not.toBeNull();
+    cancelBtn?.click();
+    fixture.detectChanges();
+
+    expect(component.animatingDecision).toBe('cancel');
+    expect(decisionSpy).toHaveBeenCalledWith({
+      itemId: 'item-1',
+      decision: 'cancel',
+      status: TodoItemStatus.Cancelled,
+    });
+    const card = fixture.nativeElement.querySelector('#review-current-card');
+    expect(card.classList.contains('animating-cancel')).toBe(true);
+
+    vi.advanceTimersByTime(component.animationDurationMs);
+    fixture.detectChanges();
+
+    expect(component.animatingDecision).toBeNull();
+    expect(component.currentIndex).toBe(1);
+    expect(component.quadrantStats.cancelled).toBe(1);
+
+    // Cancel second task via 'c' keydown
+    component.onKeydown(new KeyboardEvent('keydown', { key: 'c' }));
+    fixture.detectChanges();
+
+    expect(decisionSpy).toHaveBeenLastCalledWith({
+      itemId: 'item-2',
+      decision: 'cancel',
+      status: TodoItemStatus.Cancelled,
+    });
+
+    vi.advanceTimersByTime(component.animationDurationMs);
+    fixture.detectChanges();
+
+    expect(component.isFinished).toBe(true);
+    expect(component.quadrantStats.cancelled).toBe(2);
+    expect(
+      fixture.nativeElement.querySelector('#stat-quadrant-cancelled')?.textContent?.trim(),
+    ).toBe('2');
+    expect(
+      fixture.nativeElement.querySelector('#stat-quadrant-cancelled-box')?.textContent?.trim(),
+    ).toBe('2');
+
+    // Switching to status mode excludes already cancelled items
+    component.setMode('status');
+    fixture.detectChanges();
+    expect(component.activeModeItems.length).toBe(0);
+    expect(component.isFinished).toBe(true);
+  });
+
+  it('should allow cancelling a task in sort mode and continue sorting remaining tasks', () => {
+    const decisionSpy = vi.spyOn(component.decisionMade, 'emit');
+    const sortSpy = vi.spyOn(component.quadrantSorted, 'emit');
+
+    component.items = [
+      {
+        item: { ...mockQueue[0].item, id: 'task-a', title: 'Task A' },
+        quadrantKey: QuadrantType.UrgentImportant,
+        quadrantConfig: QUADRANT_CONFIGS[0],
+      },
+      {
+        item: { ...mockQueue[0].item, id: 'task-b', title: 'Task B' },
+        quadrantKey: QuadrantType.UrgentImportant,
+        quadrantConfig: QUADRANT_CONFIGS[0],
+      },
+      {
+        item: { ...mockQueue[0].item, id: 'task-c', title: 'Task C' },
+        quadrantKey: QuadrantType.UrgentImportant,
+        quadrantConfig: QUADRANT_CONFIGS[0],
+      },
+    ];
+
+    component.setMode('sort');
+    fixture.detectChanges();
+
+    const rightCancelBtn: HTMLButtonElement | null =
+      fixture.nativeElement.querySelector('#btn-sort-cancel-right');
+    expect(rightCancelBtn).not.toBeNull();
+    rightCancelBtn?.click();
+    fixture.detectChanges();
+
+    expect(component.animatingSortAction).toEqual({ side: 'right', decision: 'cancel' });
+    expect(decisionSpy).toHaveBeenCalledWith({
+      itemId: 'task-b',
+      decision: 'cancel',
+      status: TodoItemStatus.Cancelled,
+    });
+
+    vi.advanceTimersByTime(component.animationDurationMs);
+    fixture.detectChanges();
+
+    expect(component.animatingSortAction).toBeNull();
+    expect(component.sortCancelledCount).toBe(1);
+    expect(component.sortLeftTask?.id).toBe('task-a');
+    expect(component.sortRightTask?.id).toBe('task-c');
+
+    component.onKeydown(new KeyboardEvent('keydown', { key: 'ArrowLeft' }));
+    vi.advanceTimersByTime(component.animationDurationMs);
+    fixture.detectChanges();
+
+    expect(component.isFinished).toBe(true);
+    expect(component.sortedQuadrantItems.map((i) => i.id)).toEqual(['task-a', 'task-c']);
+    expect(sortSpy).toHaveBeenCalledWith({
+      quadrant: QuadrantType.UrgentImportant,
+      sortedItemIds: ['task-a', 'task-c'],
+    });
+    expect(fixture.nativeElement.querySelector('#stat-sort-cancelled')?.textContent?.trim()).toBe(
+      '1',
+    );
+  });
 });

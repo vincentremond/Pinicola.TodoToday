@@ -133,102 +133,236 @@
 
           <div class="sort-duel-row">
             <!-- Left Task Option -->
-            <button
-              type="button"
-              class="sort-choice-card sort-card-left"
-              id="btn-sort-choose-left"
-              [class.animating-winner]="animatingSortChoice === 'left'"
-              [class.animating-loser]="animatingSortChoice === 'right'"
-              [disabled]="isAnimating"
-              [style.--q-color]="selectedSortQuadrantConfig.accentColor"
-              [style.--q-rgb]="selectedSortQuadrantConfig.accentColorRgb"
-              (click)="makeSortDecision('left')"
-              aria-label="Choose left task as more important (Left Arrow)"
-            >
-              @if (animatingSortChoice === 'left') {
-                <div class="decision-stamp stamp-sort-winner">
-                  <span>★ MORE IMPORTANT</span>
-                </div>
-              }
-
-              <div class="card-header-row">
-                <span class="key-hint">←</span>
-                <div class="card-quadrant-badge">
-                  <span class="q-icon" aria-hidden="true">{{
-                    selectedSortQuadrantConfig.icon
-                  }}</span>
-                  <span class="q-label">{{ selectedSortQuadrantConfig.label }}</span>
-                </div>
-                @if (sortLeftTask.isStarted) {
-                  <span class="started-pill">In Progress</span>
+            <div class="sort-card-column">
+              <button
+                type="button"
+                class="sort-choice-card sort-card-left"
+                id="btn-sort-choose-left"
+                [class.animating-winner]="animatingSortChoice === 'left'"
+                [class.animating-loser]="animatingSortChoice === 'right'"
+                [class.animating-complete]="
+                  animatingSortAction?.side === 'left' &&
+                  animatingSortAction?.decision === 'complete'
+                "
+                [class.animating-cancel]="
+                  animatingSortAction?.side === 'left' && animatingSortAction?.decision === 'cancel'
+                "
+                [disabled]="isAnimating"
+                [style.--q-color]="selectedSortQuadrantConfig.accentColor"
+                [style.--q-rgb]="selectedSortQuadrantConfig.accentColorRgb"
+                (click)="makeSortDecision('left')"
+                aria-label="Choose left task as more important (Left Arrow)"
+              >
+                @if (animatingSortChoice === 'left') {
+                  <div class="decision-stamp stamp-sort-winner">
+                    <span>★ MORE IMPORTANT</span>
+                  </div>
                 }
-              </div>
+                @if (animatingSortAction?.side === 'left') {
+                  <div class="decision-stamp" [class]="'stamp-' + animatingSortAction?.decision">
+                    @if (animatingSortAction?.decision === 'complete') {
+                      <span>{{ STATUS_ICONS.DONE }} COMPLETED</span>
+                    } @else {
+                      <span>{{ STATUS_ICONS.CANCELLED }} CANCELLED</span>
+                    }
+                  </div>
+                }
 
-              <div class="card-task-title" id="sort-left-title">
-                <app-task-markdown [text]="sortLeftTask.title" [interactiveLinks]="false" />
-              </div>
+                <div class="card-header-row">
+                  <span class="key-hint">←</span>
+                  <div class="card-quadrant-badge">
+                    <span class="q-icon" aria-hidden="true">{{
+                      selectedSortQuadrantConfig.icon
+                    }}</span>
+                    <span class="q-label">{{ selectedSortQuadrantConfig.label }}</span>
+                  </div>
+                  @if (sortLeftTask.isStarted) {
+                    <span class="started-pill">In Progress</span>
+                  }
+                </div>
 
-              <div class="sort-card-action-hint">← Choose Left</div>
-            </button>
+                <div class="card-task-title" id="sort-left-title">
+                  <app-task-markdown [text]="sortLeftTask.title" [interactiveLinks]="false" />
+                </div>
+
+                <div class="sort-card-action-hint">← Choose Left</div>
+              </button>
+
+              <div class="sort-card-actions">
+                <button
+                  type="button"
+                  class="btn-review-quick-action btn-review-mark-done"
+                  id="btn-sort-complete-left"
+                  [class.active]="
+                    animatingSortAction?.side === 'left' &&
+                    animatingSortAction?.decision === 'complete'
+                  "
+                  [disabled]="isAnimating"
+                  (click)="completeSortTask('left')"
+                  aria-label="Mark left task as done (Shift+Left Arrow)"
+                >
+                  <span class="action-icon" aria-hidden="true">{{ STATUS_ICONS.DONE }}</span>
+                  <span>Mark Done</span>
+                  <span class="key-hint">Shift+←</span>
+                </button>
+                <button
+                  type="button"
+                  class="btn-review-quick-action btn-review-cancel"
+                  id="btn-sort-cancel-left"
+                  [class.active]="
+                    animatingSortAction?.side === 'left' &&
+                    animatingSortAction?.decision === 'cancel'
+                  "
+                  [disabled]="isAnimating"
+                  (click)="cancelSortTask('left')"
+                  aria-label="Cancel left task"
+                >
+                  <span class="action-icon" aria-hidden="true">{{ STATUS_ICONS.CANCELLED }}</span>
+                  <span>Cancel</span>
+                </button>
+              </div>
+            </div>
 
             <div class="sort-vs-badge" aria-hidden="true">VS</div>
 
             <!-- Right Task Option -->
-            <button
-              type="button"
-              class="sort-choice-card sort-card-right"
-              id="btn-sort-choose-right"
-              [class.animating-winner]="animatingSortChoice === 'right'"
-              [class.animating-loser]="animatingSortChoice === 'left'"
-              [disabled]="isAnimating"
-              [style.--q-color]="selectedSortQuadrantConfig.accentColor"
-              [style.--q-rgb]="selectedSortQuadrantConfig.accentColorRgb"
-              (click)="makeSortDecision('right')"
-              aria-label="Choose right task as more important (Right Arrow)"
-            >
-              @if (animatingSortChoice === 'right') {
-                <div class="decision-stamp stamp-sort-winner">
-                  <span>★ MORE IMPORTANT</span>
-                </div>
-              }
-
-              <div class="card-header-row">
-                <div class="card-quadrant-badge">
-                  <span class="q-icon" aria-hidden="true">{{
-                    selectedSortQuadrantConfig.icon
-                  }}</span>
-                  <span class="q-label">{{ selectedSortQuadrantConfig.label }}</span>
-                </div>
-                @if (sortRightTask.isStarted) {
-                  <span class="started-pill">In Progress</span>
+            <div class="sort-card-column">
+              <button
+                type="button"
+                class="sort-choice-card sort-card-right"
+                id="btn-sort-choose-right"
+                [class.animating-winner]="animatingSortChoice === 'right'"
+                [class.animating-loser]="animatingSortChoice === 'left'"
+                [class.animating-complete]="
+                  animatingSortAction?.side === 'right' &&
+                  animatingSortAction?.decision === 'complete'
+                "
+                [class.animating-cancel]="
+                  animatingSortAction?.side === 'right' &&
+                  animatingSortAction?.decision === 'cancel'
+                "
+                [disabled]="isAnimating"
+                [style.--q-color]="selectedSortQuadrantConfig.accentColor"
+                [style.--q-rgb]="selectedSortQuadrantConfig.accentColorRgb"
+                (click)="makeSortDecision('right')"
+                aria-label="Choose right task as more important (Right Arrow)"
+              >
+                @if (animatingSortChoice === 'right') {
+                  <div class="decision-stamp stamp-sort-winner">
+                    <span>★ MORE IMPORTANT</span>
+                  </div>
                 }
-                <span class="key-hint">→</span>
-              </div>
+                @if (animatingSortAction?.side === 'right') {
+                  <div class="decision-stamp" [class]="'stamp-' + animatingSortAction?.decision">
+                    @if (animatingSortAction?.decision === 'complete') {
+                      <span>{{ STATUS_ICONS.DONE }} COMPLETED</span>
+                    } @else {
+                      <span>{{ STATUS_ICONS.CANCELLED }} CANCELLED</span>
+                    }
+                  </div>
+                }
 
-              <div class="card-task-title" id="sort-right-title">
-                <app-task-markdown [text]="sortRightTask.title" [interactiveLinks]="false" />
-              </div>
+                <div class="card-header-row">
+                  <div class="card-quadrant-badge">
+                    <span class="q-icon" aria-hidden="true">{{
+                      selectedSortQuadrantConfig.icon
+                    }}</span>
+                    <span class="q-label">{{ selectedSortQuadrantConfig.label }}</span>
+                  </div>
+                  @if (sortRightTask.isStarted) {
+                    <span class="started-pill">In Progress</span>
+                  }
+                  <span class="key-hint">→</span>
+                </div>
 
-              <div class="sort-card-action-hint">Choose Right →</div>
-            </button>
+                <div class="card-task-title" id="sort-right-title">
+                  <app-task-markdown [text]="sortRightTask.title" [interactiveLinks]="false" />
+                </div>
+
+                <div class="sort-card-action-hint">Choose Right →</div>
+              </button>
+
+              <div class="sort-card-actions">
+                <button
+                  type="button"
+                  class="btn-review-quick-action btn-review-mark-done"
+                  id="btn-sort-complete-right"
+                  [class.active]="
+                    animatingSortAction?.side === 'right' &&
+                    animatingSortAction?.decision === 'complete'
+                  "
+                  [disabled]="isAnimating"
+                  (click)="completeSortTask('right')"
+                  aria-label="Mark right task as done (Shift+Right Arrow)"
+                >
+                  <span class="action-icon" aria-hidden="true">{{ STATUS_ICONS.DONE }}</span>
+                  <span>Mark Done</span>
+                  <span class="key-hint">Shift+→</span>
+                </button>
+                <button
+                  type="button"
+                  class="btn-review-quick-action btn-review-cancel"
+                  id="btn-sort-cancel-right"
+                  [class.active]="
+                    animatingSortAction?.side === 'right' &&
+                    animatingSortAction?.decision === 'cancel'
+                  "
+                  [disabled]="isAnimating"
+                  (click)="cancelSortTask('right')"
+                  aria-label="Cancel right task"
+                >
+                  <span class="action-icon" aria-hidden="true">{{ STATUS_ICONS.CANCELLED }}</span>
+                  <span>Cancel</span>
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       } @else {
         <!-- Sort Summary / Finished State -->
         <div class="review-summary" id="review-summary">
           @if (sortedQuadrantItems.length < 2) {
-            <div class="summary-icon">📋</div>
-            <h3 class="summary-title">Not Enough Tasks to Sort</h3>
-            <p class="summary-text">
-              The <strong>{{ selectedSortQuadrantConfig.label }}</strong> quadrant needs at least 2
-              active tasks to compare and sort.
-            </p>
+            @if (sortCompletedCount > 0 || sortCancelledCount > 0) {
+              <div class="summary-icon">✅</div>
+              <h3 class="summary-title">
+                {{ selectedSortQuadrantConfig.label }} Quadrant Updated!
+              </h3>
+              <p class="summary-text">
+                @if (sortCompletedCount > 0) {
+                  Marked <strong id="stat-sort-completed">{{ sortCompletedCount }}</strong>
+                  {{ sortCompletedCount === 1 ? 'task' : 'tasks' }} as done
+                  @if (sortCancelledCount > 0) {
+                    and cancelled
+                    <strong id="stat-sort-cancelled">{{ sortCancelledCount }}</strong>
+                  }
+                  .
+                } @else {
+                  Cancelled <strong id="stat-sort-cancelled">{{ sortCancelledCount }}</strong>
+                  {{ sortCancelledCount === 1 ? 'task' : 'tasks' }}.
+                }
+                Fewer than 2 active tasks remain to sort.
+              </p>
+            } @else {
+              <div class="summary-icon">📋</div>
+              <h3 class="summary-title">Not Enough Tasks to Sort</h3>
+              <p class="summary-text">
+                The <strong>{{ selectedSortQuadrantConfig.label }}</strong> quadrant needs at least
+                2 active tasks to compare and sort.
+              </p>
+            }
           } @else {
             <div class="summary-icon">🏆</div>
             <h3 class="summary-title">{{ selectedSortQuadrantConfig.label }} Quadrant Sorted!</h3>
             <p class="summary-text">
               Sorted {{ sortedQuadrantItems.length }} tasks in
-              <strong id="stat-sort-comparisons">{{ sortComparisonsMade }}</strong> comparisons.
+              <strong id="stat-sort-comparisons">{{ sortComparisonsMade }}</strong> comparisons
+              @if (sortCompletedCount > 0) {
+                , marked <strong id="stat-sort-completed">{{ sortCompletedCount }}</strong> as done
+              }
+              @if (sortCancelledCount > 0) {
+                , cancelled <strong id="stat-sort-cancelled">{{ sortCancelledCount }}</strong>
+              }
+              .
             </p>
 
             <div class="sorted-task-list" id="sorted-task-list">
@@ -422,9 +556,40 @@
                 <app-task-markdown [text]="entry.item.title" />
               </div>
 
+              @if (mode === 'quadrant') {
+                <div class="card-quick-actions">
+                  <button
+                    type="button"
+                    class="btn-review-quick-action btn-review-mark-done"
+                    id="btn-review-quadrant-complete"
+                    [class.active]="animatingDecision === 'complete'"
+                    [disabled]="isAnimating"
+                    (click)="completeCurrentQuadrantItem()"
+                    aria-label="Mark task as done (D)"
+                  >
+                    <span class="action-icon" aria-hidden="true">{{ STATUS_ICONS.DONE }}</span>
+                    <span>Mark Done</span>
+                    <span class="key-hint">D</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="btn-review-quick-action btn-review-cancel"
+                    id="btn-review-quadrant-cancel"
+                    [class.active]="animatingDecision === 'cancel'"
+                    [disabled]="isAnimating"
+                    (click)="cancelCurrentQuadrantItem()"
+                    aria-label="Cancel task (C)"
+                  >
+                    <span class="action-icon" aria-hidden="true">{{ STATUS_ICONS.CANCELLED }}</span>
+                    <span>Cancel</span>
+                    <span class="key-hint">C</span>
+                  </button>
+                </div>
+              }
+
               <div class="card-footer-hint">
                 @if (mode === 'quadrant') {
-                  Use arrow keys ← ↑ ↓ → or 1–4 to choose quadrant
+                  Use arrow keys ← ↑ ↓ → or 1–4 to choose quadrant · D done · C cancel
                 } @else {
                   Use arrow keys ← ↑ ↓ → or click an action
                 }
@@ -515,7 +680,16 @@
             You reviewed all {{ activeModeItems.length }} tasks (<strong id="stat-moved">{{
               quadrantStats.moved
             }}</strong>
-            moved, <strong id="stat-kept">{{ quadrantStats.kept }}</strong> kept in place).
+            moved, <strong id="stat-kept">{{ quadrantStats.kept }}</strong> kept in place
+            @if (quadrantStats.completed > 0) {
+              ,
+              <strong id="stat-quadrant-completed">{{ quadrantStats.completed }}</strong> completed
+            }
+            @if (quadrantStats.cancelled > 0) {
+              ,
+              <strong id="stat-quadrant-cancelled">{{ quadrantStats.cancelled }}</strong> cancelled
+            }
+            ).
           </p>
 
           <div class="summary-stats">
@@ -543,6 +717,22 @@
               }}</span>
               <span class="stat-label">Eliminate</span>
             </div>
+            @if (quadrantStats.completed > 0) {
+              <div class="stat-box stat-complete">
+                <span class="stat-value" id="stat-quadrant-completed-box">{{
+                  quadrantStats.completed
+                }}</span>
+                <span class="stat-label">Completed</span>
+              </div>
+            }
+            @if (quadrantStats.cancelled > 0) {
+              <div class="stat-box stat-cancel">
+                <span class="stat-value" id="stat-quadrant-cancelled-box">{{
+                  quadrantStats.cancelled
+                }}</span>
+                <span class="stat-label">Cancelled</span>
+              </div>
+            }
           </div>
         } @else {
           <div class="summary-icon">🎯</div>

@@ -78,7 +78,10 @@ export class TaskReview implements OnInit, OnChanges {
   animatingDecision: ReviewDecision | null = null;
   animatingQuadrant: QuadrantKey | null = null;
   animatingSortChoice: SortChoice | null = null;
+  animatingSortAction: { side: SortChoice; decision: 'complete' | 'cancel' } | null = null;
   animationDurationMs = 320;
+
+  private resolvedItemIds = new Set<string>();
 
   stats = {
     completed: 0,
@@ -90,6 +93,8 @@ export class TaskReview implements OnInit, OnChanges {
   quadrantStats = {
     moved: 0,
     kept: 0,
+    completed: 0,
+    cancelled: 0,
     urgentImportant: 0,
     importantNotUrgent: 0,
     urgentNotImportant: 0,
@@ -101,6 +106,8 @@ export class TaskReview implements OnInit, OnChanges {
   selectedSortQuadrant: QuadrantKey = QuadrantType.UrgentImportant;
   sortedQuadrants = new Set<QuadrantKey>();
   sortComparisonsMade = 0;
+  sortCompletedCount = 0;
+  sortCancelledCount = 0;
   isSortFinished = false;
   sortedQuadrantItems: TodoItem[] = [];
 
@@ -144,7 +151,12 @@ export class TaskReview implements OnInit, OnChanges {
   }
 
   get isAnimating(): boolean {
-    return !!this.animatingDecision || !!this.animatingQuadrant || !!this.animatingSortChoice;
+    return (
+      !!this.animatingDecision ||
+      !!this.animatingQuadrant ||
+      !!this.animatingSortChoice ||
+      !!this.animatingSortAction
+    );
   }
 
   get activeModeItems(): ReviewQueueItem[] {
@@ -277,6 +289,7 @@ export class TaskReview implements OnInit, OnChanges {
     this.animatingDecision = null;
     this.animatingQuadrant = null;
     this.animatingSortChoice = null;
+    this.animatingSortAction = null;
   }
 
   private pickInitialSortQuadrant(): QuadrantKey {
@@ -308,6 +321,8 @@ export class TaskReview implements OnInit, OnChanges {
     this.clearAnimationTimeout();
     this.selectedSortQuadrant = quadrant;
     this.sortComparisonsMade = 0;
+    this.sortCompletedCount = 0;
+    this.sortCancelledCount = 0;
 
     const quadrantTasks = this.getQuadrantItems(quadrant);
     if (quadrantTasks.length < 2) {
@@ -390,6 +405,9 @@ export class TaskReview implements OnInit, OnChanges {
       return;
     }
     this.clearAnimationTimeout();
+    if (this.resolvedItemIds.size > 0) {
+      this.items = this.items.filter((e) => !this.resolvedItemIds.has(e.item.id));
+    }
     this.mode = newMode;
 
     if (newMode === 'sort') {
@@ -401,6 +419,8 @@ export class TaskReview implements OnInit, OnChanges {
       this.quadrantStats = {
         moved: 0,
         kept: 0,
+        completed: 0,
+        cancelled: 0,
         urgentImportant: 0,
         importantNotUrgent: 0,
         urgentNotImportant: 0,
@@ -438,17 +458,28 @@ export class TaskReview implements OnInit, OnChanges {
       switch (event.key) {
         case 'ArrowLeft':
           event.preventDefault();
-          this.makeSortDecision('left');
+          if (event.shiftKey) {
+            this.completeSortTask('left');
+          } else {
+            this.makeSortDecision('left');
+          }
           break;
         case 'ArrowRight':
           event.preventDefault();
-          this.makeSortDecision('right');
+          if (event.shiftKey) {
+            this.completeSortTask('right');
+          } else {
+            this.makeSortDecision('right');
+          }
           break;
       }
       return;
     }
 
     if (this.mode === 'quadrant') {
+      if (event.ctrlKey || event.metaKey || event.altKey) {
+        return;
+      }
       switch (event.key) {
         case 'ArrowUp':
         case '1':
@@ -469,6 +500,16 @@ export class TaskReview implements OnInit, OnChanges {
         case '4':
           event.preventDefault();
           this.makeQuadrantDecision(QuadrantType.NotUrgentNotImportant);
+          break;
+        case 'd':
+        case 'D':
+          event.preventDefault();
+          this.resolveCurrentQuadrantItem('complete');
+          break;
+        case 'c':
+        case 'C':
+          event.preventDefault();
+          this.resolveCurrentQuadrantItem('cancel');
           break;
       }
       return;
@@ -507,6 +548,7 @@ export class TaskReview implements OnInit, OnChanges {
       case 'complete':
         status = TodoItemStatus.Done;
         this.stats.completed++;
+        this.resolvedItemIds.add(entry.item.id);
         break;
       case 'postpone':
         status = TodoItemStatus.Postponed;
@@ -515,6 +557,7 @@ export class TaskReview implements OnInit, OnChanges {
       case 'cancel':
         status = TodoItemStatus.Cancelled;
         this.stats.cancelled++;
+        this.resolvedItemIds.add(entry.item.id);
         break;
       case 'skip':
         this.stats.skipped++;
@@ -573,6 +616,108 @@ export class TaskReview implements OnInit, OnChanges {
       this.animatingQuadrant = null;
       this.currentIndex++;
       this.animationTimeoutId = null;
+      this.cdr.detectChanges();
+    }, this.animationDurationMs);
+  }
+
+  completeCurrentQuadrantItem(): void {
+    this.resolveCurrentQuadrantItem('complete');
+  }
+
+  cancelCurrentQuadrantItem(): void {
+    this.resolveCurrentQuadrantItem('cancel');
+  }
+
+  resolveCurrentQuadrantItem(decision: 'complete' | 'cancel'): void {
+    const entry = this.currentEntry;
+    if (this.mode !== 'quadrant' || !entry || this.isAnimating) {
+      return;
+    }
+
+    this.animatingDecision = decision;
+    if (decision === 'complete') {
+      this.quadrantStats.completed++;
+    } else {
+      this.quadrantStats.cancelled++;
+    }
+    this.resolvedItemIds.add(entry.item.id);
+
+    this.decisionMade.emit({
+      itemId: entry.item.id,
+      decision,
+      status: decision === 'complete' ? TodoItemStatus.Done : TodoItemStatus.Cancelled,
+    });
+    this.cdr.detectChanges();
+
+    this.animationTimeoutId = setTimeout(() => {
+      this.animatingDecision = null;
+      this.currentIndex++;
+      this.animationTimeoutId = null;
+      this.cdr.detectChanges();
+    }, this.animationDurationMs);
+  }
+
+  completeSortTask(side: SortChoice): void {
+    this.resolveSortTask(side, 'complete');
+  }
+
+  cancelSortTask(side: SortChoice): void {
+    this.resolveSortTask(side, 'cancel');
+  }
+
+  resolveSortTask(side: SortChoice, decision: 'complete' | 'cancel'): void {
+    if (
+      this.mode !== 'sort' ||
+      this.isSortFinished ||
+      this.isAnimating ||
+      !this.sortLeftTask ||
+      !this.sortRightTask
+    ) {
+      return;
+    }
+
+    const task = side === 'left' ? this.sortLeftTask : this.sortRightTask;
+    this.animatingSortAction = { side, decision };
+    if (decision === 'complete') {
+      this.sortCompletedCount++;
+    } else {
+      this.sortCancelledCount++;
+    }
+    this.resolvedItemIds.add(task.id);
+
+    this.decisionMade.emit({
+      itemId: task.id,
+      decision,
+      status: decision === 'complete' ? TodoItemStatus.Done : TodoItemStatus.Cancelled,
+    });
+    this.cdr.detectChanges();
+
+    this.animationTimeoutId = setTimeout(() => {
+      this.animatingSortAction = null;
+      this.animationTimeoutId = null;
+
+      this.items = this.items.filter((e) => e.item.id !== task.id);
+
+      if (side === 'left') {
+        this.sortLeftIndex++;
+      } else {
+        this.sortRightIndex++;
+      }
+
+      if (this.sortLeftIndex >= this.sortLeftRun.length) {
+        this.sortCurrentMerged.push(...this.sortRightRun.slice(this.sortRightIndex));
+        if (this.sortCurrentMerged.length > 0) {
+          this.sortNextPassRuns.push(this.sortCurrentMerged);
+        }
+        this.advanceToNextMergePair();
+      } else if (this.sortRightIndex >= this.sortRightRun.length) {
+        this.sortCurrentMerged.push(...this.sortLeftRun.slice(this.sortLeftIndex));
+        if (this.sortCurrentMerged.length > 0) {
+          this.sortNextPassRuns.push(this.sortCurrentMerged);
+        }
+        this.advanceToNextMergePair();
+      }
+
       this.cdr.detectChanges();
     }, this.animationDurationMs);
   }
