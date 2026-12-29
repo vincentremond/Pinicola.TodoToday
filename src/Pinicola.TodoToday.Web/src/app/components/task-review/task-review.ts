@@ -18,6 +18,7 @@ import {
   TodoItemStatus,
 } from '../../models/chart.model';
 import { ACTION_ICONS, STATUS_ICONS } from '../../constants/icons.constants';
+import { TaskMarkdownComponent } from '../task-markdown/task-markdown';
 
 export type ReviewMode = 'status' | 'quadrant' | 'sort';
 export type ReviewDecision = 'postpone' | 'cancel' | 'complete' | 'skip';
@@ -44,7 +45,7 @@ export interface ReviewQueueItem {
 @Component({
   selector: 'app-task-review',
   standalone: true,
-  imports: [],
+  imports: [TaskMarkdownComponent],
   templateUrl: './task-review.html',
   styleUrl: './task-review.scss',
 })

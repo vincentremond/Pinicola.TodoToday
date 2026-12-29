@@ -165,7 +165,7 @@
               </div>
 
               <div class="card-task-title" id="sort-left-title">
-                {{ sortLeftTask.title }}
+                <app-task-markdown [text]="sortLeftTask.title" [interactiveLinks]="false" />
               </div>
 
               <div class="sort-card-action-hint">← Choose Left</div>
@@ -206,7 +206,7 @@
               </div>
 
               <div class="card-task-title" id="sort-right-title">
-                {{ sortRightTask.title }}
+                <app-task-markdown [text]="sortRightTask.title" [interactiveLinks]="false" />
               </div>
 
               <div class="sort-card-action-hint">Choose Right →</div>
@@ -235,7 +235,7 @@
               @for (task of sortedQuadrantItems; track task.id; let idx = $index) {
                 <div class="sorted-task-item">
                   <span class="sorted-rank">#{{ idx + 1 }}</span>
-                  <span class="sorted-task-title">{{ task.title }}</span>
+                  <span class="sorted-task-title"><app-task-markdown [text]="task.title" /></span>
                 </div>
               }
             </div>
@@ -351,7 +351,9 @@
                   <span class="q-icon">{{ upcoming.quadrantConfig.icon }}</span>
                   <span class="q-label">{{ upcoming.quadrantConfig.label }}</span>
                 </div>
-                <div class="card-task-title">{{ upcoming.item.title }}</div>
+                <div class="card-task-title">
+                  <app-task-markdown [text]="upcoming.item.title" [interactiveLinks]="false" />
+                </div>
               </div>
             }
 
@@ -417,7 +419,7 @@
               </div>
 
               <div class="card-task-title" id="review-card-title">
-                {{ entry.item.title }}
+                <app-task-markdown [text]="entry.item.title" />
               </div>
 
               <div class="card-footer-hint">

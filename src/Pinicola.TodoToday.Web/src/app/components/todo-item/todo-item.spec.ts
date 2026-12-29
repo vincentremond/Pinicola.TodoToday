@@ -128,4 +128,22 @@ describe('TodoItemComponent', () => {
     component.startEdit();
     expect(component.isEditing).toBe(false);
   });
+
+  it('should render clickable links and markdown in task title without triggering edit on link dblclick', () => {
+    fixture.componentRef.setInput('item', {
+      ...mockItem,
+      title: 'Review **PR** at [GitHub](https://github.com/example/repo)',
+    });
+    fixture.detectChanges();
+
+    const strong = fixture.nativeElement.querySelector('.todo-title strong');
+    const link = fixture.nativeElement.querySelector('.todo-title a') as HTMLAnchorElement;
+    expect(strong?.textContent?.trim()).toBe('PR');
+    expect(link).not.toBeNull();
+    expect(link.getAttribute('href')).toBe('https://github.com/example/repo');
+    expect(link.textContent?.trim()).toBe('GitHub');
+
+    link.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+    expect(component.isEditing).toBe(false);
+  });
 });

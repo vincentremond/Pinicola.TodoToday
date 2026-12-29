@@ -2,11 +2,12 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TodoItem, TodoItemStatus } from '../../models/chart.model';
 import { ACTION_ICONS, STATUS_ICONS } from '../../constants/icons.constants';
+import { TaskMarkdownComponent } from '../task-markdown/task-markdown';
 
 @Component({
   selector: 'app-todo-item',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, TaskMarkdownComponent],
   templateUrl: './todo-item.html',
   styleUrl: './todo-item.scss',
 })

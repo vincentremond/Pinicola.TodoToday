@@ -50,7 +50,7 @@
         />
       } @else {
         <div class="todo-title" (dblclick)="!isReadOnly && !isInbox && startEdit()">
-          {{ item.title }}
+          <app-task-markdown [text]="item.title" />
         </div>
       }
     </div>

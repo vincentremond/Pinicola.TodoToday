@@ -1,0 +1,47 @@
+<ng-container *ngTemplateOutlet="renderTokens; context: { $implicit: tokens() }" />
+
+<ng-template #renderTokens let-list>
+  @for (token of list; track $index) {
+    @switch (token.type) {
+      @case ('text') {
+        {{ token.text }}
+      }
+      @case ('code') {
+        <code class="md-code">{{ token.text }}</code>
+      }
+      @case ('strong') {
+        <strong
+          ><ng-container *ngTemplateOutlet="renderTokens; context: { $implicit: token.children }"
+        /></strong>
+      }
+      @case ('em') {
+        <em
+          ><ng-container *ngTemplateOutlet="renderTokens; context: { $implicit: token.children }"
+        /></em>
+      }
+      @case ('del') {
+        <del
+          ><ng-container *ngTemplateOutlet="renderTokens; context: { $implicit: token.children }"
+        /></del>
+      }
+      @case ('link') {
+        @if (interactiveLinks()) {
+          <a
+            class="md-link"
+            [href]="token.href"
+            target="_blank"
+            rel="noopener noreferrer"
+            (click)="onLinkEvent($event)"
+            (mousedown)="onLinkEvent($event)"
+            (dblclick)="onLinkEvent($event)"
+            ><ng-container *ngTemplateOutlet="renderTokens; context: { $implicit: token.children }"
+          /></a>
+        } @else {
+          <span class="md-link md-link-static"
+            ><ng-container *ngTemplateOutlet="renderTokens; context: { $implicit: token.children }"
+          /></span>
+        }
+      }
+    }
+  }
+</ng-template>

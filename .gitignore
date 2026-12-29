@@ -485,3 +485,4 @@ playwright-report/
 # Local application storage
 data/
 src/Pinicola.TodoToday.Api/data/
+.angular/
