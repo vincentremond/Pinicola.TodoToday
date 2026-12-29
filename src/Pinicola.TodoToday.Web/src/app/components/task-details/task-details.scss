@@ -145,6 +145,7 @@
 }
 
 .field-input,
+.field-select,
 .field-textarea {
   width: 100%;
   padding: 8px 10px;
@@ -171,6 +172,56 @@
   &::placeholder {
     color: var(--text-muted);
   }
+}
+
+.field-select {
+  color-scheme: dark;
+  cursor: pointer;
+
+  option {
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+  }
+}
+
+.field-hint {
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.recurrence-params {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.recurrence-param-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.param-text {
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.param-number-input {
+  width: 64px;
+  padding: 5px 8px;
+  text-align: center;
+}
+
+.next-occurrence-badge {
+  font-size: 0.65rem;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 8px;
+  background: rgba(var(--accent-rgb), 0.14);
+  color: var(--accent);
 }
 
 .field-textarea {

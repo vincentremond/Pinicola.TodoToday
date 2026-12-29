@@ -11,6 +11,7 @@ import { ApiService } from './services/api.service';
 import {
   Chart,
   ChartSummary,
+  DueDate,
   QUADRANT_CONFIGS,
   QuadrantKey,
   QuadrantType,
@@ -425,7 +426,7 @@ export class App implements OnInit {
       });
   }
 
-  updateItemDueDate(event: { itemId: string; dueDate: string | null }): void {
+  updateItemDueDate(event: { itemId: string; dueDate: DueDate | null }): void {
     if (!this.activeChart) return;
     const payload = event.dueDate === null ? { clearDueDate: true } : { dueDate: event.dueDate };
     this.api.updateTodoItem(this.activeChart.id, event.itemId, payload).subscribe({

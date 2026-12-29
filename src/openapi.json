@@ -535,12 +535,27 @@
             "nullable": true
           },
           "dueDate": {
-            "type": "string",
-            "format": "date",
-            "nullable": true
+            "$ref": "#/components/schemas/DueDate"
           },
           "quadrant": {
             "$ref": "#/components/schemas/QuadrantType"
+          }
+        },
+        "additionalProperties": false
+      },
+      "DueDate": {
+        "required": [
+          "date",
+          "recurrence"
+        ],
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "recurrence": {
+            "$ref": "#/components/schemas/RecurrenceRule"
           }
         },
         "additionalProperties": false
@@ -628,6 +643,41 @@
             "items": {
               "$ref": "#/components/schemas/TodoItem"
             },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "RecurrencePattern": {
+        "enum": [
+          "daily",
+          "workingDays",
+          "weekly",
+          "monthly",
+          "monthlyWorkingDayFromStart",
+          "monthlyWorkingDayBeforeEnd",
+          "yearly"
+        ],
+        "type": "string"
+      },
+      "RecurrenceRule": {
+        "required": [
+          "interval",
+          "offset",
+          "pattern"
+        ],
+        "type": "object",
+        "properties": {
+          "pattern": {
+            "$ref": "#/components/schemas/RecurrencePattern"
+          },
+          "interval": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "offset": {
+            "type": "integer",
+            "format": "int32",
             "nullable": true
           }
         },
@@ -726,9 +776,7 @@
             "nullable": true
           },
           "dueDate": {
-            "type": "string",
-            "format": "date",
-            "nullable": true
+            "$ref": "#/components/schemas/DueDate"
           },
           "status": {
             "$ref": "#/components/schemas/TodoItemStatus"
@@ -773,9 +821,7 @@
             "nullable": true
           },
           "dueDate": {
-            "type": "string",
-            "format": "date",
-            "nullable": true
+            "$ref": "#/components/schemas/DueDate"
           },
           "clearDueDate": {
             "type": "boolean",

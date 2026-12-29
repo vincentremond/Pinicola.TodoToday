@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using Pinicola.TodoToday.Domain.Models;
+using Pinicola.TodoToday.Domain.Models.Monads;
 using Pinicola.TodoToday.Domain.Services;
 using Pinicola.TodoToday.Domain.UseCases.Todos;
 
@@ -71,7 +72,7 @@ public class UpdateTodoItemUseCaseTests
             Id = itemId,
             Title = "Old Title",
             Description = "Old Description",
-            DueDate = null,
+            DueDate = None.Value,
             Status = TodoItemStatus.Active,
             SortOrder = 0,
             CreatedAt = now,
@@ -100,7 +101,7 @@ public class UpdateTodoItemUseCaseTests
         {
             Title = "New Title",
             Description = "Updated Description",
-            DueDate = new DateOnly(2026, 12, 31),
+            DueDate = new DueDate { Date = new DateOnly(2026, 12, 31), Recurrence = None.Value },
             Status = TodoItemStatus.Done,
         };
 
@@ -113,7 +114,7 @@ public class UpdateTodoItemUseCaseTests
         {
             updated.Title.Should().Be("New Title");
             updated.Description.Should().Be("Updated Description");
-            updated.DueDate.Should().Be(new DateOnly(2026, 12, 31));
+            (updated.DueDate is DueDate { Date: { Year: 2026, Month: 12, Day: 31 } }).Should().BeTrue();
             updated.Status.Should().Be(TodoItemStatus.Done);
             updated.IsStarted.Should().BeFalse();
         }
@@ -122,7 +123,7 @@ public class UpdateTodoItemUseCaseTests
             s => s.SaveChartAsync(
                 It.Is<Chart>(c => c.Quadrants.UrgentImportant[0].Title == "New Title" &&
                                   c.Quadrants.UrgentImportant[0].Description == "Updated Description" &&
-                                  c.Quadrants.UrgentImportant[0].DueDate == new DateOnly(2026, 12, 31) &&
+                                  Equals(c.Quadrants.UrgentImportant[0].DueDate.Value, request.DueDate) &&
                                   c.Quadrants.UrgentImportant[0].Status == TodoItemStatus.Done &&
                                   c.Quadrants.UrgentImportant[0].IsStarted == false),
                 CancellationToken.None
@@ -146,7 +147,7 @@ public class UpdateTodoItemUseCaseTests
             Id = item1Id,
             Title = "First Task",
             Description = string.Empty,
-            DueDate = null,
+            DueDate = None.Value,
             Status = TodoItemStatus.Active,
             SortOrder = 0,
             CreatedAt = now,
@@ -158,7 +159,7 @@ public class UpdateTodoItemUseCaseTests
             Id = item2Id,
             Title = "Second Task",
             Description = string.Empty,
-            DueDate = null,
+            DueDate = None.Value,
             Status = TodoItemStatus.Active,
             SortOrder = 1,
             CreatedAt = now,
@@ -215,7 +216,11 @@ public class UpdateTodoItemUseCaseTests
             Id = itemId,
             Title = "Task with due date",
             Description = "Notes",
-            DueDate = new DateOnly(2026, 12, 31),
+            DueDate = new DueDate
+            {
+                Date = new DateOnly(2026, 12, 31),
+                Recurrence = new RecurrenceRule { Pattern = RecurrencePattern.Daily, Interval = 1, Offset = null },
+            },
             Status = TodoItemStatus.Active,
             SortOrder = 0,
             CreatedAt = now,
@@ -249,7 +254,7 @@ public class UpdateTodoItemUseCaseTests
         (result is UpdateTodoItemResult.Success).Should().BeTrue();
         if (result is UpdateTodoItemResult.Success(var updated))
         {
-            updated.DueDate.Should().BeNull();
+            (updated.DueDate is None).Should().BeTrue();
             updated.Description.Should().Be("Notes");
         }
     }

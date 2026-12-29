@@ -17,6 +17,7 @@ export const ACTION_ICONS = {
   REVIEW_SORT: '\u{f04ba}', // nf-md-sort
   DESCRIPTION: '\u{f0219}', // nf-md-file_document_outline
   DUE_DATE: '\u{f00ed}', // nf-md-calendar_month
+  REPEAT: '\u{f0456}', // nf-md-repeat
   BACK: '\u{f004d}', // nf-md-arrow_left
 } as const;
 

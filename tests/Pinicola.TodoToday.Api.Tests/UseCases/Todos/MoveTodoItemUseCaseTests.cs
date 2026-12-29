@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using Pinicola.TodoToday.Domain.Models;
+using Pinicola.TodoToday.Domain.Models.Monads;
 using Pinicola.TodoToday.Domain.Services;
 using Pinicola.TodoToday.Domain.UseCases.Todos;
 
@@ -107,7 +108,7 @@ public class MoveTodoItemUseCaseTests
             Id = itemId,
             Title = "Task to move",
             Description = string.Empty,
-            DueDate = null,
+            DueDate = None.Value,
             Status = TodoItemStatus.Active,
             SortOrder = 0,
             CreatedAt = now,

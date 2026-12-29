@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using Pinicola.TodoToday.Domain.Models;
-using Pinicola.TodoToday.Infrastructure.Documents.V4;
+using Pinicola.TodoToday.Domain.Models.Monads;
+using Pinicola.TodoToday.Infrastructure.Documents.V5;
 using Pinicola.TodoToday.Infrastructure.Mappers;
 
 namespace Pinicola.TodoToday.Infrastructure.Tests.Mappers;
@@ -9,7 +10,7 @@ namespace Pinicola.TodoToday.Infrastructure.Tests.Mappers;
 public class ChartDocumentMapperTests
 {
     [Test]
-    public void ToDocument_MapsDomainChartToV4Document_WithSchemaVersion4()
+    public void ToDocument_MapsDomainChartToV5Document_WithSchemaVersion5()
     {
         // Arrange
         var chartId = Guid.NewGuid();
@@ -17,6 +18,12 @@ public class ChartDocumentMapperTests
         var inboxItemId = Guid.NewGuid();
         var now = DateTimeOffset.UtcNow;
         var dueDate = new DateOnly(2026, 12, 31);
+        var recurrence = new RecurrenceRule
+        {
+            Pattern = RecurrencePattern.MonthlyWorkingDayBeforeEnd,
+            Interval = 1,
+            Offset = 7,
+        };
 
         var chart = new Chart
         {
@@ -34,7 +41,11 @@ public class ChartDocumentMapperTests
                         Id = itemId,
                         Title = "Task A",
                         Description = "Detailed notes for Task A",
-                        DueDate = dueDate,
+                        DueDate = new DueDate
+                        {
+                            Date = dueDate,
+                            Recurrence = recurrence,
+                        },
                         Status = TodoItemStatus.Done,
                         SortOrder = 3,
                         CreatedAt = now,
@@ -52,7 +63,7 @@ public class ChartDocumentMapperTests
                         Id = inboxItemId,
                         Title = "Inbox Task",
                         Description = string.Empty,
-                        DueDate = null,
+                        DueDate = None.Value,
                         Status = TodoItemStatus.Active,
                         SortOrder = 0,
                         CreatedAt = now,
@@ -67,7 +78,7 @@ public class ChartDocumentMapperTests
         var doc = ChartDocumentMapper.ToDocument(chart);
 
         // Assert
-        doc.SchemaVersion.Should().Be(4);
+        doc.SchemaVersion.Should().Be(5);
         doc.Id.Should().Be(chartId);
         doc.Name.Should().Be("Domain Chart");
         doc.CreatedAt.Should().Be(now);
@@ -79,7 +90,12 @@ public class ChartDocumentMapperTests
         docItem.Id.Should().Be(itemId);
         docItem.Title.Should().Be("Task A");
         docItem.Description.Should().Be("Detailed notes for Task A");
-        docItem.DueDate.Should().Be(dueDate);
+        docItem.DueDate.Should().NotBeNull();
+        docItem.DueDate!.Date.Should().Be(dueDate);
+        docItem.DueDate.Recurrence.Should().NotBeNull();
+        docItem.DueDate.Recurrence!.Pattern.Should().Be("monthlyWorkingDayBeforeEnd");
+        docItem.DueDate.Recurrence.Interval.Should().Be(1);
+        docItem.DueDate.Recurrence.Offset.Should().Be(7);
         docItem.Status.Should().Be("done");
         docItem.SortOrder.Should().Be(3);
         docItem.IsStarted.Should().BeTrue();
@@ -92,7 +108,7 @@ public class ChartDocumentMapperTests
     }
 
     [Test]
-    public void ToDomain_MapsV4DocumentToDomainChart()
+    public void ToDomain_MapsV5DocumentToDomainChart()
     {
         // Arrange
         var chartId = Guid.NewGuid();
@@ -100,24 +116,33 @@ public class ChartDocumentMapperTests
         var now = DateTimeOffset.UtcNow;
         var dueDate = new DateOnly(2026, 6, 15);
 
-        var doc = new ChartDocumentV4
+        var doc = new ChartDocumentV5
         {
-            SchemaVersion = 4,
+            SchemaVersion = 5,
             Id = chartId,
             Name = "Document Chart",
             CreatedAt = now,
             UpdatedAt = now,
             IsReadOnly = false,
-            Quadrants = new QuadrantsDocumentV4
+            Quadrants = new QuadrantsDocumentV5
             {
                 UrgentImportant =
                 [
-                    new TodoItemDocumentV4
+                    new TodoItemDocumentV5
                     {
                         Id = itemId,
                         Title = "Task B",
                         Description = "Some description",
-                        DueDate = dueDate,
+                        DueDate = new DueDateDocumentV5
+                        {
+                            Date = dueDate,
+                            Recurrence = new RecurrenceRuleDocumentV5
+                            {
+                                Pattern = "weekly",
+                                Interval = 2,
+                                Offset = null,
+                            },
+                        },
                         Status = "postponed",
                         SortOrder = 1,
                         CreatedAt = now,
@@ -125,10 +150,10 @@ public class ChartDocumentMapperTests
                         IsStarted = false,
                     }
                 ],
-                ImportantNotUrgent = ImmutableList<TodoItemDocumentV4>.Empty,
-                UrgentNotImportant = ImmutableList<TodoItemDocumentV4>.Empty,
-                NotUrgentNotImportant = ImmutableList<TodoItemDocumentV4>.Empty,
-                Inbox = ImmutableList<TodoItemDocumentV4>.Empty,
+                ImportantNotUrgent = ImmutableList<TodoItemDocumentV5>.Empty,
+                UrgentNotImportant = ImmutableList<TodoItemDocumentV5>.Empty,
+                NotUrgentNotImportant = ImmutableList<TodoItemDocumentV5>.Empty,
+                Inbox = ImmutableList<TodoItemDocumentV5>.Empty,
             },
         };
 
@@ -147,7 +172,14 @@ public class ChartDocumentMapperTests
         domainItem.Id.Should().Be(itemId);
         domainItem.Title.Should().Be("Task B");
         domainItem.Description.Should().Be("Some description");
-        domainItem.DueDate.Should().Be(dueDate);
+        (domainItem.DueDate is DueDate).Should().BeTrue();
+        var domainDue = domainItem.DueDate is DueDate d ? d : throw new InvalidOperationException();
+        domainDue.Date.Should().Be(dueDate);
+        (domainDue.Recurrence is RecurrenceRule).Should().BeTrue();
+        var domainRec = domainDue.Recurrence is RecurrenceRule r ? r : throw new InvalidOperationException();
+        domainRec.Pattern.Should().Be(RecurrencePattern.Weekly);
+        domainRec.Interval.Should().Be(2);
+        domainRec.Offset.Should().BeNull();
         domainItem.Status.Should().Be(TodoItemStatus.Postponed);
         domainItem.SortOrder.Should().Be(1);
         domainItem.IsStarted.Should().BeFalse();
@@ -161,7 +193,7 @@ public class ChartDocumentMapperTests
     public void ToDomainItem_StatusMapping_MapsCorrectly(string statusStr, TodoItemStatus expectedStatus)
     {
         // Arrange
-        var docItem = new TodoItemDocumentV4
+        var docItem = new TodoItemDocumentV5
         {
             Id = Guid.NewGuid(),
             Title = "Status item",
@@ -187,7 +219,7 @@ public class ChartDocumentMapperTests
     public void ToDomainItem_InvalidStatus_ThrowsArgumentOutOfRangeException(string? statusStr)
     {
         // Arrange
-        var docItem = new TodoItemDocumentV4
+        var docItem = new TodoItemDocumentV5
         {
             Id = Guid.NewGuid(),
             Title = "Status item",

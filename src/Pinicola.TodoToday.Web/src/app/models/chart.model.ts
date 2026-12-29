@@ -15,11 +15,32 @@ export enum QuadrantType {
 
 export type QuadrantKey = QuadrantType;
 
+export enum RecurrencePattern {
+  Daily = 'daily',
+  WorkingDays = 'workingDays',
+  Weekly = 'weekly',
+  Monthly = 'monthly',
+  MonthlyWorkingDayFromStart = 'monthlyWorkingDayFromStart',
+  MonthlyWorkingDayBeforeEnd = 'monthlyWorkingDayBeforeEnd',
+  Yearly = 'yearly',
+}
+
+export interface RecurrenceRule {
+  pattern: RecurrencePattern;
+  interval: number;
+  offset: number | null;
+}
+
+export interface DueDate {
+  date: string;
+  recurrence: RecurrenceRule | null;
+}
+
 export interface TodoItem {
   id: string;
   title: string;
   description: string;
-  dueDate: string | null;
+  dueDate: DueDate | null;
   status: TodoItemStatus;
   isStarted: boolean;
   sortOrder: number;
@@ -61,14 +82,14 @@ export interface CreateChartRequest {
 export interface CreateTodoItemRequest {
   title: string;
   description?: string;
-  dueDate?: string | null;
+  dueDate?: DueDate | null;
   quadrant: QuadrantKey;
 }
 
 export interface UpdateTodoItemRequest {
   title?: string;
   description?: string;
-  dueDate?: string | null;
+  dueDate?: DueDate | null;
   clearDueDate?: boolean;
   status?: TodoItemStatus;
   isStarted?: boolean;

@@ -149,19 +149,31 @@ public class TodoEndpointsTests
             new CreateTodoItemRequest { Title = "Task", Quadrant = QuadrantType.UrgentImportant });
         var item = await createResponse.Content.ReadFromJsonAsync<TodoItem>();
 
-        // Act - Set description and due date
+        // Act - Set description, due date, and recurrence
         var updateResponse = await _client.PutAsJsonAsync(
             $"/api/charts/{chart.Id}/items/{item!.Id}",
-            new { Description = "Detailed description", DueDate = "2026-12-31" });
+            new
+            {
+                Description = "Detailed description",
+                DueDate = new
+                {
+                    Date = "2026-12-31",
+                    Recurrence = new { Pattern = "weekly", Interval = 2, Offset = (int?)null },
+                },
+            });
         updateResponse.EnsureSuccessStatusCode();
         var updated = await updateResponse.Content.ReadFromJsonAsync<TodoItem>();
 
         // Assert
         updated.Should().NotBeNull();
         updated!.Description.Should().Be("Detailed description");
-        updated.DueDate.Should().Be(new DateOnly(2026, 12, 31));
+        updated.DueDate.Should().NotBeNull();
+        updated.DueDate!.Date.Should().Be(new DateOnly(2026, 12, 31));
+        updated.DueDate.Recurrence.Should().NotBeNull();
+        updated.DueDate.Recurrence!.Pattern.Should().Be(RecurrencePattern.Weekly);
+        updated.DueDate.Recurrence.Interval.Should().Be(2);
 
-        // Act - Clear due date
+        // Act - Clear due date (also clears recurrence)
         var clearResponse = await _client.PutAsJsonAsync(
             $"/api/charts/{chart.Id}/items/{item.Id}",
             new { ClearDueDate = true });

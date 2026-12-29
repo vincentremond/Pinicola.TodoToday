@@ -164,7 +164,7 @@ describe('TodoItemComponent', () => {
     fixture.componentRef.setInput('item', {
       ...mockItem,
       description: 'Detailed notes',
-      dueDate: '2026-12-31',
+      dueDate: { date: '2026-12-31', recurrence: null },
     });
     fixture.detectChanges();
 

@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using Pinicola.TodoToday.Domain.Models;
+using Pinicola.TodoToday.Domain.Models.Monads;
 using Pinicola.TodoToday.Domain.Services;
 using Pinicola.TodoToday.Domain.UseCases.Todos;
 
@@ -19,6 +20,7 @@ public class CreateTodoItemUseCaseTests
         var request = new CreateTodoItemRequest
         {
             Title = "Task",
+            DueDate = None.Value,
             Quadrant = QuadrantType.UrgentImportant,
         };
 
@@ -57,6 +59,7 @@ public class CreateTodoItemUseCaseTests
         var request = new CreateTodoItemRequest
         {
             Title = "Task",
+            DueDate = None.Value,
             Quadrant = (QuadrantType)999,
         };
 
@@ -97,7 +100,7 @@ public class CreateTodoItemUseCaseTests
         {
             Title = "Buy Milk",
             Description = "2% organic milk",
-            DueDate = new DateOnly(2026, 12, 31),
+            DueDate = new DueDate { Date = new DateOnly(2026, 12, 31), Recurrence = None.Value },
             Quadrant = QuadrantType.UrgentImportant,
         };
 
@@ -110,7 +113,7 @@ public class CreateTodoItemUseCaseTests
         {
             item.Title.Should().Be("Buy Milk");
             item.Description.Should().Be("2% organic milk");
-            item.DueDate.Should().Be(new DateOnly(2026, 12, 31));
+            (item.DueDate is DueDate { Date: { Year: 2026, Month: 12, Day: 31 } }).Should().BeTrue();
             item.Status.Should().Be(TodoItemStatus.Active);
         }
 
@@ -136,7 +139,7 @@ public class CreateTodoItemUseCaseTests
             Id = Guid.NewGuid(),
             Title = "Active Task",
             Description = string.Empty,
-            DueDate = null,
+            DueDate = None.Value,
             Status = TodoItemStatus.Active,
             SortOrder = 0,
             CreatedAt = now,
@@ -148,7 +151,7 @@ public class CreateTodoItemUseCaseTests
             Id = Guid.NewGuid(),
             Title = "Postponed Task",
             Description = string.Empty,
-            DueDate = null,
+            DueDate = None.Value,
             Status = TodoItemStatus.Postponed,
             SortOrder = 1,
             CreatedAt = now,
@@ -176,6 +179,7 @@ public class CreateTodoItemUseCaseTests
         var request = new CreateTodoItemRequest
         {
             Title = "New Active Task",
+            DueDate = None.Value,
             Quadrant = QuadrantType.UrgentImportant,
         };
 

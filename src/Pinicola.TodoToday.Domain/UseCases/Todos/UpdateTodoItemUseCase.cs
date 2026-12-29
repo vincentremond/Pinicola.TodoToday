@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using Pinicola.TodoToday.Domain.Models;
+using Pinicola.TodoToday.Domain.Models.Monads;
 using Pinicola.TodoToday.Domain.Services;
 
 namespace Pinicola.TodoToday.Domain.UseCases.Todos;
@@ -47,9 +48,11 @@ public class UpdateTodoItemUseCase(IChartStorageService storage) : IUpdateTodoIt
             newIsStarted = false;
         }
 
-        var newDueDate = request.ClearDueDate == true
-            ? null
-            : request.DueDate ?? item.DueDate;
+        Option<DueDate> newDueDate = request.ClearDueDate == true
+            ? None.Value
+            : request.DueDate is not null
+                ? request.DueDate
+                : item.DueDate;
 
         var updatedItem = item with
         {

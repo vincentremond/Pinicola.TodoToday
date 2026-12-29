@@ -1,4 +1,4 @@
-using Pinicola.TodoToday.Infrastructure.Documents.V4;
+using Pinicola.TodoToday.Infrastructure.Documents.V5;
 
 namespace Pinicola.TodoToday.Infrastructure.Upgraders;
 
@@ -6,5 +6,5 @@ public interface IChartDocumentMigrationPipeline
 {
     int CurrentVersion { get; }
 
-    (ChartDocumentV4 Document, bool WasUpgraded) DeserializeAndUpgrade(string json);
+    (ChartDocumentV5 Document, bool WasUpgraded) DeserializeAndUpgrade(string json);
 }

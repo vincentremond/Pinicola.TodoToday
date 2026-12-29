@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using Pinicola.TodoToday.Domain.Models;
-using Pinicola.TodoToday.Infrastructure.Documents.V4;
+using Pinicola.TodoToday.Domain.Models.Monads;
+using Pinicola.TodoToday.Infrastructure.Documents.V5;
 using Pinicola.TodoToday.Infrastructure.Mappers;
 using Pinicola.TodoToday.Infrastructure.Services;
 using Pinicola.TodoToday.Infrastructure.Upgraders;
@@ -125,21 +126,21 @@ public class ChartStorageServiceTests
         await File.WriteAllTextAsync(Path.Combine(_testDir, $"{id1}.json"), json1);
         await File.WriteAllTextAsync(Path.Combine(_testDir, $"{id2}.json"), json2);
 
-        var doc1 = new ChartDocumentV4
+        var doc1 = new ChartDocumentV5
         {
-            SchemaVersion = 4,
+            SchemaVersion = 5,
             Id = id1,
             Name = "PascalCase Chart 1",
             CreatedAt = DateTimeOffset.Parse("2026-01-01T00:00:00Z"),
             UpdatedAt = DateTimeOffset.Parse("2026-01-01T00:00:00Z"),
             IsReadOnly = false,
-            Quadrants = new QuadrantsDocumentV4
+            Quadrants = new QuadrantsDocumentV5
             {
-                UrgentImportant = ImmutableList<TodoItemDocumentV4>.Empty,
-                ImportantNotUrgent = ImmutableList<TodoItemDocumentV4>.Empty,
-                UrgentNotImportant = ImmutableList<TodoItemDocumentV4>.Empty,
-                NotUrgentNotImportant = ImmutableList<TodoItemDocumentV4>.Empty,
-                Inbox = ImmutableList<TodoItemDocumentV4>.Empty,
+                UrgentImportant = ImmutableList<TodoItemDocumentV5>.Empty,
+                ImportantNotUrgent = ImmutableList<TodoItemDocumentV5>.Empty,
+                UrgentNotImportant = ImmutableList<TodoItemDocumentV5>.Empty,
+                NotUrgentNotImportant = ImmutableList<TodoItemDocumentV5>.Empty,
+                Inbox = ImmutableList<TodoItemDocumentV5>.Empty,
             },
         };
         var doc2 = doc1 with { Id = id2, Name = "PascalCase Chart 2" };
@@ -213,21 +214,21 @@ public class ChartStorageServiceTests
         var filePath = Path.Combine(_testDir, $"{chartId}.json");
         await File.WriteAllTextAsync(filePath, "legacy json content");
 
-        var doc = new ChartDocumentV4
+        var doc = new ChartDocumentV5
         {
-            SchemaVersion = 4,
+            SchemaVersion = 5,
             Id = chartId,
             Name = "Auto-Upgraded Matrix",
             CreatedAt = DateTimeOffset.UtcNow,
             UpdatedAt = null,
             IsReadOnly = false,
-            Quadrants = new QuadrantsDocumentV4
+            Quadrants = new QuadrantsDocumentV5
             {
-                UrgentImportant = ImmutableList<TodoItemDocumentV4>.Empty,
-                ImportantNotUrgent = ImmutableList<TodoItemDocumentV4>.Empty,
-                UrgentNotImportant = ImmutableList<TodoItemDocumentV4>.Empty,
-                NotUrgentNotImportant = ImmutableList<TodoItemDocumentV4>.Empty,
-                Inbox = ImmutableList<TodoItemDocumentV4>.Empty,
+                UrgentImportant = ImmutableList<TodoItemDocumentV5>.Empty,
+                ImportantNotUrgent = ImmutableList<TodoItemDocumentV5>.Empty,
+                UrgentNotImportant = ImmutableList<TodoItemDocumentV5>.Empty,
+                NotUrgentNotImportant = ImmutableList<TodoItemDocumentV5>.Empty,
+                Inbox = ImmutableList<TodoItemDocumentV5>.Empty,
             },
         };
 
@@ -242,7 +243,7 @@ public class ChartStorageServiceTests
         result!.Name.Should().Be("Auto-Upgraded Matrix");
 
         var savedContent = await File.ReadAllTextAsync(filePath);
-        savedContent.Should().Contain("\"schemaVersion\": 4");
+        savedContent.Should().Contain("\"schemaVersion\": 5");
         savedContent.Should().Contain("Auto-Upgraded Matrix");
     }
 
@@ -441,7 +442,7 @@ public class ChartStorageServiceTests
             Id = Guid.NewGuid(),
             Title = title,
             Description = string.Empty,
-            DueDate = null,
+            DueDate = None.Value,
             Status = TodoItemStatus.Active,
             SortOrder = 0,
             CreatedAt = now,

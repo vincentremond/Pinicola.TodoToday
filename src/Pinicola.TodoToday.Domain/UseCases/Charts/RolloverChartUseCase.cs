@@ -22,20 +22,42 @@ public class RolloverChartUseCase(IChartStorageService storage) : IRolloverChart
         var now = DateTimeOffset.UtcNow;
         var dateString = now.ToString("yyyy-MM-dd");
 
-        ImmutableList<TodoItem> ExtractPostponed(ImmutableList<TodoItem> list, out ImmutableList<TodoItem> remaining)
+        ImmutableList<TodoItem> ExtractForNextChart(ImmutableList<TodoItem> list, out ImmutableList<TodoItem> remaining)
         {
             var postponed = list.Where(i => i.Status == TodoItemStatus.Postponed)
-                                .Select(i => i with { Status = TodoItemStatus.Active, UpdatedAt = now, IsStarted = false })
-                                .ToImmutableList();
+                                .Select(i => i with { Status = TodoItemStatus.Active, UpdatedAt = now, IsStarted = false });
+
+            var recurringDone = list
+                .Where(i => i.Status == TodoItemStatus.Done)
+                .Select(i => i.DueDate switch
+                {
+                    DueDate { Recurrence: RecurrenceRule rule } due => i with
+                    {
+                        Id = Guid.NewGuid(),
+                        Status = TodoItemStatus.Active,
+                        IsStarted = false,
+                        DueDate = due with { Date = RecurrenceCalculator.GetNextDueDate(due.Date, rule) },
+                        CreatedAt = now,
+                        UpdatedAt = now,
+                    },
+                    _ => null,
+                })
+                .Where(i => i is not null)
+                .Select(i => i!);
+
+            var carried = postponed.Concat(recurringDone)
+                                   .Select((item, index) => item with { SortOrder = index })
+                                   .ToImmutableList();
+
             remaining = list.Where(i => i.Status != TodoItemStatus.Postponed).ToImmutableList();
-            return postponed;
+            return carried;
         }
 
-        var newUrgentImportant = ExtractPostponed(sourceChart.Quadrants.UrgentImportant, out var remUrgentImportant);
-        var newImportantNotUrgent = ExtractPostponed(sourceChart.Quadrants.ImportantNotUrgent, out var remImportantNotUrgent);
-        var newUrgentNotImportant = ExtractPostponed(sourceChart.Quadrants.UrgentNotImportant, out var remUrgentNotImportant);
-        var newNotUrgentNotImportant = ExtractPostponed(sourceChart.Quadrants.NotUrgentNotImportant, out var remNotUrgentNotImportant);
-        var newInbox = ExtractPostponed(sourceChart.Quadrants.Inbox, out var remInbox);
+        var newUrgentImportant = ExtractForNextChart(sourceChart.Quadrants.UrgentImportant, out var remUrgentImportant);
+        var newImportantNotUrgent = ExtractForNextChart(sourceChart.Quadrants.ImportantNotUrgent, out var remImportantNotUrgent);
+        var newUrgentNotImportant = ExtractForNextChart(sourceChart.Quadrants.UrgentNotImportant, out var remUrgentNotImportant);
+        var newNotUrgentNotImportant = ExtractForNextChart(sourceChart.Quadrants.NotUrgentNotImportant, out var remNotUrgentNotImportant);
+        var newInbox = ExtractForNextChart(sourceChart.Quadrants.Inbox, out var remInbox);
 
         var updatedSourceChart = sourceChart with
         {

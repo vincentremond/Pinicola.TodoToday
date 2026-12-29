@@ -8,7 +8,7 @@ public record TodoItem
     public required int SortOrder { get; init; }
     public required string Title { get; init; }
     public required string Description { get; init; }
-    public required DateOnly? DueDate { get; init; }
+    public required DueDate? DueDate { get; init; }
     public required TodoItemStatus Status { get; init; }
     public required bool IsStarted { get; init; }
 }

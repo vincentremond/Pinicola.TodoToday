@@ -79,6 +79,89 @@
       </div>
     </div>
 
+    <!-- Recurrence (only for tasks with a due date) -->
+    <div class="detail-field">
+      <div class="field-label-row">
+        <label class="field-label" for="task-details-recurrence-pattern">
+          <span class="field-icon">{{ ACTION_ICONS.REPEAT }}</span>
+          Repeat
+        </label>
+        @if (nextOccurrencePreview) {
+          <span class="next-occurrence-badge" id="task-details-next-due">
+            Next: {{ nextOccurrencePreview }}
+          </span>
+        }
+      </div>
+
+      @if (!editDueDate) {
+        <span class="field-hint">Set a due date to enable recurrence</span>
+      } @else {
+        <select
+          id="task-details-recurrence-pattern"
+          class="field-select"
+          [ngModel]="editPattern"
+          (ngModelChange)="onRecurrencePatternChange($event)"
+          [disabled]="isReadOnly"
+          aria-label="Task recurrence pattern"
+        >
+          <option value="">Does not repeat</option>
+          <option [value]="RecurrencePattern.Daily">Daily</option>
+          <option [value]="RecurrencePattern.WorkingDays">Working days (Mon–Fri)</option>
+          <option [value]="RecurrencePattern.Weekly">Weekly</option>
+          <option [value]="RecurrencePattern.Monthly">Monthly (same day)</option>
+          <option [value]="RecurrencePattern.MonthlyWorkingDayFromStart">
+            Nth working day of month
+          </option>
+          <option [value]="RecurrencePattern.MonthlyWorkingDayBeforeEnd">
+            Working days before end of month
+          </option>
+          <option [value]="RecurrencePattern.Yearly">Yearly</option>
+        </select>
+
+        @if (editPattern) {
+          <div class="recurrence-params">
+            @if (usesOffset) {
+              <div class="recurrence-param-row">
+                <span class="param-text">
+                  {{
+                    editPattern === RecurrencePattern.MonthlyWorkingDayFromStart
+                      ? 'Working day #'
+                      : 'Working days before end'
+                  }}
+                </span>
+                <input
+                  id="task-details-recurrence-offset"
+                  type="number"
+                  min="1"
+                  max="23"
+                  class="field-input param-number-input"
+                  [(ngModel)]="editOffset"
+                  (change)="onRecurrenceDetailChange()"
+                  [disabled]="isReadOnly"
+                  aria-label="Working day offset"
+                />
+              </div>
+            }
+            <div class="recurrence-param-row">
+              <span class="param-text">Every</span>
+              <input
+                id="task-details-recurrence-interval"
+                type="number"
+                min="1"
+                max="365"
+                class="field-input param-number-input"
+                [(ngModel)]="editInterval"
+                (change)="onRecurrenceDetailChange()"
+                [disabled]="isReadOnly"
+                aria-label="Recurrence interval"
+              />
+              <span class="param-text">{{ intervalUnitLabel }}</span>
+            </div>
+          </div>
+        }
+      }
+    </div>
+
     <!-- Description -->
     <div class="detail-field detail-field-grow">
       <label class="field-label" for="task-details-description">

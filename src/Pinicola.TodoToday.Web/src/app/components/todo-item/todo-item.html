@@ -65,13 +65,18 @@
             {{ ACTION_ICONS.DESCRIPTION }}
           </span>
         }
-        @if (item.dueDate) {
+        @if (item.dueDate; as due) {
           <span
             class="meta-due-badge"
             [class]="dueDateClass"
-            [title]="'Due: ' + item.dueDate"
-            [attr.aria-label]="'Due ' + item.dueDate"
+            [title]="
+              due.recurrence ? 'Due: ' + due.date + ' • ' + recurrenceSummary : 'Due: ' + due.date
+            "
+            [attr.aria-label]="'Due ' + due.date"
           >
+            @if (due.recurrence) {
+              <span class="meta-repeat-icon" aria-hidden="true">{{ ACTION_ICONS.REPEAT }}</span>
+            }
             {{ dueDateLabel }}
           </span>
         }

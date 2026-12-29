@@ -3,7 +3,14 @@ import { App } from './app';
 import { ApiService } from './services/api.service';
 import { Location } from '@angular/common';
 import { of, throwError } from 'rxjs';
-import { Chart, ChartSummary, TodoItem, TodoItemStatus, QuadrantType } from './models/chart.model';
+import {
+  Chart,
+  ChartSummary,
+  TodoItem,
+  TodoItemStatus,
+  QuadrantType,
+  RecurrencePattern,
+} from './models/chart.model';
 import { vi, describe, beforeEach, it, expect } from 'vitest';
 
 describe('App Component', () => {
@@ -190,9 +197,18 @@ describe('App Component', () => {
       description: 'Some notes',
     });
 
-    component.updateItemDueDate({ itemId: 'i1', dueDate: '2026-12-31' });
+    component.updateItemDueDate({
+      itemId: 'i1',
+      dueDate: {
+        date: '2026-12-31',
+        recurrence: { pattern: RecurrencePattern.Weekly, interval: 2, offset: null },
+      },
+    });
     expect(apiServiceMock.updateTodoItem).toHaveBeenCalledWith('1', 'i1', {
-      dueDate: '2026-12-31',
+      dueDate: {
+        date: '2026-12-31',
+        recurrence: { pattern: RecurrencePattern.Weekly, interval: 2, offset: null },
+      },
     });
 
     component.updateItemDueDate({ itemId: 'i1', dueDate: null });

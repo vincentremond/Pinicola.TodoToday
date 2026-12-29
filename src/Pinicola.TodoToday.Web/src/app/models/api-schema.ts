@@ -511,9 +511,13 @@ export interface components {
         CreateTodoItemRequest: {
             title: string | null;
             description?: string | null;
-            /** Format: date */
-            dueDate?: string | null;
+            dueDate?: components["schemas"]["DueDate"];
             quadrant: components["schemas"]["QuadrantType"];
+        };
+        DueDate: {
+            /** Format: date */
+            date: string;
+            recurrence: components["schemas"]["RecurrenceRule"];
         };
         ListChartsResult: {
             charts?: components["schemas"]["ChartSummary"][] | null;
@@ -531,6 +535,15 @@ export interface components {
             urgentNotImportant: components["schemas"]["TodoItem"][] | null;
             notUrgentNotImportant: components["schemas"]["TodoItem"][] | null;
             inbox: components["schemas"]["TodoItem"][] | null;
+        };
+        /** @enum {string} */
+        RecurrencePattern: "daily" | "workingDays" | "weekly" | "monthly" | "monthlyWorkingDayFromStart" | "monthlyWorkingDayBeforeEnd" | "yearly";
+        RecurrenceRule: {
+            pattern: components["schemas"]["RecurrencePattern"];
+            /** Format: int32 */
+            interval: number;
+            /** Format: int32 */
+            offset: number | null;
         };
         ReorderTodoItemsRequest: {
             urgentImportant: string[] | null;
@@ -550,8 +563,7 @@ export interface components {
             sortOrder: number;
             title: string | null;
             description: string | null;
-            /** Format: date */
-            dueDate: string | null;
+            dueDate: components["schemas"]["DueDate"];
             status: components["schemas"]["TodoItemStatus"];
             isStarted: boolean;
         };
@@ -563,8 +575,7 @@ export interface components {
         UpdateTodoItemRequest: {
             title?: string | null;
             description?: string | null;
-            /** Format: date */
-            dueDate?: string | null;
+            dueDate?: components["schemas"]["DueDate"];
             clearDueDate?: boolean | null;
             status?: components["schemas"]["TodoItemStatus"];
             isStarted?: boolean | null;

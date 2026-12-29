@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using Pinicola.TodoToday.Domain.Models;
+using Pinicola.TodoToday.Domain.Models.Monads;
 using Pinicola.TodoToday.Domain.Services;
 using Pinicola.TodoToday.Domain.UseCases.Todos;
 
@@ -47,7 +48,7 @@ public class ReorderTodoItemsUseCaseTests
             Id = item1Id,
             Title = "Item 1",
             Description = string.Empty,
-            DueDate = null,
+            DueDate = None.Value,
             Status = TodoItemStatus.Active,
             SortOrder = 0,
             CreatedAt = now,
@@ -59,7 +60,7 @@ public class ReorderTodoItemsUseCaseTests
             Id = item2Id,
             Title = "Item 2",
             Description = string.Empty,
-            DueDate = null,
+            DueDate = None.Value,
             Status = TodoItemStatus.Active,
             SortOrder = 1,
             CreatedAt = now,

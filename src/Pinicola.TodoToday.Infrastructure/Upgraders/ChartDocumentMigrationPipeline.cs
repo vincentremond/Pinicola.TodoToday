@@ -3,6 +3,7 @@ using Pinicola.TodoToday.Infrastructure.Documents.V1;
 using Pinicola.TodoToday.Infrastructure.Documents.V2;
 using Pinicola.TodoToday.Infrastructure.Documents.V3;
 using Pinicola.TodoToday.Infrastructure.Documents.V4;
+using Pinicola.TodoToday.Infrastructure.Documents.V5;
 
 namespace Pinicola.TodoToday.Infrastructure.Upgraders;
 
@@ -11,6 +12,7 @@ public class ChartDocumentMigrationPipeline : IChartDocumentMigrationPipeline
     private readonly V1ToV2ChartDocumentUpgrader _v1ToV2Upgrader;
     private readonly V2ToV3ChartDocumentUpgrader _v2ToV3Upgrader;
     private readonly V3ToV4ChartDocumentUpgrader _v3ToV4Upgrader;
+    private readonly V4ToV5ChartDocumentUpgrader _v4ToV5Upgrader;
 
     private static readonly JsonSerializerOptions _deserializerOptions = new()
     {
@@ -20,19 +22,22 @@ public class ChartDocumentMigrationPipeline : IChartDocumentMigrationPipeline
     public ChartDocumentMigrationPipeline(
         V1ToV2ChartDocumentUpgrader v1ToV2Upgrader,
         V2ToV3ChartDocumentUpgrader v2ToV3Upgrader,
-        V3ToV4ChartDocumentUpgrader v3ToV4Upgrader)
+        V3ToV4ChartDocumentUpgrader v3ToV4Upgrader,
+        V4ToV5ChartDocumentUpgrader v4ToV5Upgrader)
     {
         ArgumentNullException.ThrowIfNull(v1ToV2Upgrader);
         ArgumentNullException.ThrowIfNull(v2ToV3Upgrader);
         ArgumentNullException.ThrowIfNull(v3ToV4Upgrader);
+        ArgumentNullException.ThrowIfNull(v4ToV5Upgrader);
         _v1ToV2Upgrader = v1ToV2Upgrader;
         _v2ToV3Upgrader = v2ToV3Upgrader;
         _v3ToV4Upgrader = v3ToV4Upgrader;
+        _v4ToV5Upgrader = v4ToV5Upgrader;
     }
 
-    public int CurrentVersion => ChartDocumentV4.Version;
+    public int CurrentVersion => ChartDocumentV5.Version;
 
-    public (ChartDocumentV4 Document, bool WasUpgraded) DeserializeAndUpgrade(string json)
+    public (ChartDocumentV5 Document, bool WasUpgraded) DeserializeAndUpgrade(string json)
     {
         using var jsonDoc = JsonDocument.Parse(json);
         var root = jsonDoc.RootElement;
@@ -57,7 +62,8 @@ public class ChartDocumentMigrationPipeline : IChartDocumentMigrationPipeline
             var v2Doc = _v1ToV2Upgrader.Upgrade(v1Doc);
             var v3Doc = _v2ToV3Upgrader.Upgrade(v2Doc);
             var v4Doc = _v3ToV4Upgrader.Upgrade(v3Doc);
-            return (v4Doc, WasUpgraded: true);
+            var v5Doc = _v4ToV5Upgrader.Upgrade(v4Doc);
+            return (v5Doc, WasUpgraded: true);
         }
 
         if (version == 2)
@@ -67,7 +73,8 @@ public class ChartDocumentMigrationPipeline : IChartDocumentMigrationPipeline
 
             var v3Doc = _v2ToV3Upgrader.Upgrade(v2Doc);
             var v4Doc = _v3ToV4Upgrader.Upgrade(v3Doc);
-            return (v4Doc, WasUpgraded: true);
+            var v5Doc = _v4ToV5Upgrader.Upgrade(v4Doc);
+            return (v5Doc, WasUpgraded: true);
         }
 
         if (version == 3)
@@ -76,7 +83,8 @@ public class ChartDocumentMigrationPipeline : IChartDocumentMigrationPipeline
                         ?? throw new InvalidOperationException("Failed to deserialize V3 chart document.");
 
             var v4Doc = _v3ToV4Upgrader.Upgrade(v3Doc);
-            return (v4Doc, WasUpgraded: true);
+            var v5Doc = _v4ToV5Upgrader.Upgrade(v4Doc);
+            return (v5Doc, WasUpgraded: true);
         }
 
         if (version == 4)
@@ -84,7 +92,16 @@ public class ChartDocumentMigrationPipeline : IChartDocumentMigrationPipeline
             var v4Doc = JsonSerializer.Deserialize<ChartDocumentV4>(json, _deserializerOptions)
                         ?? throw new InvalidOperationException("Failed to deserialize V4 chart document.");
 
-            return (v4Doc, WasUpgraded: false);
+            var v5Doc = _v4ToV5Upgrader.Upgrade(v4Doc);
+            return (v5Doc, WasUpgraded: true);
+        }
+
+        if (version == 5)
+        {
+            var v5Doc = JsonSerializer.Deserialize<ChartDocumentV5>(json, _deserializerOptions)
+                        ?? throw new InvalidOperationException("Failed to deserialize V5 chart document.");
+
+            return (v5Doc, WasUpgraded: false);
         }
 
         throw new InvalidOperationException($"Unhandled document schema version: {version}.");

@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { TodoItem, TodoItemStatus } from '../../models/chart.model';
 import { ACTION_ICONS, STATUS_ICONS } from '../../constants/icons.constants';
 import { TaskMarkdownComponent } from '../task-markdown/task-markdown';
+import { formatRecurrenceSummary } from '../../utils/recurrence.utils';
 
 @Component({
   selector: 'app-todo-item',
@@ -73,20 +74,28 @@ export class TodoItemComponent {
   }
 
   get dueDateLabel(): string {
-    if (!this.item?.dueDate) return '';
-    const parts = this.item.dueDate.split('-').map(Number);
-    if (parts.length !== 3 || parts.some(isNaN)) return this.item.dueDate;
+    const dueDateStr = this.item?.dueDate?.date;
+    if (!dueDateStr) return '';
+    const parts = dueDateStr.split('-').map(Number);
+    if (parts.length !== 3 || parts.some(isNaN)) return dueDateStr;
     const date = new Date(parts[0], parts[1] - 1, parts[2]);
     return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
   }
 
   get dueDateClass(): string {
-    if (!this.item?.dueDate || !this.isActive) return '';
+    const dueDateStr = this.item?.dueDate?.date;
+    if (!dueDateStr || !this.isActive) return '';
     const now = new Date();
     const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-    if (this.item.dueDate < today) return 'due-overdue';
-    if (this.item.dueDate === today) return 'due-today';
+    if (dueDateStr < today) return 'due-overdue';
+    if (dueDateStr === today) return 'due-today';
     return '';
+  }
+
+  get recurrenceSummary(): string {
+    const recurrence = this.item?.dueDate?.recurrence;
+    if (!recurrence) return '';
+    return formatRecurrenceSummary(recurrence);
   }
 
   onCardClick(event: MouseEvent): void {

@@ -14,18 +14,19 @@ public class ChartDocumentMigrationPipelineTests
         _pipeline = new ChartDocumentMigrationPipeline(
             new V1ToV2ChartDocumentUpgrader(),
             new V2ToV3ChartDocumentUpgrader(),
-            new V3ToV4ChartDocumentUpgrader());
+            new V3ToV4ChartDocumentUpgrader(),
+            new V4ToV5ChartDocumentUpgrader());
     }
 
     [Test]
-    public void CurrentVersion_Is4()
+    public void CurrentVersion_Is5()
     {
         // Assert
-        _pipeline.CurrentVersion.Should().Be(4);
+        _pipeline.CurrentVersion.Should().Be(5);
     }
 
     [Test]
-    public void DeserializeAndUpgrade_LegacyUnversionedJson_UpgradesToV4AndSetsWasUpgradedTrue()
+    public void DeserializeAndUpgrade_LegacyUnversionedJson_UpgradesToV5AndSetsWasUpgradedTrue()
     {
         // Arrange - Unversioned JSON without schemaVersion or version field
         var chartId = Guid.NewGuid();
@@ -61,7 +62,7 @@ public class ChartDocumentMigrationPipelineTests
 
         // Assert
         wasUpgraded.Should().BeTrue();
-        document.SchemaVersion.Should().Be(4);
+        document.SchemaVersion.Should().Be(5);
         document.Id.Should().Be(chartId);
         document.Name.Should().Be("Legacy Unversioned Matrix");
         document.Quadrants.UrgentImportant.Should().ContainSingle();
@@ -76,7 +77,7 @@ public class ChartDocumentMigrationPipelineTests
     }
 
     [Test]
-    public void DeserializeAndUpgrade_ExplicitVersion1Json_UpgradesToV4AndSetsWasUpgradedTrue()
+    public void DeserializeAndUpgrade_ExplicitVersion1Json_UpgradesToV5AndSetsWasUpgradedTrue()
     {
         // Arrange
         var chartId = Guid.NewGuid();
@@ -102,14 +103,14 @@ public class ChartDocumentMigrationPipelineTests
 
         // Assert
         wasUpgraded.Should().BeTrue();
-        document.SchemaVersion.Should().Be(4);
+        document.SchemaVersion.Should().Be(5);
         document.Id.Should().Be(chartId);
         document.Name.Should().Be("Explicit V1 Chart");
         document.Quadrants.Inbox.Should().BeEmpty();
     }
 
     [Test]
-    public void DeserializeAndUpgrade_Version2Json_UpgradesToV4AndSetsWasUpgradedTrue()
+    public void DeserializeAndUpgrade_Version2Json_UpgradesToV5AndSetsWasUpgradedTrue()
     {
         // Arrange
         var chartId = Guid.NewGuid();
@@ -135,7 +136,7 @@ public class ChartDocumentMigrationPipelineTests
 
         // Assert
         wasUpgraded.Should().BeTrue();
-        document.SchemaVersion.Should().Be(4);
+        document.SchemaVersion.Should().Be(5);
         document.Id.Should().Be(chartId);
         document.Name.Should().Be("Modern V2 Chart");
         document.IsReadOnly.Should().BeTrue();
@@ -143,7 +144,7 @@ public class ChartDocumentMigrationPipelineTests
     }
 
     [Test]
-    public void DeserializeAndUpgrade_Version3Json_UpgradesToV4AndSetsWasUpgradedTrue()
+    public void DeserializeAndUpgrade_Version3Json_UpgradesToV5AndSetsWasUpgradedTrue()
     {
         // Arrange
         var chartId = Guid.NewGuid();
@@ -170,7 +171,7 @@ public class ChartDocumentMigrationPipelineTests
 
         // Assert
         wasUpgraded.Should().BeTrue();
-        document.SchemaVersion.Should().Be(4);
+        document.SchemaVersion.Should().Be(5);
         document.Id.Should().Be(chartId);
         document.Name.Should().Be("Modern V3 Chart");
         document.IsReadOnly.Should().BeTrue();
@@ -178,7 +179,7 @@ public class ChartDocumentMigrationPipelineTests
     }
 
     [Test]
-    public void DeserializeAndUpgrade_Version4Json_ReturnsV4AndSetsWasUpgradedFalse()
+    public void DeserializeAndUpgrade_Version4Json_UpgradesToV5AndSetsWasUpgradedTrue()
     {
         // Arrange
         var chartId = Guid.NewGuid();
@@ -217,13 +218,65 @@ public class ChartDocumentMigrationPipelineTests
         var (document, wasUpgraded) = _pipeline.DeserializeAndUpgrade(v4Json);
 
         // Assert
-        wasUpgraded.Should().BeFalse();
-        document.SchemaVersion.Should().Be(4);
+        wasUpgraded.Should().BeTrue();
+        document.SchemaVersion.Should().Be(5);
         document.Id.Should().Be(chartId);
         document.Name.Should().Be("Modern V4 Chart");
         document.Quadrants.UrgentImportant.Should().ContainSingle();
         document.Quadrants.UrgentImportant[0].Description.Should().Be("Task notes");
-        document.Quadrants.UrgentImportant[0].DueDate.Should().Be(new DateOnly(2026, 12, 31));
+        document.Quadrants.UrgentImportant[0].DueDate.Should().NotBeNull();
+        document.Quadrants.UrgentImportant[0].DueDate!.Date.Should().Be(new DateOnly(2026, 12, 31));
+        document.Quadrants.UrgentImportant[0].DueDate!.Recurrence.Should().BeNull();
+    }
+
+    [Test]
+    public void DeserializeAndUpgrade_Version5Json_ReturnsV5AndSetsWasUpgradedFalse()
+    {
+        // Arrange
+        var chartId = Guid.NewGuid();
+        var itemId = Guid.NewGuid();
+        var v5Json = $$"""
+        {
+            "schemaVersion": 5,
+            "id": "{{chartId}}",
+            "name": "Modern V5 Chart",
+            "createdAt": "2026-02-01T10:00:00Z",
+            "updatedAt": "2026-02-01T12:00:00Z",
+            "isReadOnly": false,
+            "quadrants": {
+                "urgentImportant": [
+                    {
+                        "id": "{{itemId}}",
+                        "createdAt": "2026-02-01T10:05:00Z",
+                        "updatedAt": null,
+                        "sortOrder": 0,
+                        "title": "V5 Task",
+                        "description": "Recurring task",
+                        "dueDate": { "date": "2026-12-31", "recurrence": { "pattern": "weekly", "interval": 2, "offset": null } },
+                        "status": "active",
+                        "isStarted": false
+                    }
+                ],
+                "importantNotUrgent": [],
+                "urgentNotImportant": [],
+                "notUrgentNotImportant": [],
+                "inbox": []
+            }
+        }
+        """;
+
+        // Act
+        var (document, wasUpgraded) = _pipeline.DeserializeAndUpgrade(v5Json);
+
+        // Assert
+        wasUpgraded.Should().BeFalse();
+        document.SchemaVersion.Should().Be(5);
+        document.Quadrants.UrgentImportant.Should().ContainSingle();
+        document.Quadrants.UrgentImportant[0].DueDate.Should().NotBeNull();
+        document.Quadrants.UrgentImportant[0].DueDate!.Date.Should().Be(new DateOnly(2026, 12, 31));
+        document.Quadrants.UrgentImportant[0].DueDate!.Recurrence.Should().NotBeNull();
+        document.Quadrants.UrgentImportant[0].DueDate!.Recurrence!.Pattern.Should().Be("weekly");
+        document.Quadrants.UrgentImportant[0].DueDate!.Recurrence!.Interval.Should().Be(2);
     }
 
     [Test]
@@ -277,13 +330,16 @@ public class ChartDocumentMigrationPipelineTests
     public void Constructor_WithNullUpgrader_ThrowsArgumentNullException()
     {
         // Act & Assert
-        var act1 = () => new ChartDocumentMigrationPipeline(null!, new V2ToV3ChartDocumentUpgrader(), new V3ToV4ChartDocumentUpgrader());
+        var act1 = () => new ChartDocumentMigrationPipeline(null!, new V2ToV3ChartDocumentUpgrader(), new V3ToV4ChartDocumentUpgrader(), new V4ToV5ChartDocumentUpgrader());
         act1.Should().Throw<ArgumentNullException>();
 
-        var act2 = () => new ChartDocumentMigrationPipeline(new V1ToV2ChartDocumentUpgrader(), null!, new V3ToV4ChartDocumentUpgrader());
+        var act2 = () => new ChartDocumentMigrationPipeline(new V1ToV2ChartDocumentUpgrader(), null!, new V3ToV4ChartDocumentUpgrader(), new V4ToV5ChartDocumentUpgrader());
         act2.Should().Throw<ArgumentNullException>();
 
-        var act3 = () => new ChartDocumentMigrationPipeline(new V1ToV2ChartDocumentUpgrader(), new V2ToV3ChartDocumentUpgrader(), null!);
+        var act3 = () => new ChartDocumentMigrationPipeline(new V1ToV2ChartDocumentUpgrader(), new V2ToV3ChartDocumentUpgrader(), null!, new V4ToV5ChartDocumentUpgrader());
         act3.Should().Throw<ArgumentNullException>();
+
+        var act4 = () => new ChartDocumentMigrationPipeline(new V1ToV2ChartDocumentUpgrader(), new V2ToV3ChartDocumentUpgrader(), new V3ToV4ChartDocumentUpgrader(), null!);
+        act4.Should().Throw<ArgumentNullException>();
     }
 }

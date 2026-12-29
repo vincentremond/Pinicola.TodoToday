@@ -8,6 +8,7 @@ import {
 } from '@angular/cdk/drag-drop';
 import {
   Chart,
+  DueDate,
   TodoItem,
   TodoItemStatus,
   QuadrantConfig,
@@ -39,7 +40,7 @@ export class EisenhowerBoard {
   @Output() updateItemStarted = new EventEmitter<{ itemId: string; isStarted: boolean }>();
   @Output() updateItemTitle = new EventEmitter<{ itemId: string; title: string }>();
   @Output() updateItemDescription = new EventEmitter<{ itemId: string; description: string }>();
-  @Output() updateItemDueDate = new EventEmitter<{ itemId: string; dueDate: string | null }>();
+  @Output() updateItemDueDate = new EventEmitter<{ itemId: string; dueDate: DueDate | null }>();
   @Output() deleteItem = new EventEmitter<string>();
   @Output() reorder = new EventEmitter<ReorderRequest>();
   @Output() sortQuadrant = new EventEmitter<QuadrantKey>();
@@ -160,7 +161,7 @@ export class EisenhowerBoard {
     this.updateItemDescription.emit({ itemId, description });
   }
 
-  onUpdateItemDueDate(itemId: string, dueDate: string | null): void {
+  onUpdateItemDueDate(itemId: string, dueDate: DueDate | null): void {
     this.updateItemDueDate.emit({ itemId, dueDate });
   }
 

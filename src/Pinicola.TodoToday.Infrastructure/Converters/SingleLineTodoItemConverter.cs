@@ -1,10 +1,10 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using Pinicola.TodoToday.Infrastructure.Documents.V4;
+using Pinicola.TodoToday.Infrastructure.Documents.V5;
 
 namespace Pinicola.TodoToday.Infrastructure.Converters;
 
-public class SingleLineTodoItemConverter : JsonConverter<TodoItemDocumentV4>
+public class SingleLineTodoItemConverter : JsonConverter<TodoItemDocumentV5>
 {
     private static readonly JsonSerializerOptions _compactOptions = new()
     {
@@ -13,12 +13,12 @@ public class SingleLineTodoItemConverter : JsonConverter<TodoItemDocumentV4>
         PropertyNameCaseInsensitive = true,
     };
 
-    public override TodoItemDocumentV4? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+    public override TodoItemDocumentV5? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
     {
-        return JsonSerializer.Deserialize<TodoItemDocumentV4>(ref reader, _compactOptions);
+        return JsonSerializer.Deserialize<TodoItemDocumentV5>(ref reader, _compactOptions);
     }
 
-    public override void Write(Utf8JsonWriter writer, TodoItemDocumentV4 value, JsonSerializerOptions options)
+    public override void Write(Utf8JsonWriter writer, TodoItemDocumentV5 value, JsonSerializerOptions options)
     {
         var json = JsonSerializer.Serialize(value, _compactOptions);
         if (options.WriteIndented)

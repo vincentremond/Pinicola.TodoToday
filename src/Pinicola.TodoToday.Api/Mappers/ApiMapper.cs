@@ -1,6 +1,7 @@
 using ApiModels = Pinicola.TodoToday.Api.Models;
 using DomainChartUseCases = Pinicola.TodoToday.Domain.UseCases.Charts;
 using DomainModels = Pinicola.TodoToday.Domain.Models;
+using DomainMonads = Pinicola.TodoToday.Domain.Models.Monads;
 using DomainTodoUseCases = Pinicola.TodoToday.Domain.UseCases.Todos;
 
 namespace Pinicola.TodoToday.Api.Mappers;
@@ -48,11 +49,91 @@ public static class ApiMapper
             SortOrder = item.SortOrder,
             Title = item.Title,
             Description = item.Description,
-            DueDate = item.DueDate,
+            DueDate = item.DueDate switch
+            {
+                DomainModels.DueDate due => due.ToApi(),
+                _ => null,
+            },
             Status = item.Status.ToApi(),
             IsStarted = item.IsStarted,
         };
     }
+
+    public static ApiModels.DueDate ToApi(this DomainModels.DueDate dueDate)
+    {
+        ArgumentNullException.ThrowIfNull(dueDate);
+
+        return new ApiModels.DueDate
+        {
+            Date = dueDate.Date,
+            Recurrence = dueDate.Recurrence switch
+            {
+                DomainModels.RecurrenceRule rule => rule.ToApi(),
+                _ => null,
+            },
+        };
+    }
+
+    public static DomainModels.DueDate ToDomain(this ApiModels.DueDate dueDate)
+    {
+        ArgumentNullException.ThrowIfNull(dueDate);
+
+        return new DomainModels.DueDate
+        {
+            Date = dueDate.Date,
+            Recurrence = dueDate.Recurrence is not null
+                ? dueDate.Recurrence.ToDomain()
+                : DomainMonads.None.Value,
+        };
+    }
+
+    public static ApiModels.RecurrenceRule ToApi(this DomainModels.RecurrenceRule rule)
+    {
+        ArgumentNullException.ThrowIfNull(rule);
+
+        return new ApiModels.RecurrenceRule
+        {
+            Pattern = rule.Pattern.ToApi(),
+            Interval = rule.Interval,
+            Offset = rule.Offset,
+        };
+    }
+
+    public static DomainModels.RecurrenceRule ToDomain(this ApiModels.RecurrenceRule rule)
+    {
+        ArgumentNullException.ThrowIfNull(rule);
+
+        return new DomainModels.RecurrenceRule
+        {
+            Pattern = rule.Pattern.ToDomain(),
+            Interval = rule.Interval,
+            Offset = rule.Offset,
+        };
+    }
+
+    public static ApiModels.RecurrencePattern ToApi(this DomainModels.RecurrencePattern pattern) => pattern switch
+    {
+        DomainModels.RecurrencePattern.Daily => ApiModels.RecurrencePattern.Daily,
+        DomainModels.RecurrencePattern.WorkingDays => ApiModels.RecurrencePattern.WorkingDays,
+        DomainModels.RecurrencePattern.Weekly => ApiModels.RecurrencePattern.Weekly,
+        DomainModels.RecurrencePattern.Monthly => ApiModels.RecurrencePattern.Monthly,
+        DomainModels.RecurrencePattern.MonthlyWorkingDayFromStart => ApiModels.RecurrencePattern.MonthlyWorkingDayFromStart,
+        DomainModels.RecurrencePattern.MonthlyWorkingDayBeforeEnd => ApiModels.RecurrencePattern.MonthlyWorkingDayBeforeEnd,
+        DomainModels.RecurrencePattern.Yearly => ApiModels.RecurrencePattern.Yearly,
+        _ => throw new ArgumentOutOfRangeException(nameof(pattern), pattern, null),
+    };
+
+    public static DomainModels.RecurrencePattern ToDomain(this ApiModels.RecurrencePattern pattern) => pattern switch
+    {
+        ApiModels.RecurrencePattern.Daily => DomainModels.RecurrencePattern.Daily,
+        ApiModels.RecurrencePattern.WorkingDays => DomainModels.RecurrencePattern.WorkingDays,
+        ApiModels.RecurrencePattern.Weekly => DomainModels.RecurrencePattern.Weekly,
+        ApiModels.RecurrencePattern.Monthly => DomainModels.RecurrencePattern.Monthly,
+        ApiModels.RecurrencePattern.MonthlyWorkingDayFromStart => DomainModels.RecurrencePattern.MonthlyWorkingDayFromStart,
+        ApiModels.RecurrencePattern.MonthlyWorkingDayBeforeEnd => DomainModels.RecurrencePattern.MonthlyWorkingDayBeforeEnd,
+        ApiModels.RecurrencePattern.Yearly => DomainModels.RecurrencePattern.Yearly,
+        _ => throw new ArgumentOutOfRangeException(nameof(pattern), pattern, null),
+    };
 
     public static ApiModels.TodoItemStatus ToApi(this DomainModels.TodoItemStatus status) => status switch
     {
@@ -100,7 +181,7 @@ public static class ApiMapper
         {
             Title = request.Title,
             Description = request.Description,
-            DueDate = request.DueDate,
+            DueDate = request.DueDate is not null ? request.DueDate.ToDomain() : DomainMonads.None.Value,
             Quadrant = request.Quadrant.ToDomain(),
         };
     }
@@ -113,7 +194,7 @@ public static class ApiMapper
         {
             Title = request.Title,
             Description = request.Description,
-            DueDate = request.DueDate,
+            DueDate = request.DueDate?.ToDomain(),
             ClearDueDate = request.ClearDueDate,
             Status = request.Status.HasValue ? request.Status.Value.ToDomain() : null,
             IsStarted = request.IsStarted,
