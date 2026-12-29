@@ -31,6 +31,12 @@
     border-color: rgba(34, 197, 94, 0.6);
   }
 
+  &.is-selected {
+    background: var(--bg-card-hover);
+    border-color: var(--border-accent);
+    box-shadow: 0 0 0 1px rgba(167, 139, 250, 0.35);
+  }
+
   // Status-specific styles
   &:not(.status-active) {
     padding: 5px 12px 5px 10px;
@@ -107,6 +113,43 @@
 .todo-title-wrapper {
   flex: 1;
   min-width: 0;
+}
+
+.todo-meta-indicators {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.meta-description-icon {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  line-height: 1;
+}
+
+.meta-due-badge {
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  padding: 1px 6px;
+  border-radius: 8px;
+  white-space: nowrap;
+  line-height: 1.3;
+
+  &.due-overdue {
+    background: rgba(239, 68, 68, 0.16);
+    border-color: rgba(239, 68, 68, 0.35);
+    color: #f87171;
+  }
+
+  &.due-today {
+    background: rgba(245, 158, 11, 0.16);
+    border-color: rgba(245, 158, 11, 0.35);
+    color: #fbbf24;
+  }
 }
 
 .check-btn {

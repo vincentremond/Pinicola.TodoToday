@@ -20,6 +20,8 @@ export class TodoItemComponent {
   @Input() accentColor = '#3b82f6';
   @Input() isReadOnly = false;
   @Input() isInbox = false;
+  @Input() isSelected = false;
+  @Output() selectItem = new EventEmitter<void>();
   @Output() updateStatus = new EventEmitter<TodoItemStatus>();
   @Output() updateTitle = new EventEmitter<string>();
   @Output() toggleStarted = new EventEmitter<void>();
@@ -64,6 +66,36 @@ export class TodoItemComponent {
 
   get isActive(): boolean {
     return (this.item?.status || '').toString().toLowerCase() === 'active';
+  }
+
+  get hasDescription(): boolean {
+    return !!(this.item?.description && this.item.description.trim().length > 0);
+  }
+
+  get dueDateLabel(): string {
+    if (!this.item?.dueDate) return '';
+    const parts = this.item.dueDate.split('-').map(Number);
+    if (parts.length !== 3 || parts.some(isNaN)) return this.item.dueDate;
+    const date = new Date(parts[0], parts[1] - 1, parts[2]);
+    return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  }
+
+  get dueDateClass(): string {
+    if (!this.item?.dueDate || !this.isActive) return '';
+    const now = new Date();
+    const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    if (this.item.dueDate < today) return 'due-overdue';
+    if (this.item.dueDate === today) return 'due-today';
+    return '';
+  }
+
+  onCardClick(event: MouseEvent): void {
+    if (this.isEditing) return;
+    const target = event.target as HTMLElement | null;
+    if (target?.closest('button, input, a')) {
+      return;
+    }
+    this.selectItem.emit();
   }
 
   startEdit(): void {

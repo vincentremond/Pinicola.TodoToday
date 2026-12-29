@@ -47,9 +47,15 @@ public class UpdateTodoItemUseCase(IChartStorageService storage) : IUpdateTodoIt
             newIsStarted = false;
         }
 
+        var newDueDate = request.ClearDueDate == true
+            ? null
+            : request.DueDate ?? item.DueDate;
+
         var updatedItem = item with
         {
             Title = request.Title ?? item.Title,
+            Description = request.Description ?? item.Description,
+            DueDate = newDueDate,
             Status = newStatus,
             IsStarted = newIsStarted,
             UpdatedAt = now,

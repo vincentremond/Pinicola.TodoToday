@@ -20,7 +20,10 @@ public class ChartStorageServiceAutoUpgradeTests
         Directory.CreateDirectory(_testDir);
         _service = new ChartStorageService(
             _testDir,
-            new ChartDocumentMigrationPipeline(new V1ToV2ChartDocumentUpgrader(), new V2ToV3ChartDocumentUpgrader()));
+            new ChartDocumentMigrationPipeline(
+                new V1ToV2ChartDocumentUpgrader(),
+                new V2ToV3ChartDocumentUpgrader(),
+                new V3ToV4ChartDocumentUpgrader()));
     }
 
     [TearDown]
@@ -33,7 +36,7 @@ public class ChartStorageServiceAutoUpgradeTests
     }
 
     [Test]
-    public async Task GetChartAsync_OutdatedUnversionedDocumentOnDisk_ReturnsUpgradedChartAndRewritesFileWithSchemaVersion3()
+    public async Task GetChartAsync_OutdatedUnversionedDocumentOnDisk_ReturnsUpgradedChartAndRewritesFileWithSchemaVersion4()
     {
         // Arrange - Write an unversioned legacy JSON directly to disk
         var chartId = Guid.NewGuid();
@@ -78,17 +81,19 @@ public class ChartStorageServiceAutoUpgradeTests
         var loadedItem = loaded.Quadrants.UrgentImportant[0];
         loadedItem.Id.Should().Be(itemId);
         loadedItem.Title.Should().Be("Legacy Item");
+        loadedItem.Description.Should().BeEmpty();
+        loadedItem.DueDate.Should().BeNull();
         loadedItem.Status.Should().Be(TodoItemStatus.Active);
         loadedItem.IsStarted.Should().BeTrue();
         loaded.Quadrants.Inbox.Should().BeEmpty();
 
-        // Assert - The file on disk was automatically upgraded to schemaVersion: 3
+        // Assert - The file on disk was automatically upgraded to schemaVersion: 4
         var upgradedDiskContent = await File.ReadAllTextAsync(filePath, _ct);
         using var jsonDoc = JsonDocument.Parse(upgradedDiskContent);
         var root = jsonDoc.RootElement;
 
         root.TryGetProperty("schemaVersion", out var schemaVersionProp).Should().BeTrue();
-        schemaVersionProp.GetInt32().Should().Be(3);
+        schemaVersionProp.GetInt32().Should().Be(4);
 
         // Subsequent call should read the upgraded file smoothly
         var secondLoad = await _service.GetChartAsync(chartId, _ct);
@@ -97,7 +102,7 @@ public class ChartStorageServiceAutoUpgradeTests
     }
 
     [Test]
-    public async Task ListChartsAsync_MultipleOutdatedDocumentsOnDisk_UpgradesAllFilesOnDiskToSchemaVersion3()
+    public async Task ListChartsAsync_MultipleOutdatedDocumentsOnDisk_UpgradesAllFilesOnDiskToSchemaVersion4()
     {
         // Arrange - Write 2 unversioned legacy charts directly to disk
         var id1 = Guid.NewGuid();
@@ -146,23 +151,23 @@ public class ChartStorageServiceAutoUpgradeTests
         // Assert - All charts returned
         charts.Should().HaveCount(2);
 
-        // Assert - Both files on disk have been upgraded to schemaVersion 3
+        // Assert - Both files on disk have been upgraded to schemaVersion 4
         var content1 = await File.ReadAllTextAsync(file1, _ct);
         var content2 = await File.ReadAllTextAsync(file2, _ct);
 
         using (var doc1 = JsonDocument.Parse(content1))
         {
-            doc1.RootElement.GetProperty("schemaVersion").GetInt32().Should().Be(3);
+            doc1.RootElement.GetProperty("schemaVersion").GetInt32().Should().Be(4);
         }
 
         using (var doc2 = JsonDocument.Parse(content2))
         {
-            doc2.RootElement.GetProperty("schemaVersion").GetInt32().Should().Be(3);
+            doc2.RootElement.GetProperty("schemaVersion").GetInt32().Should().Be(4);
         }
     }
 
     [Test]
-    public async Task SaveChartAsync_AlwaysWritesDocumentWithSchemaVersion3()
+    public async Task SaveChartAsync_AlwaysWritesDocumentWithSchemaVersion4()
     {
         // Arrange
         var now = DateTimeOffset.UtcNow;
@@ -192,6 +197,6 @@ public class ChartStorageServiceAutoUpgradeTests
 
         var diskContent = await File.ReadAllTextAsync(filePath, _ct);
         using var jsonDoc = JsonDocument.Parse(diskContent);
-        jsonDoc.RootElement.GetProperty("schemaVersion").GetInt32().Should().Be(3);
+        jsonDoc.RootElement.GetProperty("schemaVersion").GetInt32().Should().Be(4);
     }
 }

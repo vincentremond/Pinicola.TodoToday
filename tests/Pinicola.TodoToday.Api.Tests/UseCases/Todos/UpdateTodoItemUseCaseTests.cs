@@ -70,6 +70,8 @@ public class UpdateTodoItemUseCaseTests
         {
             Id = itemId,
             Title = "Old Title",
+            Description = "Old Description",
+            DueDate = null,
             Status = TodoItemStatus.Active,
             SortOrder = 0,
             CreatedAt = now,
@@ -97,6 +99,8 @@ public class UpdateTodoItemUseCaseTests
         var request = new UpdateTodoItemRequest
         {
             Title = "New Title",
+            Description = "Updated Description",
+            DueDate = new DateOnly(2026, 12, 31),
             Status = TodoItemStatus.Done,
         };
 
@@ -108,6 +112,8 @@ public class UpdateTodoItemUseCaseTests
         if (result is UpdateTodoItemResult.Success(var updated))
         {
             updated.Title.Should().Be("New Title");
+            updated.Description.Should().Be("Updated Description");
+            updated.DueDate.Should().Be(new DateOnly(2026, 12, 31));
             updated.Status.Should().Be(TodoItemStatus.Done);
             updated.IsStarted.Should().BeFalse();
         }
@@ -115,6 +121,8 @@ public class UpdateTodoItemUseCaseTests
         storageMock.Verify(
             s => s.SaveChartAsync(
                 It.Is<Chart>(c => c.Quadrants.UrgentImportant[0].Title == "New Title" &&
+                                  c.Quadrants.UrgentImportant[0].Description == "Updated Description" &&
+                                  c.Quadrants.UrgentImportant[0].DueDate == new DateOnly(2026, 12, 31) &&
                                   c.Quadrants.UrgentImportant[0].Status == TodoItemStatus.Done &&
                                   c.Quadrants.UrgentImportant[0].IsStarted == false),
                 CancellationToken.None
@@ -137,6 +145,8 @@ public class UpdateTodoItemUseCaseTests
         {
             Id = item1Id,
             Title = "First Task",
+            Description = string.Empty,
+            DueDate = null,
             Status = TodoItemStatus.Active,
             SortOrder = 0,
             CreatedAt = now,
@@ -147,6 +157,8 @@ public class UpdateTodoItemUseCaseTests
         {
             Id = item2Id,
             Title = "Second Task",
+            Description = string.Empty,
+            DueDate = null,
             Status = TodoItemStatus.Active,
             SortOrder = 1,
             CreatedAt = now,
@@ -187,5 +199,58 @@ public class UpdateTodoItemUseCaseTests
             ),
             Times.Once
         );
+    }
+
+    [Test]
+    public async Task ExecuteAsync_WhenClearDueDateIsTrue_ClearsExistingDueDate()
+    {
+        // Arrange
+        var storageMock = StrictMock.For<IChartStorageService>();
+        var sut = new UpdateTodoItemUseCase(storageMock.Object);
+        var chartId = Guid.NewGuid();
+        var itemId = Guid.NewGuid();
+        var now = DateTimeOffset.UtcNow;
+        var item = new TodoItem
+        {
+            Id = itemId,
+            Title = "Task with due date",
+            Description = "Notes",
+            DueDate = new DateOnly(2026, 12, 31),
+            Status = TodoItemStatus.Active,
+            SortOrder = 0,
+            CreatedAt = now,
+            UpdatedAt = now,
+            IsStarted = false,
+        };
+        var chart = new Chart
+        {
+            Id = chartId,
+            Name = "Test",
+            CreatedAt = now,
+            UpdatedAt = now,
+            IsReadOnly = false,
+            Quadrants = new Quadrants
+            {
+                UrgentImportant = ImmutableList.Create(item),
+                ImportantNotUrgent = ImmutableList<TodoItem>.Empty,
+                UrgentNotImportant = ImmutableList<TodoItem>.Empty,
+                NotUrgentNotImportant = ImmutableList<TodoItem>.Empty,
+                Inbox = ImmutableList<TodoItem>.Empty,
+            },
+        };
+        storageMock.Setup(s => s.GetChartAsync(chartId, CancellationToken.None)).ReturnsAsync(chart);
+        storageMock.Setup(s => s.SaveChartAsync(It.IsAny<Chart>(), CancellationToken.None)).ReturnsAsync((Chart c, CancellationToken _) => c);
+        var request = new UpdateTodoItemRequest { ClearDueDate = true };
+
+        // Act
+        var result = await sut.ExecuteAsync(chartId, itemId, request, CancellationToken.None);
+
+        // Assert
+        (result is UpdateTodoItemResult.Success).Should().BeTrue();
+        if (result is UpdateTodoItemResult.Success(var updated))
+        {
+            updated.DueDate.Should().BeNull();
+            updated.Description.Should().Be("Notes");
+        }
     }
 }

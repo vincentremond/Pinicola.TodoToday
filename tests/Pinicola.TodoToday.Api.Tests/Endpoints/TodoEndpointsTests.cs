@@ -140,6 +140,41 @@ public class TodoEndpointsTests
     }
 
     [Test]
+    public async Task UpdateTodoItem_ChangesDescriptionAndDueDate_AndCanClearDueDate()
+    {
+        // Arrange
+        var chart = await CreateTestChartAsync();
+        var createResponse = await _client.PostAsJsonAsync(
+            $"/api/charts/{chart.Id}/items",
+            new CreateTodoItemRequest { Title = "Task", Quadrant = QuadrantType.UrgentImportant });
+        var item = await createResponse.Content.ReadFromJsonAsync<TodoItem>();
+
+        // Act - Set description and due date
+        var updateResponse = await _client.PutAsJsonAsync(
+            $"/api/charts/{chart.Id}/items/{item!.Id}",
+            new { Description = "Detailed description", DueDate = "2026-12-31" });
+        updateResponse.EnsureSuccessStatusCode();
+        var updated = await updateResponse.Content.ReadFromJsonAsync<TodoItem>();
+
+        // Assert
+        updated.Should().NotBeNull();
+        updated!.Description.Should().Be("Detailed description");
+        updated.DueDate.Should().Be(new DateOnly(2026, 12, 31));
+
+        // Act - Clear due date
+        var clearResponse = await _client.PutAsJsonAsync(
+            $"/api/charts/{chart.Id}/items/{item.Id}",
+            new { ClearDueDate = true });
+        clearResponse.EnsureSuccessStatusCode();
+        var cleared = await clearResponse.Content.ReadFromJsonAsync<TodoItem>();
+
+        // Assert
+        cleared.Should().NotBeNull();
+        cleared!.Description.Should().Be("Detailed description");
+        cleared.DueDate.Should().BeNull();
+    }
+
+    [Test]
     public async Task DeleteTodoItem_RemovesItem()
     {
         // Arrange

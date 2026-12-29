@@ -510,6 +510,9 @@ export interface components {
         };
         CreateTodoItemRequest: {
             title: string | null;
+            description?: string | null;
+            /** Format: date */
+            dueDate?: string | null;
             quadrant: components["schemas"]["QuadrantType"];
         };
         ListChartsResult: {
@@ -546,6 +549,9 @@ export interface components {
             /** Format: int32 */
             sortOrder: number;
             title: string | null;
+            description: string | null;
+            /** Format: date */
+            dueDate: string | null;
             status: components["schemas"]["TodoItemStatus"];
             isStarted: boolean;
         };
@@ -556,6 +562,10 @@ export interface components {
         };
         UpdateTodoItemRequest: {
             title?: string | null;
+            description?: string | null;
+            /** Format: date */
+            dueDate?: string | null;
+            clearDueDate?: boolean | null;
             status?: components["schemas"]["TodoItemStatus"];
             isStarted?: boolean | null;
         };

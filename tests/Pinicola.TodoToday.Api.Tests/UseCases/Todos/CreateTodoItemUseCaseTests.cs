@@ -96,6 +96,8 @@ public class CreateTodoItemUseCaseTests
         var request = new CreateTodoItemRequest
         {
             Title = "Buy Milk",
+            Description = "2% organic milk",
+            DueDate = new DateOnly(2026, 12, 31),
             Quadrant = QuadrantType.UrgentImportant,
         };
 
@@ -107,6 +109,8 @@ public class CreateTodoItemUseCaseTests
         if (result is CreateTodoItemResult.Success(var item))
         {
             item.Title.Should().Be("Buy Milk");
+            item.Description.Should().Be("2% organic milk");
+            item.DueDate.Should().Be(new DateOnly(2026, 12, 31));
             item.Status.Should().Be(TodoItemStatus.Active);
         }
 
@@ -131,6 +135,8 @@ public class CreateTodoItemUseCaseTests
         {
             Id = Guid.NewGuid(),
             Title = "Active Task",
+            Description = string.Empty,
+            DueDate = null,
             Status = TodoItemStatus.Active,
             SortOrder = 0,
             CreatedAt = now,
@@ -141,6 +147,8 @@ public class CreateTodoItemUseCaseTests
         {
             Id = Guid.NewGuid(),
             Title = "Postponed Task",
+            Description = string.Empty,
+            DueDate = null,
             Status = TodoItemStatus.Postponed,
             SortOrder = 1,
             CreatedAt = now,

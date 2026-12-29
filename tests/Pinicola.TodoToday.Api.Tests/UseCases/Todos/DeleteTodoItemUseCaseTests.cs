@@ -70,6 +70,8 @@ public class DeleteTodoItemUseCaseTests
         {
             Id = itemId,
             Title = "To Delete",
+            Description = string.Empty,
+            DueDate = null,
             Status = TodoItemStatus.Active,
             SortOrder = 0,
             CreatedAt = now,

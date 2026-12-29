@@ -13,6 +13,7 @@ describe('TodoItemComponent', () => {
     id: 'item-1',
     title: 'Test Task',
     description: '',
+    dueDate: null,
     status: TodoItemStatus.Active,
     isStarted: false,
     sortOrder: 0,
@@ -145,5 +146,29 @@ describe('TodoItemComponent', () => {
 
     link.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
     expect(component.isEditing).toBe(false);
+  });
+
+  it('should emit selectItem when clicking the card body but not when clicking action buttons', () => {
+    const selectSpy = vi.spyOn(component.selectItem, 'emit');
+
+    const titleEl = fixture.nativeElement.querySelector('.todo-title') as HTMLElement;
+    titleEl.click();
+    expect(selectSpy).toHaveBeenCalledTimes(1);
+
+    const checkBtn = fixture.nativeElement.querySelector('.check-btn') as HTMLButtonElement;
+    checkBtn.click();
+    expect(selectSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('should show description and due date indicators when set', () => {
+    fixture.componentRef.setInput('item', {
+      ...mockItem,
+      description: 'Detailed notes',
+      dueDate: '2026-12-31',
+    });
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.meta-description-icon')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.meta-due-badge')).not.toBeNull();
   });
 });

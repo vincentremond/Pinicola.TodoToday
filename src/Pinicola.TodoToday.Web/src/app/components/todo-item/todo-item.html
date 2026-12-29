@@ -2,6 +2,8 @@
   class="todo-card"
   [class]="statusClass"
   [class.is-started]="item.isStarted"
+  [class.is-selected]="isSelected"
+  (click)="onCardClick($event)"
   (mouseenter)="showActions = true"
   (mouseleave)="showActions = false"
 >
@@ -54,6 +56,27 @@
         </div>
       }
     </div>
+
+    <!-- Property indicators -->
+    @if (!isEditing && (hasDescription || item.dueDate)) {
+      <div class="todo-meta-indicators">
+        @if (hasDescription) {
+          <span class="meta-description-icon" title="Has description" aria-label="Has description">
+            {{ ACTION_ICONS.DESCRIPTION }}
+          </span>
+        }
+        @if (item.dueDate) {
+          <span
+            class="meta-due-badge"
+            [class]="dueDateClass"
+            [title]="'Due: ' + item.dueDate"
+            [attr.aria-label]="'Due ' + item.dueDate"
+          >
+            {{ dueDateLabel }}
+          </span>
+        }
+      </div>
+    }
 
     <!-- Action buttons on the right -->
     @if (!isReadOnly) {

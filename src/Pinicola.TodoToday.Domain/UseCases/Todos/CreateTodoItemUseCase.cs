@@ -43,6 +43,8 @@ public class CreateTodoItemUseCase(IChartStorageService storage) : ICreateTodoIt
         {
             Id = Guid.NewGuid(),
             Title = request.Title,
+            Description = request.Description ?? string.Empty,
+            DueDate = request.DueDate,
             Status = TodoItemStatus.Active,
             SortOrder = quadrantList.Count,
             CreatedAt = now,

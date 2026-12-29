@@ -11,6 +11,7 @@ public static class InfrastructureServiceCollectionExtensions
     {
         services.AddSingleton<V1ToV2ChartDocumentUpgrader>();
         services.AddSingleton<V2ToV3ChartDocumentUpgrader>();
+        services.AddSingleton<V3ToV4ChartDocumentUpgrader>();
         services.AddSingleton<IChartDocumentMigrationPipeline, ChartDocumentMigrationPipeline>();
         services.AddSingleton<IChartStorageService, ChartStorageService>();
         return services;

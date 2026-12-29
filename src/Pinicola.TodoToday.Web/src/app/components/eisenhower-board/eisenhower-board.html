@@ -17,19 +17,48 @@
           *ngTemplateOutlet="quadrantTemplate; context: { $implicit: quadrantConfigs[3] }"
         />
       </div>
-      <div class="inbox-column" [class.is-folded]="isFolded(quadrantConfigs[4].key)">
-        <ng-container
-          *ngTemplateOutlet="
-            quadrantTemplate;
-            context: { $implicit: quadrantConfigs[4], layoutOverride: 'vertical' }
-          "
-        />
+      <div
+        class="inbox-column"
+        [class.is-folded]="!selectedItemContext && isFolded(quadrantConfigs[4].key)"
+      >
+        @if (selectedItemContext; as selected) {
+          <app-task-details
+            [item]="selected.item"
+            [quadrantConfig]="selected.config"
+            [isReadOnly]="isReadOnly || chart.isReadOnly"
+            layoutMode="grid"
+            (closeDetails)="onCloseDetails()"
+            (updateTitle)="onUpdateItemTitle(selected.item.id, $event)"
+            (updateDescription)="onUpdateItemDescription(selected.item.id, $event)"
+            (updateDueDate)="onUpdateItemDueDate(selected.item.id, $event)"
+          />
+        } @else {
+          <ng-container
+            *ngTemplateOutlet="
+              quadrantTemplate;
+              context: { $implicit: quadrantConfigs[4], layoutOverride: 'vertical' }
+            "
+          />
+        }
       </div>
     </div>
   } @else {
     <div class="board-grid layout-vertical">
       @for (config of quadrantConfigs; track config.key) {
-        <ng-container *ngTemplateOutlet="quadrantTemplate; context: { $implicit: config }" />
+        @if (config.key === quadrantConfigs[4].key && selectedItemContext; as selected) {
+          <app-task-details
+            [item]="selected.item"
+            [quadrantConfig]="selected.config"
+            [isReadOnly]="isReadOnly || chart.isReadOnly"
+            layoutMode="vertical"
+            (closeDetails)="onCloseDetails()"
+            (updateTitle)="onUpdateItemTitle(selected.item.id, $event)"
+            (updateDescription)="onUpdateItemDescription(selected.item.id, $event)"
+            (updateDueDate)="onUpdateItemDueDate(selected.item.id, $event)"
+          />
+        } @else {
+          <ng-container *ngTemplateOutlet="quadrantTemplate; context: { $implicit: config }" />
+        }
       }
     </div>
   }
@@ -46,6 +75,8 @@
     [isReadOnly]="isReadOnly || chart.isReadOnly"
     [isFolded]="isFolded(config.key)"
     [layoutMode]="layoutOverride || layoutMode"
+    [selectedItemId]="selectedItemId"
+    (selectItem)="onSelectItem($event)"
     (toggleFold)="onToggleFold(config.key)"
     (isAddingChange)="onIsAddingChange(config.key, $event)"
     (navigateTab)="onNavigateTab(config.key, $event)"

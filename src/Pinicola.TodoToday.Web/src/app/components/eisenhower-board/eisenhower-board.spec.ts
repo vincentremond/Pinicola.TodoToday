@@ -12,6 +12,7 @@ describe('EisenhowerBoard', () => {
     id: 'item-1',
     title: 'Urgent Task',
     description: '',
+    dueDate: null,
     status: TodoItemStatus.Active,
     isStarted: false,
     sortOrder: 0,
@@ -23,6 +24,7 @@ describe('EisenhowerBoard', () => {
     id: 'item-2',
     title: 'Task 2',
     description: '',
+    dueDate: null,
     status: TodoItemStatus.Active,
     isStarted: false,
     sortOrder: 1,
@@ -80,6 +82,20 @@ describe('EisenhowerBoard', () => {
     const inboxHeader = inboxColumn.querySelector('#quadrant-header-inbox');
     expect(inboxHeader).toBeTruthy();
     expect(inboxHeader.textContent).toContain('Inbox');
+  });
+
+  it('should render task details panel in place of Inbox when an item is selected', () => {
+    fixture.componentRef.setInput('selectedItemId', 'item-1');
+    fixture.detectChanges();
+
+    const inboxColumn = fixture.nativeElement.querySelector('.inbox-column');
+    expect(inboxColumn.querySelector('#quadrant-header-inbox')).toBeNull();
+    expect(inboxColumn.querySelector('app-task-details')).not.toBeNull();
+
+    const closeSpy = vi.spyOn(component.selectItem, 'emit');
+    const closeBtn: HTMLButtonElement = inboxColumn.querySelector('#btn-close-task-details');
+    closeBtn.click();
+    expect(closeSpy).toHaveBeenCalledWith(null);
   });
 
   it('should emit addItem event', () => {

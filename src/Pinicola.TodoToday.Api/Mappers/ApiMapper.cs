@@ -47,6 +47,8 @@ public static class ApiMapper
             UpdatedAt = item.UpdatedAt,
             SortOrder = item.SortOrder,
             Title = item.Title,
+            Description = item.Description,
+            DueDate = item.DueDate,
             Status = item.Status.ToApi(),
             IsStarted = item.IsStarted,
         };
@@ -97,6 +99,8 @@ public static class ApiMapper
         return new DomainTodoUseCases.CreateTodoItemRequest
         {
             Title = request.Title,
+            Description = request.Description,
+            DueDate = request.DueDate,
             Quadrant = request.Quadrant.ToDomain(),
         };
     }
@@ -108,6 +112,9 @@ public static class ApiMapper
         return new DomainTodoUseCases.UpdateTodoItemRequest
         {
             Title = request.Title,
+            Description = request.Description,
+            DueDate = request.DueDate,
+            ClearDueDate = request.ClearDueDate,
             Status = request.Status.HasValue ? request.Status.Value.ToDomain() : null,
             IsStarted = request.IsStarted,
         };

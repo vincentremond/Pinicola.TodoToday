@@ -49,6 +49,7 @@ export class App implements OnInit {
   searchQuery: string = '';
   isSearchVisible: boolean = false;
   filterActiveOnly: boolean = false;
+  selectedItemId: string | null = null;
 
   isReviewOpen: boolean = false;
   reviewMode: ReviewMode = 'status';
@@ -99,6 +100,8 @@ export class App implements OnInit {
       }
     } else if (event.key === 'Escape' && this.isSearchVisible) {
       this.closeSearch();
+    } else if (event.key === 'Escape' && this.selectedItemId) {
+      this.selectedItemId = null;
     }
   }
 
@@ -285,6 +288,7 @@ export class App implements OnInit {
 
   selectChart(id: string): void {
     this.isReviewOpen = false;
+    this.selectedItemId = null;
     this.fetchChart(id, true);
   }
 
@@ -393,6 +397,10 @@ export class App implements OnInit {
       });
   }
 
+  onSelectItem(itemId: string | null): void {
+    this.selectedItemId = itemId;
+  }
+
   updateItemTitle(event: { itemId: string; title: string }): void {
     if (!this.activeChart) return;
     this.api
@@ -405,8 +413,32 @@ export class App implements OnInit {
       });
   }
 
+  updateItemDescription(event: { itemId: string; description: string }): void {
+    if (!this.activeChart) return;
+    this.api
+      .updateTodoItem(this.activeChart.id, event.itemId, {
+        description: event.description,
+      })
+      .subscribe({
+        next: () => this.refreshActiveChart(),
+        error: (err) => console.error('Failed to update item description:', err),
+      });
+  }
+
+  updateItemDueDate(event: { itemId: string; dueDate: string | null }): void {
+    if (!this.activeChart) return;
+    const payload = event.dueDate === null ? { clearDueDate: true } : { dueDate: event.dueDate };
+    this.api.updateTodoItem(this.activeChart.id, event.itemId, payload).subscribe({
+      next: () => this.refreshActiveChart(),
+      error: (err) => console.error('Failed to update item due date:', err),
+    });
+  }
+
   deleteItem(itemId: string): void {
     if (!this.activeChart) return;
+    if (this.selectedItemId === itemId) {
+      this.selectedItemId = null;
+    }
     this.api.deleteTodoItem(this.activeChart.id, itemId).subscribe({
       next: () => this.refreshActiveChart(),
       error: (err) => console.error('Failed to delete item:', err),

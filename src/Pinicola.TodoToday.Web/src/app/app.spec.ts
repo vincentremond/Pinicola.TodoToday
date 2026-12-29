@@ -142,6 +142,7 @@ describe('App Component', () => {
       id: 'i1',
       title: 'Item 1',
       description: '',
+      dueDate: null,
       status: TodoItemStatus.Active,
       isStarted: false,
       sortOrder: 0,
@@ -164,6 +165,7 @@ describe('App Component', () => {
       id: 'i1',
       title: 'Item 1',
       description: '',
+      dueDate: null,
       status: TodoItemStatus.Done,
       isStarted: false,
       sortOrder: 0,
@@ -181,6 +183,21 @@ describe('App Component', () => {
     component.updateItemTitle({ itemId: 'i1', title: 'Updated' });
     expect(apiServiceMock.updateTodoItem).toHaveBeenCalledWith('1', 'i1', {
       title: 'Updated',
+    });
+
+    component.updateItemDescription({ itemId: 'i1', description: 'Some notes' });
+    expect(apiServiceMock.updateTodoItem).toHaveBeenCalledWith('1', 'i1', {
+      description: 'Some notes',
+    });
+
+    component.updateItemDueDate({ itemId: 'i1', dueDate: '2026-12-31' });
+    expect(apiServiceMock.updateTodoItem).toHaveBeenCalledWith('1', 'i1', {
+      dueDate: '2026-12-31',
+    });
+
+    component.updateItemDueDate({ itemId: 'i1', dueDate: null });
+    expect(apiServiceMock.updateTodoItem).toHaveBeenCalledWith('1', 'i1', {
+      clearDueDate: true,
     });
   });
 
@@ -239,6 +256,7 @@ describe('App Component', () => {
       id: 'active-1',
       title: 'Review Me',
       description: '',
+      dueDate: null,
       status: TodoItemStatus.Active,
       isStarted: false,
       sortOrder: 0,
@@ -249,6 +267,7 @@ describe('App Component', () => {
       id: 'done-1',
       title: 'Already Done',
       description: '',
+      dueDate: null,
       status: TodoItemStatus.Done,
       isStarted: false,
       sortOrder: 1,
@@ -304,6 +323,7 @@ describe('App Component', () => {
       id: 'active-1',
       title: 'Review Quadrant',
       description: '',
+      dueDate: null,
       status: TodoItemStatus.Active,
       isStarted: false,
       sortOrder: 0,
@@ -366,6 +386,7 @@ describe('App Component', () => {
       id: 'a-1',
       title: 'Task 1',
       description: '',
+      dueDate: null,
       status: TodoItemStatus.Active,
       isStarted: false,
       sortOrder: 0,
@@ -376,6 +397,7 @@ describe('App Component', () => {
       id: 'a-2',
       title: 'Task 2',
       description: '',
+      dueDate: null,
       status: TodoItemStatus.Active,
       isStarted: false,
       sortOrder: 1,
@@ -386,6 +408,7 @@ describe('App Component', () => {
       id: 'd-1',
       title: 'Done Task',
       description: '',
+      dueDate: null,
       status: TodoItemStatus.Done,
       isStarted: false,
       sortOrder: 2,

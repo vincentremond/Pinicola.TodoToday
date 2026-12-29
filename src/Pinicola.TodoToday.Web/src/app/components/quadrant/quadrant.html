@@ -78,6 +78,8 @@
           [accentColor]="config.accentColor"
           [isReadOnly]="isReadOnly"
           [isInbox]="isInbox"
+          [isSelected]="selectedItemId === item.id"
+          (selectItem)="onSelectItem(item)"
           (updateStatus)="onUpdateStatus(item.id, $event)"
           (updateTitle)="onUpdateTitle(item.id, $event)"
           (toggleStarted)="onToggleStarted(item)"

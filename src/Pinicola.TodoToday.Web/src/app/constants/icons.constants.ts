@@ -15,6 +15,9 @@ export const ACTION_ICONS = {
   REVIEW_STATUS: '\u{f19a5}', // nf-cod-compass_active
   REVIEW_QUADRANTS: '\u{f004c}', // nf-md-arrow_expand_all
   REVIEW_SORT: '\u{f04ba}', // nf-md-sort
+  DESCRIPTION: '\u{f0219}', // nf-md-file_document_outline
+  DUE_DATE: '\u{f00ed}', // nf-md-calendar_month
+  BACK: '\u{f004d}', // nf-md-arrow_left
 } as const;
 
 export const STATUS_ICONS = {

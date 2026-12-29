@@ -38,10 +38,12 @@ export class Quadrant implements OnChanges {
   @Input() isReadOnly = false;
   @Input() isFolded = false;
   @Input() layoutMode: 'grid' | 'vertical' = 'grid';
+  @Input() selectedItemId: string | null = null;
   @Output() isAddingChange = new EventEmitter<boolean>();
   @Output() navigateTab = new EventEmitter<{ forward: boolean }>();
   @Output() dropped = new EventEmitter<CdkDragDrop<TodoItem[]>>();
   @Output() addItem = new EventEmitter<string>();
+  @Output() selectItem = new EventEmitter<TodoItem>();
   @Output() updateItemStatus = new EventEmitter<{ itemId: string; status: TodoItemStatus }>();
   @Output() updateItemStarted = new EventEmitter<{ itemId: string; isStarted: boolean }>();
   @Output() updateItemTitle = new EventEmitter<{ itemId: string; title: string }>();
@@ -100,7 +102,11 @@ export class Quadrant implements OnChanges {
     const results = this.items || [];
     if (this.searchQuery) {
       const lowerQuery = this.searchQuery.toLowerCase();
-      return results.filter((item) => item.title.toLowerCase().includes(lowerQuery));
+      return results.filter(
+        (item) =>
+          item.title.toLowerCase().includes(lowerQuery) ||
+          (item.description || '').toLowerCase().includes(lowerQuery),
+      );
     }
     if (this.filterActiveOnly) {
       return results.filter((item) => (item.status || '').toString().toLowerCase() === 'active');
@@ -213,5 +219,9 @@ export class Quadrant implements OnChanges {
 
   onMoveItemToBottom(item: TodoItem): void {
     this.moveItemToBottom.emit(item);
+  }
+
+  onSelectItem(item: TodoItem): void {
+    this.selectItem.emit(item);
   }
 }

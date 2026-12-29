@@ -46,6 +46,8 @@ public class ReorderTodoItemsUseCaseTests
         {
             Id = item1Id,
             Title = "Item 1",
+            Description = string.Empty,
+            DueDate = null,
             Status = TodoItemStatus.Active,
             SortOrder = 0,
             CreatedAt = now,
@@ -56,6 +58,8 @@ public class ReorderTodoItemsUseCaseTests
         {
             Id = item2Id,
             Title = "Item 2",
+            Description = string.Empty,
+            DueDate = null,
             Status = TodoItemStatus.Active,
             SortOrder = 1,
             CreatedAt = now,

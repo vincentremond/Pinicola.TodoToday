@@ -1,23 +1,23 @@
 using Pinicola.TodoToday.Domain.Models;
-using Pinicola.TodoToday.Infrastructure.Documents.V3;
+using Pinicola.TodoToday.Infrastructure.Documents.V4;
 
 namespace Pinicola.TodoToday.Infrastructure.Mappers;
 
 public static class ChartDocumentMapper
 {
-    public static ChartDocumentV3 ToDocument(this Chart chart)
+    public static ChartDocumentV4 ToDocument(this Chart chart)
     {
         ArgumentNullException.ThrowIfNull(chart);
 
-        return new ChartDocumentV3
+        return new ChartDocumentV4
         {
-            SchemaVersion = ChartDocumentV3.Version,
+            SchemaVersion = ChartDocumentV4.Version,
             Id = chart.Id,
             Name = chart.Name,
             CreatedAt = chart.CreatedAt,
             UpdatedAt = chart.UpdatedAt,
             IsReadOnly = chart.IsReadOnly,
-            Quadrants = new QuadrantsDocumentV3
+            Quadrants = new QuadrantsDocumentV4
             {
                 UrgentImportant = chart.Quadrants.UrgentImportant.ConvertAll(ToDocumentItem),
                 ImportantNotUrgent = chart.Quadrants.ImportantNotUrgent.ConvertAll(ToDocumentItem),
@@ -28,7 +28,7 @@ public static class ChartDocumentMapper
         };
     }
 
-    public static Chart ToDomain(this ChartDocumentV3 document)
+    public static Chart ToDomain(this ChartDocumentV4 document)
     {
         ArgumentNullException.ThrowIfNull(document);
 
@@ -50,17 +50,19 @@ public static class ChartDocumentMapper
         };
     }
 
-    public static TodoItemDocumentV3 ToDocumentItem(this TodoItem item)
+    public static TodoItemDocumentV4 ToDocumentItem(this TodoItem item)
     {
         ArgumentNullException.ThrowIfNull(item);
 
-        return new TodoItemDocumentV3
+        return new TodoItemDocumentV4
         {
             Id = item.Id,
             CreatedAt = item.CreatedAt,
             UpdatedAt = item.UpdatedAt,
             SortOrder = item.SortOrder,
             Title = item.Title,
+            Description = item.Description,
+            DueDate = item.DueDate,
             Status = item.Status switch
             {
                 TodoItemStatus.Active => "active",
@@ -73,7 +75,7 @@ public static class ChartDocumentMapper
         };
     }
 
-    public static TodoItem ToDomainItem(this TodoItemDocumentV3 item)
+    public static TodoItem ToDomainItem(this TodoItemDocumentV4 item)
     {
         ArgumentNullException.ThrowIfNull(item);
 
@@ -84,6 +86,8 @@ public static class ChartDocumentMapper
             UpdatedAt = item.UpdatedAt,
             SortOrder = item.SortOrder,
             Title = item.Title,
+            Description = item.Description,
+            DueDate = item.DueDate,
             Status = item.Status?.Trim().ToLowerInvariant() switch
             {
                 "active" => TodoItemStatus.Active,

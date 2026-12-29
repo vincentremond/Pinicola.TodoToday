@@ -106,6 +106,8 @@ public class MoveTodoItemUseCaseTests
         {
             Id = itemId,
             Title = "Task to move",
+            Description = string.Empty,
+            DueDate = null,
             Status = TodoItemStatus.Active,
             SortOrder = 0,
             CreatedAt = now,

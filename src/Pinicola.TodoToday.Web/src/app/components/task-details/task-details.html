@@ -1,0 +1,107 @@
+<div
+  class="task-details"
+  [style.--accent]="quadrantConfig.accentColor"
+  [style.--accent-rgb]="quadrantConfig.accentColorRgb"
+>
+  <!-- Header -->
+  <div class="details-header">
+    <div class="details-title-row">
+      <span class="details-icon">{{ quadrantConfig.icon }}</span>
+      <div class="details-titles">
+        <h2 class="details-label">Properties</h2>
+        <span class="details-quadrant-badge">{{ quadrantConfig.label }}</span>
+      </div>
+      <button
+        type="button"
+        class="btn-close-details"
+        id="btn-close-task-details"
+        (click)="onClose()"
+        title="Back to Inbox"
+        aria-label="Close task properties and return to Inbox"
+      >
+        {{ ACTION_ICONS.CANCEL }}
+      </button>
+    </div>
+  </div>
+
+  <!-- Body -->
+  <div class="details-body">
+    <!-- Title -->
+    <div class="detail-field">
+      <label class="field-label" for="task-details-title">Title</label>
+      <input
+        id="task-details-title"
+        type="text"
+        class="field-input"
+        [(ngModel)]="editTitle"
+        [disabled]="isReadOnly"
+        (blur)="saveTitle()"
+        (keydown)="onTitleKeydown($event)"
+        placeholder="Task title"
+      />
+    </div>
+
+    <!-- Due Date -->
+    <div class="detail-field">
+      <div class="field-label-row">
+        <label class="field-label" for="task-details-due-date">
+          <span class="field-icon">{{ ACTION_ICONS.DUE_DATE }}</span>
+          Due date
+        </label>
+        @if (dueDateState) {
+          <span class="due-state-badge" [class]="'state-' + dueDateState">
+            {{ dueDateStateLabel }}
+          </span>
+        }
+      </div>
+      <div class="due-date-row">
+        <input
+          id="task-details-due-date"
+          type="date"
+          class="field-input due-date-input"
+          [ngModel]="editDueDate"
+          (ngModelChange)="onDueDateChange($event)"
+          [disabled]="isReadOnly"
+          aria-label="Task due date"
+        />
+        @if (editDueDate && !isReadOnly) {
+          <button
+            type="button"
+            class="btn-clear-date"
+            id="btn-clear-due-date"
+            (click)="clearDueDate()"
+            title="Clear due date"
+            aria-label="Clear due date"
+          >
+            {{ ACTION_ICONS.CANCEL }}
+          </button>
+        }
+      </div>
+    </div>
+
+    <!-- Description -->
+    <div class="detail-field detail-field-grow">
+      <label class="field-label" for="task-details-description">
+        <span class="field-icon">{{ ACTION_ICONS.DESCRIPTION }}</span>
+        Description
+      </label>
+      <textarea
+        id="task-details-description"
+        class="field-textarea"
+        [(ngModel)]="editDescription"
+        [disabled]="isReadOnly"
+        (blur)="saveDescription()"
+        (keydown)="onDescriptionKeydown($event)"
+        placeholder="Add notes or details..."
+      ></textarea>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="details-footer">
+    <button type="button" class="btn-back-inbox" id="btn-back-to-inbox" (click)="onClose()">
+      <span class="back-icon">{{ ACTION_ICONS.BACK }}</span>
+      <span>Back to Inbox</span>
+    </button>
+  </div>
+</div>

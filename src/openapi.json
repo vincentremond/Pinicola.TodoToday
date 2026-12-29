@@ -530,6 +530,15 @@
             "type": "string",
             "nullable": true
           },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "dueDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
           "quadrant": {
             "$ref": "#/components/schemas/QuadrantType"
           }
@@ -680,6 +689,8 @@
       "TodoItem": {
         "required": [
           "createdAt",
+          "description",
+          "dueDate",
           "id",
           "isStarted",
           "sortOrder",
@@ -708,6 +719,15 @@
           },
           "title": {
             "type": "string",
+            "nullable": true
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "dueDate": {
+            "type": "string",
+            "format": "date",
             "nullable": true
           },
           "status": {
@@ -746,6 +766,19 @@
         "properties": {
           "title": {
             "type": "string",
+            "nullable": true
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "dueDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "clearDueDate": {
+            "type": "boolean",
             "nullable": true
           },
           "status": {

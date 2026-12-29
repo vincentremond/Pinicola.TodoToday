@@ -10,17 +10,19 @@ import {
   Chart,
   TodoItem,
   TodoItemStatus,
+  QuadrantConfig,
   QuadrantKey,
   QuadrantType,
   QUADRANT_CONFIGS,
   ReorderRequest,
 } from '../../models/chart.model';
 import { Quadrant } from '../quadrant/quadrant';
+import { TaskDetailsComponent } from '../task-details/task-details';
 
 @Component({
   selector: 'app-eisenhower-board',
   standalone: true,
-  imports: [DragDropModule, Quadrant, NgTemplateOutlet],
+  imports: [DragDropModule, Quadrant, TaskDetailsComponent, NgTemplateOutlet],
   templateUrl: './eisenhower-board.html',
   styleUrl: './eisenhower-board.scss',
 })
@@ -30,10 +32,14 @@ export class EisenhowerBoard {
   @Input() searchQuery = '';
   @Input() filterActiveOnly = false;
   @Input() isReadOnly = false;
+  @Input() selectedItemId: string | null = null;
+  @Output() selectItem = new EventEmitter<string | null>();
   @Output() addItem = new EventEmitter<{ quadrant: QuadrantKey; title: string }>();
   @Output() updateItemStatus = new EventEmitter<{ itemId: string; status: TodoItemStatus }>();
   @Output() updateItemStarted = new EventEmitter<{ itemId: string; isStarted: boolean }>();
   @Output() updateItemTitle = new EventEmitter<{ itemId: string; title: string }>();
+  @Output() updateItemDescription = new EventEmitter<{ itemId: string; description: string }>();
+  @Output() updateItemDueDate = new EventEmitter<{ itemId: string; dueDate: string | null }>();
   @Output() deleteItem = new EventEmitter<string>();
   @Output() reorder = new EventEmitter<ReorderRequest>();
   @Output() sortQuadrant = new EventEmitter<QuadrantKey>();
@@ -126,8 +132,36 @@ export class EisenhowerBoard {
     this.updateItemStarted.emit({ itemId, isStarted });
   }
 
+  get selectedItemContext(): { item: TodoItem; config: QuadrantConfig } | null {
+    if (!this.selectedItemId || !this.chart?.quadrants) return null;
+    for (const config of this.quadrantConfigs) {
+      const items = this.chart.quadrants[config.key] ?? [];
+      const found = items.find((i) => i.id === this.selectedItemId);
+      if (found) {
+        return { item: found, config };
+      }
+    }
+    return null;
+  }
+
+  onSelectItem(item: TodoItem): void {
+    this.selectItem.emit(item.id);
+  }
+
+  onCloseDetails(): void {
+    this.selectItem.emit(null);
+  }
+
   onUpdateItemTitle(itemId: string, title: string): void {
     this.updateItemTitle.emit({ itemId, title });
+  }
+
+  onUpdateItemDescription(itemId: string, description: string): void {
+    this.updateItemDescription.emit({ itemId, description });
+  }
+
+  onUpdateItemDueDate(itemId: string, dueDate: string | null): void {
+    this.updateItemDueDate.emit({ itemId, dueDate });
   }
 
   onDeleteItem(itemId: string): void {

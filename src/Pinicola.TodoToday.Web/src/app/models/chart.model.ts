@@ -19,6 +19,7 @@ export interface TodoItem {
   id: string;
   title: string;
   description: string;
+  dueDate: string | null;
   status: TodoItemStatus;
   isStarted: boolean;
   sortOrder: number;
@@ -60,12 +61,15 @@ export interface CreateChartRequest {
 export interface CreateTodoItemRequest {
   title: string;
   description?: string;
+  dueDate?: string | null;
   quadrant: QuadrantKey;
 }
 
 export interface UpdateTodoItemRequest {
   title?: string;
   description?: string;
+  dueDate?: string | null;
+  clearDueDate?: boolean;
   status?: TodoItemStatus;
   isStarted?: boolean;
 }
