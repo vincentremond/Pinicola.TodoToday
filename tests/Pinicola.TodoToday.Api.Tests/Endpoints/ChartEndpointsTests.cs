@@ -1,4 +1,5 @@
 using System.Net;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Pinicola.TodoToday.Api.Models;
@@ -175,6 +176,42 @@ public class ChartEndpointsTests
         // Assert
         result.Should().NotBeNull();
         result.Charts.Should().HaveCount(2);
+    }
+
+    [Test]
+    public async Task CreateChart_WhitespaceName_ReturnsValidationProblem()
+    {
+        // Arrange
+        var requestPayload = new { Name = "   " };
+
+        // Act
+        var response = await _client.PostAsJsonAsync("/api/charts", requestPayload);
+        var problem = await response.Content.ReadFromJsonAsync<ValidationProblemDetails>();
+
+        // Assert
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        problem.Should().NotBeNull();
+        problem!.Errors.Should().ContainKey("Name");
+    }
+
+    [Test]
+    public async Task UpdateChart_WhitespaceName_ReturnsValidationProblem()
+    {
+        // Arrange
+        var createResponse = await _client.PostAsJsonAsync("/api/charts", new { Name = "Original" });
+        var created = await createResponse.Content.ReadFromJsonAsync<Chart>();
+
+        // Act
+        var updateResponse = await _client.PutAsJsonAsync(
+            $"/api/charts/{created!.Id}",
+            new { Name = "" }
+        );
+        var problem = await updateResponse.Content.ReadFromJsonAsync<ValidationProblemDetails>();
+
+        // Assert
+        updateResponse.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        problem.Should().NotBeNull();
+        problem!.Errors.Should().ContainKey("Name");
     }
 
     [Test]

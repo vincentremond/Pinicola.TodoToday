@@ -1,9 +1,9 @@
 using System.Collections.Concurrent;
-using System.Drawing;
+using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Text;
-using System.Windows.Forms;
 using Microsoft.Extensions.Hosting;
+using Serilog;
 using Serilog.Core;
 using Serilog.Events;
 using Serilog.Formatting;
@@ -175,6 +175,12 @@ internal sealed class SystemTrayService(IHostApplicationLifetime appLifetime) : 
             toggleItem.Text = GetToggleMenuText();
         };
 
+        var openLogsFolderItem = new ToolStripMenuItem("Open Logs Folder");
+        openLogsFolderItem.Click += (_, _) =>
+        {
+            OpenLogsFolder();
+        };
+
         var exitItem = new ToolStripMenuItem("Exit");
         exitItem.Click += (_, _) =>
         {
@@ -182,6 +188,7 @@ internal sealed class SystemTrayService(IHostApplicationLifetime appLifetime) : 
         };
 
         contextMenu.Items.Add(toggleItem);
+        contextMenu.Items.Add(openLogsFolderItem);
         contextMenu.Items.Add(new ToolStripSeparator());
         contextMenu.Items.Add(exitItem);
 
@@ -212,6 +219,29 @@ internal sealed class SystemTrayService(IHostApplicationLifetime appLifetime) : 
     }
 
     private string GetToggleMenuText() => _isConsoleVisible ? "Hide Console" : "Show Console";
+
+    private static void OpenLogsFolder()
+    {
+        var logsFolder = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "Pinicola.TodoToday",
+            "logs"
+        );
+
+        try
+        {
+            Directory.CreateDirectory(logsFolder);
+            Process.Start(new ProcessStartInfo
+            {
+                FileName = logsFolder,
+                UseShellExecute = true,
+            });
+        }
+        catch (Exception ex)
+        {
+            Log.Error(ex, "Failed to open logs folder at {LogsFolder}", logsFolder);
+        }
+    }
 
     private void ToggleConsoleVisibility()
     {

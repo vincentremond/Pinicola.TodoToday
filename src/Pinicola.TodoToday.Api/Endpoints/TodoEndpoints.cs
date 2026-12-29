@@ -1,6 +1,10 @@
+using Microsoft.AspNetCore.Http.HttpResults;
+using Pinicola.LinqValiMapper;
+using Pinicola.LinqValiMapper.AspNetCore;
 using Pinicola.TodoToday.Api.Mappers;
 using Pinicola.TodoToday.Domain.UseCases.Todos;
 using ApiModels = Pinicola.TodoToday.Api.Models;
+using DomainTodoUseCases = Pinicola.TodoToday.Domain.UseCases.Todos;
 
 namespace Pinicola.TodoToday.Api.Endpoints;
 
@@ -34,96 +38,79 @@ public static class TodoEndpoints
             .Produces(StatusCodes.Status404NotFound);
     }
 
-    private static async Task<IResult> CreateTodoItem(
+    private static ValueTask<Results<IResult, ValidationProblem>> CreateTodoItem(
         Guid chartId,
         ApiModels.CreateTodoItemRequest request,
+        IValiMapper<ApiModels.CreateTodoItemRequest, DomainTodoUseCases.CreateTodoItemRequest> mapper,
         ICreateTodoItemUseCase useCase,
         CancellationToken ct
-    )
-    {
-        var result = await useCase.ExecuteAsync(chartId, request.ToDomain(), ct);
-        return result switch
+    ) => mapper.ValiMap(request, ct).ToResult(async domainRequest => await useCase.ExecuteAsync(chartId, domainRequest, ct) switch
         {
             CreateTodoItemResult.ChartNotFound => Results.NotFound(),
             CreateTodoItemResult.ChartIsReadOnly => Results.UnprocessableEntity("Chart is read-only"),
             CreateTodoItemResult.InvalidQuadrant => Results.BadRequest($"Invalid quadrant: {request.Quadrant}"),
             CreateTodoItemResult.Success s => Results.Created($"/api/charts/{chartId}/items/{s.Item.Id}", s.Item.ToApi()),
-            null => Results.InternalServerError(),
-        };
-    }
+        }
+    );
 
-    private static async Task<IResult> UpdateTodoItem(
+    private static ValueTask<Results<IResult, ValidationProblem>> UpdateTodoItem(
         Guid chartId,
         Guid itemId,
         ApiModels.UpdateTodoItemRequest request,
+        IValiMapper<ApiModels.UpdateTodoItemRequest, DomainTodoUseCases.UpdateTodoItemRequest> mapper,
         IUpdateTodoItemUseCase useCase,
         CancellationToken ct
-    )
-    {
-        var result = await useCase.ExecuteAsync(chartId, itemId, request.ToDomain(), ct);
-        return result switch
+    ) => mapper.ValiMap(request, ct).ToResult(async domainRequest => await useCase.ExecuteAsync(chartId, itemId, domainRequest, ct) switch
         {
             UpdateTodoItemResult.Success s => Results.Ok(s.Item.ToApi()),
             UpdateTodoItemResult.ChartNotFound => Results.NotFound(),
             UpdateTodoItemResult.ChartIsReadOnly => Results.UnprocessableEntity("Chart is read-only"),
             UpdateTodoItemResult.ItemNotFound => Results.NotFound(),
-            null => Results.InternalServerError(),
-        };
-    }
+        }
+    );
 
     private static async Task<IResult> DeleteTodoItem(
         Guid chartId,
         Guid itemId,
         IDeleteTodoItemUseCase useCase,
         CancellationToken ct
-    )
+    ) => await useCase.ExecuteAsync(chartId, itemId, ct) switch
     {
-        var result = await useCase.ExecuteAsync(chartId, itemId, ct);
-        return result switch
-        {
-            DeleteTodoItemResult.Success => Results.NoContent(),
-            DeleteTodoItemResult.ChartNotFound => Results.NotFound(),
-            DeleteTodoItemResult.ChartIsReadOnly => Results.UnprocessableEntity("Chart is read-only"),
-            DeleteTodoItemResult.ItemNotFound => Results.NotFound(),
-            null => Results.InternalServerError(),
-        };
-    }
+        DeleteTodoItemResult.Success => Results.NoContent(),
+        DeleteTodoItemResult.ChartNotFound => Results.NotFound(),
+        DeleteTodoItemResult.ChartIsReadOnly => Results.UnprocessableEntity("Chart is read-only"),
+        DeleteTodoItemResult.ItemNotFound => Results.NotFound(),
+    };
 
-    private static async Task<IResult> MoveTodoItem(
+    private static ValueTask<Results<IResult, ValidationProblem>> MoveTodoItem(
         Guid chartId,
         Guid itemId,
         ApiModels.MoveTodoItemRequest request,
+        IValiMapper<ApiModels.MoveTodoItemRequest, DomainTodoUseCases.MoveTodoItemRequest> mapper,
         IMoveTodoItemUseCase useCase,
         CancellationToken ct
-    )
-    {
-        var result = await useCase.ExecuteAsync(chartId, itemId, request.ToDomain(), ct);
-        return result switch
+    ) => mapper.ValiMap(request, ct).ToResult(async domainRequest => await useCase.ExecuteAsync(chartId, itemId, domainRequest, ct) switch
         {
             MoveTodoItemResult.ChartNotFound => Results.NotFound(),
             MoveTodoItemResult.ItemNotFound => Results.NotFound(),
             MoveTodoItemResult.InvalidQuadrant => Results.BadRequest($"Invalid quadrant: {request.TargetQuadrant}"),
             MoveTodoItemResult.Success s => Results.Ok(s.Chart.ToApi()),
-            null => Results.InternalServerError(),
-        };
-    }
+        }
+    );
 
-    private static async Task<IResult> ReorderItems(
+    private static ValueTask<Results<IResult, ValidationProblem>> ReorderItems(
         Guid chartId,
         ApiModels.ReorderTodoItemsRequest request,
+        IValiMapper<ApiModels.ReorderTodoItemsRequest, DomainTodoUseCases.ReorderTodoItemsRequest> mapper,
         IReorderTodoItemsUseCase useCase,
         CancellationToken ct
-    )
-    {
-        var result = await useCase.ExecuteAsync(chartId, request.ToDomain(), ct);
-        return result switch
+    ) => mapper.ValiMap(request, ct).ToResult(async domainRequest => await useCase.ExecuteAsync(chartId, domainRequest, ct) switch
         {
             ReorderTodoItemsResult.Success s => Results.Ok(s.Chart.ToApi()),
             ReorderTodoItemsResult.ChartNotFound => Results.NotFound(),
             ReorderTodoItemsResult.ChartIsReadOnly => Results.UnprocessableEntity("Chart is read-only"),
             ReorderTodoItemsResult.InvalidQuadrant => Results.BadRequest("Invalid quadrant"),
             ReorderTodoItemsResult.InvalidOrder => Results.BadRequest("Invalid order"),
-            null => Results.InternalServerError(),
-        };
-    }
+        }
+    );
 }

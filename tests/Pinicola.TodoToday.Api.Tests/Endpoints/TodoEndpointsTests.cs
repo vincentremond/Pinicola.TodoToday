@@ -1,4 +1,5 @@
 using System.Net;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Pinicola.TodoToday.Api.Models;
@@ -242,5 +243,78 @@ public class TodoEndpointsTests
         result.Quadrants.UrgentImportant[0].Title.Should().Be("Task 2");
         result.Quadrants.ImportantNotUrgent.Should().ContainSingle();
         result.Quadrants.ImportantNotUrgent[0].Title.Should().Be("Task 1");
+    }
+
+    [Test]
+    public async Task CreateTodoItem_WhitespaceTitleAndInvalidRecurrence_ReturnsValidationProblem()
+    {
+        // Arrange
+        var chart = await CreateTestChartAsync();
+        var request = new
+        {
+            Title = "   ",
+            Quadrant = "urgentImportant",
+            DueDate = new
+            {
+                Date = "2026-12-31",
+                Recurrence = new { Pattern = "weekly", Interval = 0, Offset = (int?)null },
+            },
+        };
+
+        // Act
+        var response = await _client.PostAsJsonAsync($"/api/charts/{chart.Id}/items", request);
+        var problem = await response.Content.ReadFromJsonAsync<ValidationProblemDetails>();
+
+        // Assert
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        problem.Should().NotBeNull();
+        problem!.Errors.Should().ContainKey("Title");
+        problem.Errors.Should().ContainKey("DueDate.Recurrence.Interval");
+    }
+
+    [Test]
+    public async Task MoveTodoItem_NegativeTargetIndex_ReturnsValidationProblem()
+    {
+        // Arrange
+        var chart = await CreateTestChartAsync();
+        var createResponse = await _client.PostAsJsonAsync(
+            $"/api/charts/{chart.Id}/items",
+            new CreateTodoItemRequest { Title = "Task", Quadrant = QuadrantType.UrgentImportant });
+        var item = await createResponse.Content.ReadFromJsonAsync<TodoItem>();
+
+        // Act
+        var response = await _client.PutAsJsonAsync(
+            $"/api/charts/{chart.Id}/items/{item!.Id}/move",
+            new { TargetQuadrant = "inbox", TargetIndex = -1 });
+        var problem = await response.Content.ReadFromJsonAsync<ValidationProblemDetails>();
+
+        // Assert
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        problem.Should().NotBeNull();
+        problem!.Errors.Should().ContainKey("TargetIndex");
+    }
+
+    [Test]
+    public async Task ReorderItems_EmptyGuidInQuadrant_ReturnsValidationProblem()
+    {
+        // Arrange
+        var chart = await CreateTestChartAsync();
+        var reorderPayload = new
+        {
+            UrgentImportant = new[] { Guid.Empty },
+            ImportantNotUrgent = Array.Empty<Guid>(),
+            UrgentNotImportant = Array.Empty<Guid>(),
+            NotUrgentNotImportant = Array.Empty<Guid>(),
+            Inbox = Array.Empty<Guid>(),
+        };
+
+        // Act
+        var response = await _client.PutAsJsonAsync($"/api/charts/{chart.Id}/reorder", reorderPayload);
+        var problem = await response.Content.ReadFromJsonAsync<ValidationProblemDetails>();
+
+        // Assert
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        problem.Should().NotBeNull();
+        problem!.Errors.Should().ContainKey("UrgentImportant[0]");
     }
 }

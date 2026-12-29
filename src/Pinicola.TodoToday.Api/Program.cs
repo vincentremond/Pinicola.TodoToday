@@ -2,22 +2,29 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Pinicola.TodoToday.Api.Endpoints;
 using Pinicola.TodoToday.Api.Extensions;
+using Pinicola.TodoToday.Api.Mappers;
 using Pinicola.TodoToday.Domain.UseCases;
 using Pinicola.TodoToday.Infrastructure;
 using Serilog;
+using Serilog.Formatting.Compact;
 
 var filteredArgs = args.Where(a => a != "--generate-openapi").ToArray();
 var builder = WebApplication.CreateBuilder(filteredArgs);
 builder.AddServiceDefaults();
 
 var logPath = builder.Configuration["Serilog:FilePath"]
-    ?? Path.Combine(builder.Environment.ContentRootPath, "logs", "api-.log");
+    ?? Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+        "Pinicola.TodoToday",
+        "logs",
+        "api-.jsonl");
 
 Log.Logger = new LoggerConfiguration()
     .ReadFrom.Configuration(builder.Configuration)
     .Enrich.FromLogContext()
     .WriteTo.Console()
     .WriteTo.File(
+        formatter: new CompactJsonFormatter(),
         path: logPath,
         rollingInterval: RollingInterval.Day,
         retainedFileCountLimit: 7,
@@ -33,9 +40,10 @@ builder.Services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.CamelCase));
 });
 
-// Register services & use cases
+// Register services, mappers & use cases
 builder.Services.AddInfrastructure();
 builder.Services.AddUseCases();
+builder.Services.AddApiMappers();
 
 // Swagger / OpenAPI
 builder.Services.AddEndpointsApiExplorer();

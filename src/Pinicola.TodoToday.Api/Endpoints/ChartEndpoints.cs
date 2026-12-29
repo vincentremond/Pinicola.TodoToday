@@ -1,6 +1,10 @@
+using Microsoft.AspNetCore.Http.HttpResults;
+using Pinicola.LinqValiMapper;
+using Pinicola.LinqValiMapper.AspNetCore;
 using Pinicola.TodoToday.Api.Mappers;
 using Pinicola.TodoToday.Domain.UseCases.Charts;
 using ApiModels = Pinicola.TodoToday.Api.Models;
+using DomainChartUseCases = Pinicola.TodoToday.Domain.UseCases.Charts;
 
 namespace Pinicola.TodoToday.Api.Endpoints;
 
@@ -34,58 +38,52 @@ public static class ChartEndpoints
     }
 
     private static async Task<IResult> ListCharts(IListChartsUseCase useCase, CancellationToken ct)
-    {
-        var result = await useCase.ExecuteAsync(ct);
-        return Results.Ok(result);
-    }
+        => Results.Ok(await useCase.ExecuteAsync(ct));
 
     private static async Task<IResult> GetChart(Guid id, IGetChartUseCase useCase, CancellationToken ct)
-    {
-        return await useCase.ExecuteAsync(id, ct) switch
+        => await useCase.ExecuteAsync(id, ct) switch
         {
             GetChartResult.Success s => Results.Ok(s.Chart.ToApi()),
             GetChartResult.NotFound => Results.NotFound(),
-            null => Results.InternalServerError(),
         };
-    }
 
-    private static async Task<IResult> CreateChart(ApiModels.CreateChartRequest request, ICreateChartUseCase useCase, CancellationToken ct)
-    {
-        var chart = await useCase.ExecuteAsync(request.ToDomain(), ct);
-        return Results.Created($"/api/charts/{chart.Id}", chart.ToApi());
-    }
+    private static ValueTask<Results<IResult, ValidationProblem>> CreateChart(
+        ApiModels.CreateChartRequest request,
+        IValiMapper<ApiModels.CreateChartRequest, DomainChartUseCases.CreateChartRequest> mapper,
+        ICreateChartUseCase useCase,
+        CancellationToken ct
+    ) => mapper.ValiMap(request, ct).ToResult(async domainRequest =>
+        {
+            var chart = await useCase.ExecuteAsync(domainRequest, ct);
+            return Results.Created($"/api/charts/{chart.Id}", chart.ToApi());
+        }
+    );
 
-    private static async Task<IResult> UpdateChart(Guid id, ApiModels.UpdateChartRequest request, IUpdateChartUseCase useCase, CancellationToken ct)
-    {
-        var result = await useCase.ExecuteAsync(id, request.ToDomain(), ct);
-        return result switch
+    private static ValueTask<Results<IResult, ValidationProblem>> UpdateChart(
+        Guid id,
+        ApiModels.UpdateChartRequest request,
+        IValiMapper<ApiModels.UpdateChartRequest, DomainChartUseCases.UpdateChartRequest> mapper,
+        IUpdateChartUseCase useCase,
+        CancellationToken ct
+    ) => mapper.ValiMap(request, ct).ToResult(async domainRequest => await useCase.ExecuteAsync(id, domainRequest, ct) switch
         {
             UpdateChartResult.Success s => Results.Ok(s.Chart.ToApi()),
             UpdateChartResult.NotFound => Results.NotFound(),
             UpdateChartResult.ChartIsReadOnly => Results.UnprocessableEntity("Chart is read-only"),
-            null => Results.InternalServerError(),
-        };
-    }
+        }
+    );
 
     private static async Task<IResult> DeleteChart(Guid id, IDeleteChartUseCase useCase, CancellationToken ct)
-    {
-        var result = await useCase.ExecuteAsync(id, ct);
-        return result switch
+        => await useCase.ExecuteAsync(id, ct) switch
         {
             DeleteChartResult.Success => Results.NoContent(),
             DeleteChartResult.NotFound => Results.NotFound(),
-            null => Results.InternalServerError(),
         };
-    }
 
     private static async Task<IResult> RolloverChart(Guid id, IRolloverChartUseCase useCase, CancellationToken ct)
-    {
-        var result = await useCase.ExecuteAsync(id, ct);
-        return result switch
+        => await useCase.ExecuteAsync(id, ct) switch
         {
             RolloverChartResult.Success s => Results.Ok(s.NewChart.ToApi()),
             RolloverChartResult.NotFound => Results.NotFound(),
-            null => Results.InternalServerError(),
         };
-    }
 }

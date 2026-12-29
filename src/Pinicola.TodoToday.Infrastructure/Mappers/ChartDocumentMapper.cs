@@ -66,7 +66,7 @@ public static class ChartDocumentMapper
             DueDate = item.DueDate switch
             {
                 DueDate due => ToDocumentDueDate(due),
-                _ => null,
+                None => null,
             },
             Status = item.Status switch
             {
@@ -113,7 +113,7 @@ public static class ChartDocumentMapper
             Recurrence = dueDate.Recurrence switch
             {
                 RecurrenceRule rule => ToDocumentRecurrence(rule),
-                _ => null,
+                None => null,
             },
         };
     }

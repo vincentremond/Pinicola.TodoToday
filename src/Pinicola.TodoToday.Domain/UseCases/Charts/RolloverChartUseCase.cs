@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using Pinicola.TodoToday.Domain.Models;
+using Pinicola.TodoToday.Domain.Models.Monads;
 using Pinicola.TodoToday.Domain.Services;
 
 namespace Pinicola.TodoToday.Domain.UseCases.Charts;
@@ -40,7 +41,8 @@ public class RolloverChartUseCase(IChartStorageService storage) : IRolloverChart
                         CreatedAt = now,
                         UpdatedAt = now,
                     },
-                    _ => null,
+                    DueDate { Recurrence: None } => null,
+                    None => null,
                 })
                 .Where(i => i is not null)
                 .Select(i => i!);

@@ -96,7 +96,7 @@ public class UpdateTodoItemUseCase(IChartStorageService storage) : IUpdateTodoIt
             QuadrantType.UrgentNotImportant => quadrants with { UrgentNotImportant = items.ToImmutableList() },
             QuadrantType.NotUrgentNotImportant => quadrants with { NotUrgentNotImportant = items.ToImmutableList() },
             QuadrantType.Inbox => quadrants with { Inbox = items.ToImmutableList() },
-            _ => quadrants,
+            _ => throw new ArgumentOutOfRangeException(nameof(quadrant), quadrant, null),
         };
 
     private static (TodoItem? item, QuadrantType? quadrantKey) FindItem(Quadrants quadrants, Guid itemId)
