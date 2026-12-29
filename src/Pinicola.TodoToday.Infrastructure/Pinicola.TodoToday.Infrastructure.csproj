@@ -5,7 +5,17 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>15</LangVersion>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <WeaverConfiguration>
+      <Weavers>
+        <NullGuard Mode="NullableReferenceTypes" IncludeDebugAssert="false" />
+      </Weavers>
+    </WeaverConfiguration>
   </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Fody" PrivateAssets="all" />
+    <PackageReference Include="NullGuard.Fody" PrivateAssets="all" />
+  </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\Pinicola.TodoToday.Domain\Pinicola.TodoToday.Domain.csproj" />

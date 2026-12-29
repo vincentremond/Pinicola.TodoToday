@@ -14,7 +14,7 @@ public class OptionValiMapper<TIn, TResult>(
         CancellationToken cancellationToken
     ) =>
         source is null
-            ? ValueTask.FromResult<ValiMapResult<Option<TResult>>>(new Mapped<Option<TResult>>(None.Value, string.Empty))
+            ? ValiMapResult.Mapped<Option<TResult>>(None.Value)
             : from mapped in mapper.ValiMap(source, cancellationToken)
               select (Option<TResult>)mapped;
 }

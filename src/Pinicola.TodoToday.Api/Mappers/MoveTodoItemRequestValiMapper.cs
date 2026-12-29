@@ -14,17 +14,12 @@ public class MoveTodoItemRequestValiMapper(
     public ValueTask<ValiMapResult<DomainTodoUseCases.MoveTodoItemRequest>> ValiMap(
         ApiModels.MoveTodoItemRequest source,
         CancellationToken cancellationToken
-    )
-    {
-        ArgumentNullException.ThrowIfNull(source);
-
-        return
-            from targetQuadrant in source.TargetQuadrant.IsDefined().ValiMap(quadrantMapper, cancellationToken)
-            from targetIndex in source.TargetIndex.NonNegative()
-            select new DomainTodoUseCases.MoveTodoItemRequest
-            {
-                TargetQuadrant = targetQuadrant,
-                TargetIndex = targetIndex,
-            };
-    }
+    ) =>
+        from targetQuadrant in source.TargetQuadrant.IsDefined().ValiMap(quadrantMapper, cancellationToken)
+        from targetIndex in source.TargetIndex.NonNegative()
+        select new DomainTodoUseCases.MoveTodoItemRequest
+        {
+            TargetQuadrant = targetQuadrant,
+            TargetIndex = targetIndex,
+        };
 }

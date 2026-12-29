@@ -27,8 +27,6 @@ public class ChartStorageService : IChartStorageService
         IConfiguration configuration,
         IChartDocumentMigrationPipeline migrationPipeline)
     {
-        ArgumentNullException.ThrowIfNull(configuration);
-        ArgumentNullException.ThrowIfNull(migrationPipeline);
         _storagePath = configuration["Storage:Path"]
                        ?? throw new InvalidOperationException("Storage:Path not configured");
         _migrationPipeline = migrationPipeline;
@@ -45,7 +43,6 @@ public class ChartStorageService : IChartStorageService
         IChartDocumentMigrationPipeline migrationPipeline)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(storagePath);
-        ArgumentNullException.ThrowIfNull(migrationPipeline);
         _storagePath = storagePath;
         _migrationPipeline = migrationPipeline;
 

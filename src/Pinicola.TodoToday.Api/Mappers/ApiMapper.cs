@@ -8,8 +8,6 @@ public static class ApiMapper
 {
     public static ApiModels.Chart ToApi(this DomainModels.Chart chart)
     {
-        ArgumentNullException.ThrowIfNull(chart);
-
         return new ApiModels.Chart
         {
             Id = chart.Id,
@@ -23,8 +21,6 @@ public static class ApiMapper
 
     public static ApiModels.Quadrants ToApi(this DomainModels.Quadrants quadrants)
     {
-        ArgumentNullException.ThrowIfNull(quadrants);
-
         return new ApiModels.Quadrants
         {
             UrgentImportant = quadrants.UrgentImportant.ConvertAll(ToApi),
@@ -37,8 +33,6 @@ public static class ApiMapper
 
     public static ApiModels.TodoItem ToApi(this DomainModels.TodoItem item)
     {
-        ArgumentNullException.ThrowIfNull(item);
-
         return new ApiModels.TodoItem
         {
             Id = item.Id,
@@ -59,8 +53,6 @@ public static class ApiMapper
 
     public static ApiModels.DueDate ToApi(this DomainModels.DueDate dueDate)
     {
-        ArgumentNullException.ThrowIfNull(dueDate);
-
         return new ApiModels.DueDate
         {
             Date = dueDate.Date,
@@ -74,8 +66,6 @@ public static class ApiMapper
 
     public static ApiModels.RecurrenceRule ToApi(this DomainModels.RecurrenceRule rule)
     {
-        ArgumentNullException.ThrowIfNull(rule);
-
         return new ApiModels.RecurrenceRule
         {
             Pattern = rule.Pattern.ToApi(),

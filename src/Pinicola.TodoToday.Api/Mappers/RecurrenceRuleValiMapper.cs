@@ -13,19 +13,14 @@ public class RecurrenceRuleValiMapper(
     public ValueTask<ValiMapResult<DomainModels.RecurrenceRule>> ValiMap(
         ApiModels.RecurrenceRule source,
         CancellationToken cancellationToken
-    )
-    {
-        ArgumentNullException.ThrowIfNull(source);
-
-        return
-            from pattern in source.Pattern.IsDefined().ValiMap(patternMapper, cancellationToken)
-            from interval in source.Interval.Positive()
-            from offset in source.Offset.MayBeNull(o => o.Positive())
-            select new DomainModels.RecurrenceRule
-            {
-                Pattern = pattern,
-                Interval = interval,
-                Offset = offset,
-            };
-    }
+    ) =>
+        from pattern in source.Pattern.IsDefined().ValiMap(patternMapper, cancellationToken)
+        from interval in source.Interval.Positive()
+        from offset in source.Offset.MayBeNull(o => o.Positive())
+        select new DomainModels.RecurrenceRule
+        {
+            Pattern = pattern,
+            Interval = interval,
+            Offset = offset,
+        };
 }

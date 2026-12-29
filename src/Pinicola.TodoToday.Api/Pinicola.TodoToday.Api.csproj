@@ -8,10 +8,17 @@
     <OpenApiGenerateDocuments>true</OpenApiGenerateDocuments>
     <ApplicationIcon>..\Pinicola.TodoToday.Web\public\favicon.ico</ApplicationIcon>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <WeaverConfiguration>
+      <Weavers>
+        <NullGuard Mode="NullableReferenceTypes" IncludeDebugAssert="false" />
+      </Weavers>
+    </WeaverConfiguration>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="Fody" PrivateAssets="all" />
     <PackageReference Include="Microsoft.Extensions.Http.Resilience" />
     <PackageReference Include="Microsoft.Extensions.ServiceDiscovery" />
+    <PackageReference Include="NullGuard.Fody" PrivateAssets="all" />
     <PackageReference Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" />
     <PackageReference Include="OpenTelemetry.Extensions.Hosting" />
     <PackageReference Include="OpenTelemetry.Instrumentation.AspNetCore" />
@@ -19,6 +26,7 @@
     <PackageReference Include="OpenTelemetry.Instrumentation.Runtime" />
     <PackageReference Include="Pinicola.LinqValiMapper" />
     <PackageReference Include="Pinicola.LinqValiMapper.AspNetCore" />
+    <PackageReference Include="Pinicola.LinqValiMapper.DependencyInjection" />
     <PackageReference Include="Serilog.AspNetCore" />
     <PackageReference Include="Swashbuckle.AspNetCore" />
   </ItemGroup>

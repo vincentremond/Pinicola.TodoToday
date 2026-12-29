@@ -15,25 +15,20 @@ public class UpdateTodoItemRequestValiMapper(
     public ValueTask<ValiMapResult<DomainTodoUseCases.UpdateTodoItemRequest>> ValiMap(
         ApiModels.UpdateTodoItemRequest source,
         CancellationToken cancellationToken
-    )
-    {
-        ArgumentNullException.ThrowIfNull(source);
-
-        return
-            from title in source.Title.MayBeNull(t => t.NotWhiteSpace())
-            from description in source.Description.MayBeNull()
-            from dueDate in source.DueDate.MayBeNull(dueDateMapper, cancellationToken)
-            from clearDueDate in source.ClearDueDate.MayBeNull()
-            from status in source.Status.MayBeNull(statusMapper, cancellationToken)
-            from isStarted in source.IsStarted.MayBeNull()
-            select new DomainTodoUseCases.UpdateTodoItemRequest
-            {
-                Title = title,
-                Description = description,
-                DueDate = dueDate,
-                ClearDueDate = clearDueDate,
-                Status = status,
-                IsStarted = isStarted,
-            };
-    }
+    ) =>
+        from title in source.Title.MayBeNull(t => t.NotWhiteSpace())
+        from description in source.Description.MayBeNull()
+        from dueDate in source.DueDate.MayBeNull(dueDateMapper, cancellationToken)
+        from clearDueDate in source.ClearDueDate.MayBeNull()
+        from status in source.Status.MayBeNull(statusMapper, cancellationToken)
+        from isStarted in source.IsStarted.MayBeNull()
+        select new DomainTodoUseCases.UpdateTodoItemRequest
+        {
+            Title = title,
+            Description = description,
+            DueDate = dueDate,
+            ClearDueDate = clearDueDate,
+            Status = status,
+            IsStarted = isStarted,
+        };
 }

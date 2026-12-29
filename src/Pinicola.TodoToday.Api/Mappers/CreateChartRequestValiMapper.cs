@@ -12,15 +12,10 @@ public class CreateChartRequestValiMapper
     public ValueTask<ValiMapResult<DomainChartUseCases.CreateChartRequest>> ValiMap(
         ApiModels.CreateChartRequest source,
         CancellationToken cancellationToken
-    )
-    {
-        ArgumentNullException.ThrowIfNull(source);
-
-        return
-            from name in source.Name.NotWhiteSpace()
-            select new DomainChartUseCases.CreateChartRequest
-            {
-                Name = name,
-            };
-    }
+    ) =>
+        from name in source.Name.NotWhiteSpace()
+        select new DomainChartUseCases.CreateChartRequest
+        {
+            Name = name,
+        };
 }

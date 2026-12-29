@@ -8,8 +8,6 @@ public static class ChartDocumentMapper
 {
     public static ChartDocumentV5 ToDocument(this Chart chart)
     {
-        ArgumentNullException.ThrowIfNull(chart);
-
         return new ChartDocumentV5
         {
             SchemaVersion = ChartDocumentV5.Version,
@@ -31,8 +29,6 @@ public static class ChartDocumentMapper
 
     public static Chart ToDomain(this ChartDocumentV5 document)
     {
-        ArgumentNullException.ThrowIfNull(document);
-
         return new Chart
         {
             Id = document.Id,
@@ -53,8 +49,6 @@ public static class ChartDocumentMapper
 
     public static TodoItemDocumentV5 ToDocumentItem(this TodoItem item)
     {
-        ArgumentNullException.ThrowIfNull(item);
-
         return new TodoItemDocumentV5
         {
             Id = item.Id,
@@ -82,8 +76,6 @@ public static class ChartDocumentMapper
 
     public static TodoItem ToDomainItem(this TodoItemDocumentV5 item)
     {
-        ArgumentNullException.ThrowIfNull(item);
-
         return new TodoItem
         {
             Id = item.Id,

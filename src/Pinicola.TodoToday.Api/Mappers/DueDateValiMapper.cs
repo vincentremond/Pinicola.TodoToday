@@ -14,17 +14,12 @@ public class DueDateValiMapper(
     public ValueTask<ValiMapResult<DomainModels.DueDate>> ValiMap(
         ApiModels.DueDate source,
         CancellationToken cancellationToken
-    )
-    {
-        ArgumentNullException.ThrowIfNull(source);
-
-        return
-            from date in source.Date.NotEqual(default)
-            from recurrence in source.Recurrence.MayBeNull().ValiMap(recurrenceRuleMapper, cancellationToken)
-            select new DomainModels.DueDate
-            {
-                Date = date,
-                Recurrence = recurrence,
-            };
-    }
+    ) =>
+        from date in source.Date.NotEqual(default)
+        from recurrence in source.Recurrence.MayBeNull().ValiMap(recurrenceRuleMapper, cancellationToken)
+        select new DomainModels.DueDate
+        {
+            Date = date,
+            Recurrence = recurrence,
+        };
 }

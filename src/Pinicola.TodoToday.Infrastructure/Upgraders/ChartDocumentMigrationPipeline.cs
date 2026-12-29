@@ -25,10 +25,6 @@ public class ChartDocumentMigrationPipeline : IChartDocumentMigrationPipeline
         V3ToV4ChartDocumentUpgrader v3ToV4Upgrader,
         V4ToV5ChartDocumentUpgrader v4ToV5Upgrader)
     {
-        ArgumentNullException.ThrowIfNull(v1ToV2Upgrader);
-        ArgumentNullException.ThrowIfNull(v2ToV3Upgrader);
-        ArgumentNullException.ThrowIfNull(v3ToV4Upgrader);
-        ArgumentNullException.ThrowIfNull(v4ToV5Upgrader);
         _v1ToV2Upgrader = v1ToV2Upgrader;
         _v2ToV3Upgrader = v2ToV3Upgrader;
         _v3ToV4Upgrader = v3ToV4Upgrader;

@@ -16,21 +16,16 @@ public class CreateTodoItemRequestValiMapper(
     public ValueTask<ValiMapResult<DomainTodoUseCases.CreateTodoItemRequest>> ValiMap(
         ApiModels.CreateTodoItemRequest source,
         CancellationToken cancellationToken
-    )
-    {
-        ArgumentNullException.ThrowIfNull(source);
-
-        return
-            from title in source.Title.NotWhiteSpace()
-            from description in source.Description.MayBeNull()
-            from dueDate in source.DueDate.MayBeNull().ValiMap(dueDateMapper, cancellationToken)
-            from quadrant in source.Quadrant.IsDefined().ValiMap(quadrantMapper, cancellationToken)
-            select new DomainTodoUseCases.CreateTodoItemRequest
-            {
-                Title = title,
-                Description = description,
-                DueDate = dueDate,
-                Quadrant = quadrant,
-            };
-    }
+    ) =>
+        from title in source.Title.NotWhiteSpace()
+        from description in source.Description.MayBeNull()
+        from dueDate in source.DueDate.MayBeNull().ValiMap(dueDateMapper, cancellationToken)
+        from quadrant in source.Quadrant.IsDefined().ValiMap(quadrantMapper, cancellationToken)
+        select new DomainTodoUseCases.CreateTodoItemRequest
+        {
+            Title = title,
+            Description = description,
+            DueDate = dueDate,
+            Quadrant = quadrant,
+        };
 }

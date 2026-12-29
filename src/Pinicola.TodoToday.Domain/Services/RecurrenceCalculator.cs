@@ -6,8 +6,6 @@ public static class RecurrenceCalculator
 {
     public static DateOnly GetNextDueDate(DateOnly currentDueDate, RecurrenceRule rule)
     {
-        ArgumentNullException.ThrowIfNull(rule);
-
         var interval = Math.Max(1, rule.Interval);
 
         return rule.Pattern switch

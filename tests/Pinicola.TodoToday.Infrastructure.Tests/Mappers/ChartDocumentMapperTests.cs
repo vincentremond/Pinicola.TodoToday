@@ -215,8 +215,7 @@ public class ChartDocumentMapperTests
 
     [TestCase("UNKNOWN")]
     [TestCase("")]
-    [TestCase(null)]
-    public void ToDomainItem_InvalidStatus_ThrowsArgumentOutOfRangeException(string? statusStr)
+    public void ToDomainItem_InvalidStatus_ThrowsArgumentOutOfRangeException(string statusStr)
     {
         // Arrange
         var docItem = new TodoItemDocumentV5
@@ -225,7 +224,7 @@ public class ChartDocumentMapperTests
             Title = "Status item",
             Description = string.Empty,
             DueDate = null,
-            Status = statusStr!,
+            Status = statusStr,
             SortOrder = 0,
             CreatedAt = DateTimeOffset.UtcNow,
             UpdatedAt = null,
@@ -235,5 +234,26 @@ public class ChartDocumentMapperTests
         // Act & Assert
         var act = () => docItem.ToDomainItem();
         act.Should().Throw<ArgumentOutOfRangeException>();
+    }
+
+    [Test]
+    public void TodoItemDocumentV5_NullStatus_ThrowsArgumentNullException()
+    {
+        // Arrange & Act
+        var act = () => new TodoItemDocumentV5
+        {
+            Id = Guid.NewGuid(),
+            Title = "Status item",
+            Description = string.Empty,
+            DueDate = null,
+            Status = null!,
+            SortOrder = 0,
+            CreatedAt = DateTimeOffset.UtcNow,
+            UpdatedAt = null,
+            IsStarted = false,
+        };
+
+        // Assert
+        act.Should().Throw<ArgumentNullException>();
     }
 }

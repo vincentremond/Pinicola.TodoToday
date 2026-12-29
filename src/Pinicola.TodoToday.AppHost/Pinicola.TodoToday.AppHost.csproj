@@ -17,6 +17,7 @@
     <PackageReference Include="Aspire.Hosting.Dotnet" />
     <PackageReference Include="Aspire.Hosting.JavaScript" />
     <PackageReference Include="Serilog.AspNetCore" />
+    <PackageReference Include="YamlDotNet" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="..\Pinicola.TodoToday.Web\public\favicon.ico" Link="favicon.ico" />

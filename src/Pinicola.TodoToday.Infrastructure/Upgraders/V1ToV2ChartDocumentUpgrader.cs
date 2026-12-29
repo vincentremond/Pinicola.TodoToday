@@ -11,8 +11,6 @@ public class V1ToV2ChartDocumentUpgrader : IChartDocumentUpgrader<ChartDocumentV
 
     public ChartDocumentV2 Upgrade(ChartDocumentV1 v1)
     {
-        ArgumentNullException.ThrowIfNull(v1);
-
         var quadrants = v1.Quadrants;
         return new ChartDocumentV2
         {
