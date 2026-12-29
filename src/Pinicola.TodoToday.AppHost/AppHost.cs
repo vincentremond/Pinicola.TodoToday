@@ -25,10 +25,10 @@ Log.Logger = new LoggerConfiguration()
 builder.Services.AddSerilog(Log.Logger, dispose: true);
 builder.Services.AddHostedService<SystemTrayService>();
 
-var api = builder.AddProject<Projects.Pinicola_TodoToday_Api>("api")
+var api = builder.AddDotnetProject("api", "../Pinicola.TodoToday.Api/Pinicola.TodoToday.Api.csproj")
     .WithHttpHealthCheck("/health");
 
-var web = builder.AddNpmApp("web", "../Pinicola.TodoToday.Web", "start")
+var web = builder.AddJavaScriptApp("web", "../Pinicola.TodoToday.Web", "start")
     .WithReference(api)
     .WaitFor(api)
     .WithHttpEndpoint(port: 4300, env: "PORT", name: "http")

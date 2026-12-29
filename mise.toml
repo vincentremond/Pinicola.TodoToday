@@ -1,0 +1,76 @@
+[tools]
+aspire = "17"
+dotnet = "11"
+node = "26"
+pre-commit = "4"
+
+[tasks.build]
+description = "Build the .NET solution"
+run = "dotnet build Pinicola.TodoToday.slnx"
+
+[tasks."build:web"]
+description = "Build the Angular frontend"
+run = "npm --prefix src/Pinicola.TodoToday.Web run build"
+
+[tasks.dev]
+description = "Run the application via .NET Aspire AppHost"
+run = "dotnet run --project src/Pinicola.TodoToday.AppHost"
+
+[tasks."test:api"]
+description = "Run backend .NET unit tests"
+run = "dotnet test Pinicola.TodoToday.slnx"
+
+[tasks."test:web"]
+description = "Run frontend Vitest unit tests"
+run = "npm --prefix src/Pinicola.TodoToday.Web test"
+
+[tasks.test]
+description = "Run all backend and frontend unit tests"
+depends = ["test:api", "test:web"]
+
+[tasks.e2e]
+description = "Run Playwright end-to-end tests"
+run = "npm --prefix src/Pinicola.TodoToday.Web run e2e"
+
+[tasks."lint:api"]
+description = "Verify backend .NET code formatting"
+run = "dotnet format --no-restore --verify-no-changes Pinicola.TodoToday.slnx"
+
+[tasks."lint:web"]
+description = "Run frontend ESLint and Prettier checks"
+run = "npm --prefix src/Pinicola.TodoToday.Web run lint"
+
+[tasks.typecheck]
+description = "Run frontend TypeScript type checking"
+run = "npm --prefix src/Pinicola.TodoToday.Web run typecheck"
+
+[tasks.lint]
+description = "Run all lint and typecheck tasks"
+depends = ["lint:api", "lint:web", "typecheck"]
+
+[tasks."format:api"]
+description = "Auto-format backend .NET code"
+run = "dotnet format Pinicola.TodoToday.slnx"
+
+[tasks."format:web"]
+description = "Auto-fix frontend ESLint and Prettier issues"
+run = "npm --prefix src/Pinicola.TodoToday.Web run lint:fix"
+
+[tasks.format]
+description = "Auto-format both backend and frontend"
+depends = ["format:api", "format:web"]
+
+[tasks."generate:api"]
+description = "Regenerate TypeScript API types from OpenAPI schema"
+run = "npm --prefix src/Pinicola.TodoToday.Web run generate:api"
+
+[tasks."hooks:install"]
+description = "Install pre-commit and pre-push Git hooks"
+run = [
+  "pre-commit install",
+  "pre-commit install --hook-type pre-push",
+]
+
+[tasks.check]
+description = "Run all lint, typecheck, and unit test checks"
+depends = ["lint", "test"]

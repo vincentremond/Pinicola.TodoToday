@@ -2,7 +2,7 @@
 # See https://pre-commit.com/hooks.html for more hooks
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v5.0.0
+    rev: v6.0.0
     hooks:
       - id: trailing-whitespace
         exclude: '^(src/openapi\.json|src/Pinicola\.TodoToday\.Web/src/app/models/api-schema\.ts)$'
@@ -20,35 +20,37 @@ repos:
     hooks:
       - id: dotnet-format
         name: dotnet format (lint)
-        entry: dotnet format --verify-no-changes Pinicola.TodoToday.slnx
+        entry: dotnet format Pinicola.TodoToday.slnx --no-restore --verify-no-changes --include
         language: system
-        pass_filenames: false
-        always_run: true
+        files: '\.cs$'
+        pass_filenames: true
 
       - id: web-typecheck
         name: web typecheck (tsc)
         entry: npm --prefix src/Pinicola.TodoToday.Web run typecheck
         language: system
+        files: '^src/Pinicola\.TodoToday\.Web/.*\.(ts|json)$'
         pass_filenames: false
-        always_run: true
 
       - id: web-lint
         name: web lint (eslint & prettier)
         entry: npm --prefix src/Pinicola.TodoToday.Web run lint
         language: system
+        files: '^src/Pinicola\.TodoToday\.Web/src/.*\.(ts|html|scss|json)$'
         pass_filenames: false
-        always_run: true
 
       - id: dotnet-test
         name: dotnet unit tests
-        entry: dotnet test Pinicola.TodoToday.slnx
+        entry: dotnet test --no-restore Pinicola.TodoToday.slnx
         language: system
+        files: '\.(cs|csproj|props|slnx)$'
         pass_filenames: false
-        always_run: true
+        stages: [pre-push]
 
       - id: web-test
         name: web unit tests
         entry: npm --prefix src/Pinicola.TodoToday.Web test
         language: system
+        files: '^src/Pinicola\.TodoToday\.Web/'
         pass_filenames: false
-        always_run: true
+        stages: [pre-push]
